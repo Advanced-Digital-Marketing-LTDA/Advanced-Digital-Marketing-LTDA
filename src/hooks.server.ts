@@ -1,6 +1,7 @@
 import type { Handle } from '@sveltejs/kit'
 import { applyLocaleEdge, geoCountryFromHeaders } from '$lib/locale-edge'
 import { isSensitiveAnalyticsUrl, sensitiveDocumentReferrerPolicy } from '$lib/analytics-privacy'
+import { SECURITY_HEADERS, applySecurityHeaders } from '$lib/security-headers'
 
 export const handle: Handle = async ({ event, resolve }) => {
   const sensitive = isSensitiveAnalyticsUrl(event.url)
@@ -12,6 +13,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     return new Response(null, {
       status: 307,
       headers: {
+        ...SECURITY_HEADERS,
         Location: new URL(decision.location, event.url).toString(),
         'Cache-Control': 'private, no-store',
         ...(sensitive ? { 'Referrer-Policy': 'no-referrer' } : {}),
@@ -31,6 +33,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   const response = await resolve(event, {
     transformPageChunk: ({ html }) => html.replace('<html lang="en">', `<html lang="${language}">`),
   })
+  applySecurityHeaders(response.headers)
   if (sensitive) response.headers.set('Referrer-Policy', sensitiveDocumentReferrerPolicy(event.url))
   // The root HTML depends on the language cookie (307 vs 200 above): if Bunny
   // cached it, a visitor with language=pt-BR could be served the English root
