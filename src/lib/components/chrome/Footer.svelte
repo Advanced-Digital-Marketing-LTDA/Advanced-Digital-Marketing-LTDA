@@ -23,5 +23,5 @@
       <a href={LOCALE_ROUTES.contact[locale]}>{copy.bookCall}</a>
     </div>
   </div>
-  <div class="editorial-footer__base"><span>© 2026 Advanced Digital Marketing LTDA</span><a href={LOCALE_ROUTES.home[locale]}>SEO &amp; GEO Optimization and Website Design by Advanced Digital Marketing LTDA</a><span class="font-jp">検索の未来を、設計する。</span></div>
+  <div class="editorial-footer__base"><span>© 2026 Advanced Digital Marketing LTDA</span><span class="font-jp">検索の未来を、設計する。</span></div>
 </footer>
