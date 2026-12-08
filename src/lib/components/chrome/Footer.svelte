@@ -1,10 +1,12 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { JP } from '$lib/constants'
-  import { CHROME_COPY, homeSectionsForLocale, localeForPath, LOCALE_ROUTES } from '$lib/locale'
+  import { CHROME_COPY, FOOTER_CREDIT, homeSectionsForLocale, localeForPath, LOCALE_ROUTES } from '$lib/locale'
+  import { resolveCopy } from '$lib/localized-copy'
 
   let locale = $derived(localeForPath(page.url.pathname))
   let copy = $derived(CHROME_COPY[locale])
+  let credit = $derived(resolveCopy<string>(FOOTER_CREDIT, locale))
   let links = $derived(homeSectionsForLocale(locale).slice(0, 4))
 </script>
 
@@ -23,5 +25,5 @@
       <a href={LOCALE_ROUTES.contact[locale]}>{copy.bookCall}</a>
     </div>
   </div>
-  <div class="editorial-footer__base"><span>© 2026 Advanced Digital Marketing LTDA</span><a href={LOCALE_ROUTES.home[locale]}>SEO &amp; GEO Optimization and Website Design by Advanced Digital Marketing LTDA</a><span class="font-jp">検索の未来を、設計する。</span></div>
+  <div class="editorial-footer__base"><span>© 2026 Advanced Digital Marketing LTDA</span><a href={LOCALE_ROUTES.home[locale]}>{credit}</a><span class="font-jp">検索の未来を、設計する。</span></div>
 </footer>

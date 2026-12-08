@@ -102,6 +102,8 @@ export const CHROME_COPY: Record<Locale, {
   },
 }
 
+export const FOOTER_CREDIT = L('SEO & GEO Optimization and Website Design by Advanced Digital Marketing LTDA', 'Otimização SEO e GEO e Design de Sites por Advanced Digital Marketing LTDA')
+
 /**
  * Localized gateway routes listing all services. Not part of PAGE_IDS (they
  * render no nav entry of their own), but they must route through locale
