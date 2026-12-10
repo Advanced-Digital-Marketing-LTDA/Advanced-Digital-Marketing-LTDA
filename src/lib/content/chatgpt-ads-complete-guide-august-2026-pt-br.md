@@ -20,7 +20,7 @@ updated: "2026-12-10"
 - O orçamento diário mínimo do autoatendimento nos EUA é de US$ 25. Anunciantes elegíveis podem definir metas de Target CPC ou Target CPA, e a OpenAI recomenda US$ 3 a US$ 5 por clique para lances manuais.
 - Os anúncios levam a etiqueta "Sponsored" e aparecem abaixo das respostas. Os anunciantes não conseguem influenciar o que o ChatGPT diz.
 - Não há segmentação demográfica, remarketing nem segmentação por interesses. Há segmentação geográfica, públicos personalizados e frases negativas.
-- A elegibilidade é limitada. Anúncios de conteúdo adulto, jogos de azar, álcool, tabaco, drogas, produtos falsificados, alegações de bem-estar e política são proibidos. Serviços de saúde, financeiros e jurídicos precisam de aprovação caso a caso.
+- A elegibilidade é limitada. Anúncios de conteúdo adulto, jogos de azar, álcool, tabaco, drogas, produtos falsificados, alegações de bem-estar sem comprovação e política são proibidos. Anúncios de bem-estar geral, sem alegações médicas, podem ser permitidos. Serviços de saúde, financeiros e jurídicos precisam de aprovação caso a caso.
 - Verifique a sua própria medição antes de investir. Confira o pixel, a janela de atribuição e as configurações de consentimento.
 
 ---
@@ -242,7 +242,7 @@ Adições de julho que vale conhecer: uma Ads API para alterações em massa, at
 
 ## Quais são as políticas de anúncios e as regras de segurança de marca da OpenAI?
 
-**As políticas de anúncios da OpenAI (última atualização em 9 de dezembro de 2026, versão 1.8) proíbem por completo várias categorias, entre elas conteúdo adulto, jogos de azar, álcool e tabaco, drogas recreativas, produtos falsificados, golpes, alegações de bem-estar e conteúdo político. Serviços de saúde, financeiros e jurídicos ficam restritos a aprovação caso a caso, principalmente nos EUA.**<sup class="blog-citation"><a href="https://openai.com/policies/ad-policies/" target="_blank" rel="noopener noreferrer" aria-label="OpenAI: Ad policies (última atualização em 9 de dezembro de 2026)." title="OpenAI: Ad policies (última atualização em 9 de dezembro de 2026).">[OpenAI]</a></sup>
+**As políticas de anúncios da OpenAI (última atualização em 9 de dezembro de 2026, versão 1.8) proíbem por completo várias categorias, entre elas conteúdo adulto, jogos de azar, álcool e tabaco, drogas recreativas, produtos falsificados, golpes, alegações de bem-estar sem comprovação e conteúdo político. Serviços de saúde, financeiros e jurídicos ficam restritos a aprovação caso a caso, principalmente nos EUA.**<sup class="blog-citation"><a href="https://openai.com/policies/ad-policies/" target="_blank" rel="noopener noreferrer" aria-label="OpenAI: Ad policies (última atualização em 9 de dezembro de 2026)." title="OpenAI: Ad policies (última atualização em 9 de dezembro de 2026).">[OpenAI]</a></sup>
 
 ### Regras de posicionamento (onde os anúncios NÃO podem aparecer)
 
@@ -256,7 +256,7 @@ O registro de alterações da versão 1.1 da política diz que contextos de acon
 ### Elegibilidade das categorias de anunciantes
 
 - **Restritas (aprovação caso a caso, EUA):** serviços financeiros (por exemplo, cartões de crédito, seguros, financiamento imobiliário e serviços de investimento, possivelmente com comprovação de licença), serviços de saúde e serviços jurídicos. Anúncios jurídicos só são permitidos quando o anunciante tem licença para exercer a advocacia onde o anúncio roda. Serviços de saúde fora dos EUA são, em geral, proibidos. Serviços financeiros e jurídicos fora dos EUA são proibidos.
-- **Proibidas:** conteúdo adulto, álcool e tabaco, drogas recreativas, jogos de azar, produtos falsificados, golpes e fraudes, conteúdo sexual ou violento explícito, conteúdo político, temas ou eventos sensíveis, alegações de bem-estar e anúncios individuais de vagas de emprego e de imóveis. Recuperação de crédito, renegociação de dívidas e metais preciosos em barras não são permitidos. Alegações de saúde sem comprovação são vetadas.
+- **Proibidas:** conteúdo adulto, álcool e tabaco, drogas recreativas, jogos de azar, produtos falsificados, golpes e fraudes, conteúdo sexual ou violento explícito, conteúdo político, temas ou eventos sensíveis, alegações de bem-estar sem comprovação e anúncios individuais de vagas de emprego e de imóveis. Recuperação de crédito, renegociação de dívidas e metais preciosos em barras não são permitidos. Alegações de saúde sem comprovação são vetadas. Publicidade de bem-estar geral, sem alegações médicas, pode ser permitida.
 - **Não confirmado na página de políticas da OpenAI:** a proibição de anúncios de criptomoedas e um limite para álcool acima de 0,5% de teor alcoólico. Versões anteriores deste guia listavam os dois. Eles ficam de fora até que uma fonte primária os confirme.
 - **Mudanças recentes na política:** a versão 1.6 (setembro de 2026) deixou claro o direito da OpenAI de recusar anúncios que conflitem com seus princípios de publicidade. A versão 1.7 (novembro de 2026) detalhou melhor as políticas de posicionamento e de anunciantes. A versão 1.8 (dezembro de 2026) proíbe URLs do Instagram como destino durante o onboarding.<sup class="blog-citation"><a href="https://openai.com/policies/ad-policies/" target="_blank" rel="noopener noreferrer" aria-label="OpenAI: Ad policies (última atualização em 9 de dezembro de 2026)." title="OpenAI: Ad policies (última atualização em 9 de dezembro de 2026).">[OpenAI]</a></sup>
 
@@ -354,7 +354,7 @@ Sim. A OpenAI oferece uma janela view-through de um dia nos relatórios e diz qu
 Sim. O autoatendimento está aberto nos mercados de anúncios da OpenAI, com orçamento diário mínimo de US$ 25 nos EUA. Orçamentos abaixo de cerca de US$ 50 por dia geram poucos dados, então planeje US$ 100–300 por dia para um teste de duas semanas que traga resultados úteis.
 
 **Quais categorias de anúncio são proibidas no ChatGPT?**
-Conteúdo adulto, álcool e tabaco, drogas recreativas, jogos de azar, produtos falsificados, golpes e fraudes, alegações de bem-estar, temas sensíveis, recuperação de crédito e renegociação de dívidas, e conteúdo político. Serviços de saúde, financeiros e jurídicos ficam restritos a aprovação caso a caso, principalmente nos EUA.
+Conteúdo adulto, álcool e tabaco, drogas recreativas, jogos de azar, produtos falsificados, golpes e fraudes, alegações de bem-estar sem comprovação, temas sensíveis, recuperação de crédito e renegociação de dívidas, e conteúdo político. Serviços de saúde, financeiros e jurídicos ficam restritos a aprovação caso a caso, principalmente nos EUA.
 
 **Qual é o tamanho do negócio de anúncios da OpenAI?**
 A OpenAI disse que os anúncios passaram de uma receita anualizada de US$ 1 bilhão até 31 de agosto de 2026 e que mais de 100.000 anunciantes já tinham rodado campanhas até 21 de outubro. Em 3 de dezembro, a CFO da OpenAI, Sarah Friar, disse que os anúncios chegaram a uma receita anualizada de US$ 3 bilhões, extrapolada só a partir da Cyber Monday. Relatos anteriores apontavam projeções da OpenAI de cerca de US$ 2,5 bilhões para 2026 e US$ 100 bilhões até 2030. Essas projeções são da própria empresa e não foram auditadas.

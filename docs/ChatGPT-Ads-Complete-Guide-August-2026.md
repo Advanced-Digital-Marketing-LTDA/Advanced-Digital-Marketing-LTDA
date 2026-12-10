@@ -20,7 +20,7 @@ updated: "2026-12-10"
 - The US self-serve daily budget minimum is $25. Eligible advertisers can set Target CPC or Target CPA goals, and OpenAI recommends $3 to $5 per click for manual bids.
 - Ads are labeled "Sponsored" and appear below answers. Advertisers cannot influence what ChatGPT says.
 - Demographic, retargeting and interest targeting are not available. Geo targeting, custom audiences and negative phrases are.
-- Eligibility is limited. Adult, gambling, alcohol, tobacco, drug, counterfeit, wellness-claim and political ads are prohibited. Health, financial and legal services need case-by-case approval.
+- Eligibility is limited. Adult, gambling, alcohol, tobacco, drug, counterfeit, unsubstantiated wellness-claim and political ads are prohibited. General wellness ads without medical claims may be allowed. Health, financial and legal services need case-by-case approval.
 - Verify your own measurement before spending. Check the pixel, the attribution window and consent settings.
 
 ---
@@ -242,7 +242,7 @@ Earlier July additions worth knowing: an Ads API for bulk changes, AppsFlyer and
 
 ## What Are OpenAI's Ad Policies and Brand-Safety Rules?
 
-**OpenAI's ad policies (last updated December 9, 2026, version 1.8) prohibit several categories outright, including adult content, gambling, alcohol and tobacco, recreational drugs, counterfeit goods, scams, wellness claims and political content. Healthcare, financial and legal services are restricted to case-by-case approval, mostly in the US.**<sup class="blog-citation"><a href="https://openai.com/policies/ad-policies/" target="_blank" rel="noopener noreferrer" aria-label="OpenAI: Ad policies (updated December 9, 2026)." title="OpenAI: Ad policies (updated December 9, 2026).">[OpenAI]</a></sup>
+**OpenAI's ad policies (last updated December 9, 2026, version 1.8) prohibit several categories outright, including adult content, gambling, alcohol and tobacco, recreational drugs, counterfeit goods, scams, unsubstantiated wellness claims and political content. Healthcare, financial and legal services are restricted to case-by-case approval, mostly in the US.**<sup class="blog-citation"><a href="https://openai.com/policies/ad-policies/" target="_blank" rel="noopener noreferrer" aria-label="OpenAI: Ad policies (updated December 9, 2026)." title="OpenAI: Ad policies (updated December 9, 2026).">[OpenAI]</a></sup>
 
 ### Placement rules (where ads may NOT appear)
 
@@ -256,7 +256,7 @@ The v1.1 policy changelog says medical, legal and financial advice contexts are 
 ### Category eligibility for advertisers
 
 - **Restricted (case-by-case approval, US):** financial services (for example credit cards, insurance, mortgages and investment services, possibly with licensure proof), health services, and legal services. Legal ads are allowed only when the advertiser is licensed to practice law where the ad runs. Health services outside the US are generally prohibited. Financial and legal services outside the US are prohibited.
-- **Prohibited:** adult content, alcohol and tobacco, recreational drugs, gambling, counterfeit goods, scams and fraud, graphic sexual or violent content, political content, sensitive topics or events, wellness claims, and individual job and housing listings. Credit repair, debt settlement and bullion are not allowed. Unsubstantiated health claims are barred.
+- **Prohibited:** adult content, alcohol and tobacco, recreational drugs, gambling, counterfeit goods, scams and fraud, graphic sexual or violent content, political content, sensitive topics or events, unsubstantiated wellness claims, and individual job and housing listings. Credit repair, debt settlement and bullion are not allowed. Unsubstantiated health claims are barred. General wellness advertising without medical claims may be permitted.
 - **Not confirmed on OpenAI's policy page:** a ban on cryptocurrency ads and an alcohol threshold of above 0.5% ABV. Earlier drafts of this guide listed both. They stay out until a primary source confirms them.
 - **Recent policy changes:** version 1.6 (September 2026) clarified OpenAI's right to decline ads that conflict with its advertising principles. Version 1.7 (November 2026) added detail to the placement and advertiser policies. Version 1.8 (December 2026) bars Instagram URLs as destinations during onboarding.<sup class="blog-citation"><a href="https://openai.com/policies/ad-policies/" target="_blank" rel="noopener noreferrer" aria-label="OpenAI: Ad policies (updated December 9, 2026)." title="OpenAI: Ad policies (updated December 9, 2026).">[OpenAI]</a></sup>
 
@@ -354,7 +354,7 @@ Yes. OpenAI offers a one-day view-through window in reporting and says advanced 
 Yes. Self-serve is open across OpenAI's ad markets, with a $25 daily budget minimum in the US. Budgets under ~$50/day produce too little data, so plan $100–$300/day for a meaningful two-week test.
 
 **What ad categories are banned on ChatGPT?**
-Adult content, alcohol and tobacco, recreational drugs, gambling, counterfeit goods, scams and fraud, wellness claims, sensitive topics, credit repair and debt settlement, and political content. Healthcare, financial and legal services are restricted to case-by-case approval, mostly in the US.
+Adult content, alcohol and tobacco, recreational drugs, gambling, counterfeit goods, scams and fraud, unsubstantiated wellness claims, sensitive topics, credit repair and debt settlement, and political content. Healthcare, financial and legal services are restricted to case-by-case approval, mostly in the US.
 
 **How big is OpenAI's ad business?**
 OpenAI said ads passed a $1 billion annualized revenue run rate by August 31, 2026, and that over 100,000 advertisers had run campaigns by October 21. On December 3, OpenAI CFO Sarah Friar said ads reached a $3 billion run rate, extrapolated from Cyber Monday alone. Earlier reports put OpenAI's projections at ~$2.5B for 2026 and $100B by 2030. These projections are vendor-stated and unaudited.
