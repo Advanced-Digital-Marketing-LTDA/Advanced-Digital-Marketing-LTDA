@@ -220,7 +220,7 @@ Earlier July additions worth knowing: an Ads API for bulk changes, AppsFlyer and
 | OAIQ pixel (site-side events) | ✅ | Live since May 5, 2026; GTM community template since May 7 |
 | Conversions API (server-side) | ✅ | Purchases, signups, leads; Hightouch, Tealium and LiveRamp routes |
 | Click-through attribution | ✅ | Configurable window; 30-day option shown in UI |
-| View-through attribution | ✅ | One-day window in reports; OpenAI says advanced conversion optimization learns from click-through and view-through conversions |
+| View-through attribution | ✅ | One-day window in reports; with impression billing, optimization can use conversions driven by views and clicks; no per-conversion billing |
 | App install attribution | ✅ | AppsFlyer, Adjust, Triple Whale and other attribution partners |
 | Incrementality (geo-lift) | ⚠️ Early | Geo experiments with Haus, Measured and WorkMagic |
 | Brand lift | ⚠️ Early testing | Kantar and Cint |
@@ -348,7 +348,7 @@ Optimized cost-per-click: delivery is optimized toward a conversion event while 
 OpenAI says Automatic Advanced Matching, already the default for new web pixels, was enabled for existing web pixels on August 17, 2026. It uses hashed form data to recover conversions, and advertisers can opt out under Tools > Conversions > Data Source > Edit pixel.
 
 **Does ChatGPT Ads have view-through attribution?**
-Yes. OpenAI offers a one-day view-through window in reporting and says advanced conversion optimization learns from both click-through and view-through conversions. Clicks take precedence over views.
+Yes. OpenAI offers a one-day view-through window in reporting. With impression billing, optimization can target conversions driven by both ad views and clicks. You are billed for clicks or impressions, never per conversion. Clicks take precedence over views.<sup class="blog-citation"><a href="https://help.openai.com/en/articles/20001412-conversion-optimized-campaigns" target="_blank" rel="noopener noreferrer" aria-label="OpenAI Help Center: Creating conversion-optimized campaigns in Ads Manager." title="OpenAI Help Center: Creating conversion-optimized campaigns in Ads Manager.">[OpenAI Help Center]</a></sup>
 
 **Can small businesses advertise on ChatGPT?**
 Yes. Self-serve is open across OpenAI's ad markets, with a $25 daily budget minimum in the US. Budgets under ~$50/day produce too little data, so plan $100–$300/day for a meaningful two-week test.
@@ -357,7 +357,7 @@ Yes. Self-serve is open across OpenAI's ad markets, with a $25 daily budget mini
 Adult content, alcohol and tobacco, recreational drugs, gambling, counterfeit goods, scams and fraud, unsubstantiated wellness claims, sensitive topics, credit repair and debt settlement, and political content. Healthcare, financial and legal services are restricted to case-by-case approval, mostly in the US.
 
 **How big is OpenAI's ad business?**
-OpenAI said ads passed a $1 billion annualized revenue run rate by August 31, 2026, and that over 100,000 advertisers had run campaigns by October 21. On December 3, OpenAI CFO Sarah Friar said ads reached a $3 billion run rate, extrapolated from Cyber Monday alone. Earlier reports put OpenAI's projections at ~$2.5B for 2026 and $100B by 2030. These projections are vendor-stated and unaudited.
+OpenAI said ads passed a $1 billion annualized revenue run rate by August 31, 2026, and that over 100,000 advertisers had run campaigns by October 21. Earlier reports said the pilot crossed a $100M annualized run rate in six weeks. On December 3, OpenAI CFO Sarah Friar said ads reached a $3 billion run rate, extrapolated from Cyber Monday alone. Earlier reports put OpenAI's projections at ~$2.5B for 2026, $11B for 2027 and $100B by 2030. These projections are vendor-stated and unaudited.
 
 ---
 

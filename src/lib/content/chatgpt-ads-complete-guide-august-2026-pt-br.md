@@ -220,7 +220,7 @@ Adições de julho que vale conhecer: uma Ads API para alterações em massa, at
 | Pixel OAIQ (eventos no site) | ✅ | No ar desde 5 de maio de 2026; template da comunidade no GTM desde 7 de maio |
 | Conversions API (server-side) | ✅ | Compras, cadastros, leads; rotas via Hightouch, Tealium e LiveRamp |
 | Atribuição por clique | ✅ | Janela configurável; opção de 30 dias exibida na interface |
-| Atribuição view-through | ✅ | Janela de um dia nos relatórios; a OpenAI diz que a otimização avançada de conversões aprende com conversões por clique e view-through |
+| Atribuição view-through | ✅ | Janela de um dia nos relatórios; com cobrança por impressão, a otimização pode usar conversões geradas por visualizações e cliques; sem cobrança por conversão |
 | Atribuição de instalação de apps | ✅ | AppsFlyer, Adjust, Triple Whale e outros parceiros de atribuição |
 | Incrementalidade (geo-lift) | ⚠️ Inicial | Experimentos geográficos com Haus, Measured e WorkMagic |
 | Brand lift | ⚠️ Teste inicial | Kantar e Cint |
@@ -348,7 +348,7 @@ A OpenAI diz que, em 21 de outubro de 2026, os anúncios estavam disponíveis em
 A OpenAI diz que o Automatic Advanced Matching, que já era o padrão para pixels web novos, foi ativado nos pixels web existentes em 17 de agosto de 2026. Ele usa dados de formulário com hash para recuperar conversões, e o anunciante pode desativá-lo em Tools > Conversions > Data Source > Edit pixel.
 
 **O ChatGPT Ads tem atribuição view-through?**
-Sim. A OpenAI oferece uma janela view-through de um dia nos relatórios e diz que a otimização avançada de conversões aprende tanto com conversões por clique quanto com conversões view-through. Os cliques têm precedência sobre as visualizações.
+Sim. A OpenAI oferece uma janela view-through de um dia nos relatórios. Com cobrança por impressão, a otimização pode buscar conversões geradas tanto por visualizações quanto por cliques do anúncio. A cobrança é por clique ou por impressão, nunca por conversão. Os cliques têm precedência sobre as visualizações.<sup class="blog-citation"><a href="https://help.openai.com/en/articles/20001412-conversion-optimized-campaigns" target="_blank" rel="noopener noreferrer" aria-label="Central de Ajuda da OpenAI: Creating conversion-optimized campaigns in Ads Manager." title="Central de Ajuda da OpenAI: Creating conversion-optimized campaigns in Ads Manager.">[OpenAI Help Center]</a></sup>
 
 **Pequenas empresas podem anunciar no ChatGPT?**
 Sim. O autoatendimento está aberto nos mercados de anúncios da OpenAI, com orçamento diário mínimo de US$ 25 nos EUA. Orçamentos abaixo de cerca de US$ 50 por dia geram poucos dados, então planeje US$ 100–300 por dia para um teste de duas semanas que traga resultados úteis.
@@ -357,4 +357,4 @@ Sim. O autoatendimento está aberto nos mercados de anúncios da OpenAI, com or�
 Conteúdo adulto, álcool e tabaco, drogas recreativas, jogos de azar, produtos falsificados, golpes e fraudes, alegações de bem-estar sem comprovação, temas sensíveis, recuperação de crédito e renegociação de dívidas, e conteúdo político. Serviços de saúde, financeiros e jurídicos ficam restritos a aprovação caso a caso, principalmente nos EUA.
 
 **Qual é o tamanho do negócio de anúncios da OpenAI?**
-A OpenAI disse que os anúncios passaram de uma receita anualizada de US$ 1 bilhão até 31 de agosto de 2026 e que mais de 100.000 anunciantes já tinham rodado campanhas até 21 de outubro. Em 3 de dezembro, a CFO da OpenAI, Sarah Friar, disse que os anúncios chegaram a uma receita anualizada de US$ 3 bilhões, extrapolada só a partir da Cyber Monday. Relatos anteriores apontavam projeções da OpenAI de cerca de US$ 2,5 bilhões para 2026 e US$ 100 bilhões até 2030. Essas projeções são da própria empresa e não foram auditadas.
+A OpenAI disse que os anúncios passaram de uma receita anualizada de US$ 1 bilhão até 31 de agosto de 2026 e que mais de 100.000 anunciantes já tinham rodado campanhas até 21 de outubro. Relatos anteriores diziam que o piloto passou de uma receita anualizada de US$ 100 milhões em seis semanas. Em 3 de dezembro, a CFO da OpenAI, Sarah Friar, disse que os anúncios chegaram a uma receita anualizada de US$ 3 bilhões, extrapolada só a partir da Cyber Monday. Relatos anteriores apontavam projeções da OpenAI de cerca de US$ 2,5 bilhões para 2026, US$ 11 bilhões para 2027 e US$ 100 bilhões até 2030. Essas projeções são da própria empresa e não foram auditadas.
