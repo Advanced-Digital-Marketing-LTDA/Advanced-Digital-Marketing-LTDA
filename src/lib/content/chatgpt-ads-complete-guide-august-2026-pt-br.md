@@ -282,7 +282,7 @@ A análise é híbrida: classificadores de machine learning avaliam criativos, p
 
 *Fontes: comparativo de publicidade em IA da eSEOspace, 9 de junho de 2026; Top Growth Marketing, agosto de 2026. Esses números de comparação são estimativas de terceiros.*<sup class="blog-citation"><a href="https://eseospace.com/blog/ai-advertising-showdown/" target="_blank" rel="noopener noreferrer" aria-label="Fonte 19: eSEOspace — &quot;ChatGPT Ads vs Perplexity Ads vs Google AI Overviews&quot; (9 de junho de 2026)." title="eSEOspace — &quot;ChatGPT Ads vs Perplexity Ads vs Google AI Overviews&quot; (9 de junho de 2026).">[19]</a></sup>
 
-A leitura honesta de um estrategista: em dezembro de 2026, os anúncios do ChatGPT não substituem o Google nem a Meta. São um canal de teste para quem chega cedo, em que o histórico de índice de qualidade e o aprendizado do leilão se acumulam. É a mesma janela que o Google Ads ofereceu em 2003, o Facebook em 2014 e o TikTok em 2020.
+A leitura honesta de um estrategista: em dezembro de 2026, os anúncios do ChatGPT não substituem o Google nem a Meta. São um canal de teste para quem chega cedo, em que o histórico da conta e o aprendizado do leilão se acumulam. É a mesma janela que o Google Ads ofereceu em 2003, o Facebook em 2014 e o TikTok em 2020.
 
 ---
 
