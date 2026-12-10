@@ -41,7 +41,7 @@ Três fatos estruturais definem a plataforma:
 
 ## Como o ChatGPT Ads evoluiu? (linha do tempo completa: 2024 a dezembro de 2026)
 
-O negócio de anúncios da OpenAI saiu da negação pública e chegou a uma receita anualizada de US$ 1 bilhão em menos de dois anos. A cronologia abaixo é o jeito mais rápido de entender para onde a plataforma está indo.
+O negócio de anúncios da OpenAI saiu da negação pública e chegou a uma receita anualizada de US$ 1 bilhão até 31 de agosto de 2026, em menos de dois anos. A cronologia abaixo é o jeito mais rápido de entender para onde a plataforma está indo.
 
 | Data | Marco |
 |---|---|

@@ -41,7 +41,7 @@ Three structural facts define the platform:
 
 ## How Did ChatGPT Ads Evolve? (Full Timeline: 2024–December 2026)
 
-OpenAI's ad business moved from public denial to a $1 billion annualized revenue run rate in under two years. The chronology below is the fastest way to understand where the platform is going.
+OpenAI's ad business moved from public denial to a $1 billion annualized revenue run rate by August 31, 2026, in under two years. The chronology below is the fastest way to understand where the platform is going.
 
 | Date | Milestone |
 |---|---|
