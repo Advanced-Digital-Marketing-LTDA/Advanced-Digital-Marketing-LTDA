@@ -35,7 +35,7 @@ Export the queries and tag each one with an intent label:
 
 Relevant traffic is the buyer group plus the part of the researcher group your offer serves. That smaller number is the one to compare against your leads.
 
-Check the report's limits before you trust the totals. Google omits some queries to protect user privacy, but [those queries still count toward chart totals](https://support.google.com/webmasters/answer/17011259) unless you apply a query filter. The table shows at most 1,000 rows, and [adding a page filter can change how data is aggregated](https://support.google.com/webmasters/answer/17010575), so "matches" plus "does not match" may not add up to the total. For a complete query list, use the bulk data export. Most data is credited to the canonical URL, and all dates are in Pacific Time, so line up your analytics date range with that before you compare.
+Check the report's limits before you trust the totals. Google omits some queries to protect user privacy, but [those queries still count toward chart totals](https://support.google.com/webmasters/answer/17011259) unless you apply a query filter. The table shows at most 1,000 rows, and [adding a page filter can change how data is aggregated](https://support.google.com/webmasters/answer/17010575), so "matches" plus "does not match" may not add up to the total. For more query rows than the table shows, use the bulk data export, which also leaves out anonymized queries. Most data is credited to the canonical URL, and all dates are in Pacific Time, so line up your analytics date range with that before you compare.
 
 ## Inspect query-to-page-to-offer fit
 

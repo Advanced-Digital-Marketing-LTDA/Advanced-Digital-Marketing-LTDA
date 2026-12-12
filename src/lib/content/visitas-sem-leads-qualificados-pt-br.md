@@ -35,7 +35,7 @@ Exporte as consultas e marque cada uma com uma intenção:
 
 As visitas relevantes são o grupo de compra mais a parte do grupo de pesquisa que a sua oferta atende. É esse número menor que você deve comparar com os leads.
 
-Antes de confiar nos totais, entenda os limites do relatório. O Google omite algumas consultas para proteger a privacidade dos usuários, mas [elas continuam somando nos totais do gráfico](https://support.google.com/webmasters/answer/17011259) se você não aplicar um filtro de consulta. A tabela mostra no máximo 1.000 linhas, e [um filtro de página pode mudar a forma de agregar os dados](https://support.google.com/webmasters/answer/17010575), então "corresponde" mais "não corresponde" pode não fechar com o total. Para a lista completa de consultas, use a exportação de dados em massa. As datas seguem o horário do Pacífico: alinhe o período do Google Analytics 4 antes de comparar.
+Antes de confiar nos totais, entenda os limites do relatório. O Google omite algumas consultas para proteger a privacidade dos usuários, mas [elas continuam somando nos totais do gráfico](https://support.google.com/webmasters/answer/17011259) se você não aplicar um filtro de consulta. A tabela mostra no máximo 1.000 linhas, e [um filtro de página pode mudar a forma de agregar os dados](https://support.google.com/webmasters/answer/17010575), então "corresponde" mais "não corresponde" pode não fechar com o total. Para ver mais consultas do que a tabela mostra, use a exportação de dados em massa, que também deixa de fora as consultas anônimas. As datas seguem o horário do Pacífico: alinhe o período do Google Analytics 4 antes de comparar.
 
 ## Confira o encaixe entre busca, página e oferta
 
