@@ -11,11 +11,17 @@ import paperclipMarkdown from '../../../docs/Paperclip-Review-Coolify-Codex-2026
 import openclawMarkdown from '../../../docs/OpenClaw-Review-Coolify-Codex-2026.md?raw'
 import videoBenchmarkMarkdown from '../../../docs/Agentic-Video-Benchmark-2026.md?raw'
 import slopBenchmarkMarkdown from '../../../docs/Slop-Benchmark-AI-Agents-2026.md?raw'
+import bilingualSeoMarkdown from '../../../docs/Bilingual-Website-SEO.md?raw'
+import trafficWithoutLeadsMarkdown from '../../../docs/Traffic-Without-Qualified-Leads.md?raw'
+import searchConsolePrioritiesMarkdown from '../../../docs/Search-Console-Priorities.md?raw'
 import paperclipPortuguese from '$lib/content/paperclip-review-pt-br.md?raw'
 import openclawPortuguese from '$lib/content/openclaw-review-coolify-codex-pt-br.md?raw'
 import slopBenchmarkPortuguese from '$lib/content/slop-benchmark-ai-agents-pt-br.md?raw'
 import videoBenchmarkPortuguese from '$lib/content/agentic-video-benchmark-pt-br.md?raw'
 import chatgptAdsPortuguese from '$lib/content/chatgpt-ads-complete-guide-august-2026-pt-br.md?raw'
+import verifiableBrandFactsPortuguese from '$lib/content/verifiable-brand-facts-pt-br.md?raw'
+import bilingualSeoPortuguese from '$lib/content/bilingual-website-seo-pt-br.md?raw'
+import trafficWithoutLeadsPortuguese from '$lib/content/traffic-without-qualified-leads-pt-br.md?raw'
 
 export type BlogArticle = {
   slug: string
@@ -149,7 +155,19 @@ export const VIDEO_BENCHMARK_ARTICLE = createArticle(
   videoBenchmarkMarkdown, 'agentic-video-benchmark', 'Review', false, 'en-US',
 )
 
-export const BLOG_ARTICLES: readonly BlogArticle[] = [VIDEO_BENCHMARK_ARTICLE, SLOP_BENCHMARK_ARTICLE, OPENCLAW_REVIEW_ARTICLE, PAPERCLIP_REVIEW_ARTICLE, CHATGPT_ADS_ARTICLE]
+export const BILINGUAL_SEO_ARTICLE = createArticle(
+  bilingualSeoMarkdown, 'bilingual-website-seo', 'Guide', false, 'en-US',
+)
+
+export const TRAFFIC_WITHOUT_LEADS_ARTICLE = createArticle(
+  trafficWithoutLeadsMarkdown, 'traffic-without-qualified-leads', 'Guide', false, 'en-US',
+)
+
+export const SEARCH_CONSOLE_PRIORITIES_ARTICLE = createArticle(
+  searchConsolePrioritiesMarkdown, 'search-console-priorities', 'Guide', false, 'en-US',
+)
+
+export const BLOG_ARTICLES: readonly BlogArticle[] = [SEARCH_CONSOLE_PRIORITIES_ARTICLE, TRAFFIC_WITHOUT_LEADS_ARTICLE, BILINGUAL_SEO_ARTICLE, VIDEO_BENCHMARK_ARTICLE, SLOP_BENCHMARK_ARTICLE, OPENCLAW_REVIEW_ARTICLE, PAPERCLIP_REVIEW_ARTICLE, CHATGPT_ADS_ARTICLE]
 
 export const PAPERCLIP_REVIEW_PT = createArticle(
   paperclipPortuguese, 'paperclip-review-coolify-codex', 'Review', false, 'pt-BR',
@@ -171,4 +189,16 @@ export const CHATGPT_ADS_PT = createArticle(
   chatgptAdsPortuguese, 'chatgpt-ads-complete-guide-august-2026', 'Guide', false, 'pt-BR',
 )
 
-export const PT_BLOG_ARTICLES: readonly BlogArticle[] = [VIDEO_BENCHMARK_PT, SLOP_BENCHMARK_PT, OPENCLAW_REVIEW_PT, PAPERCLIP_REVIEW_PT, CHATGPT_ADS_PT]
+export const VERIFIABLE_BRAND_FACTS_PT = createArticle(
+  verifiableBrandFactsPortuguese, 'verifiable-brand-facts', 'Guide', false, 'pt-BR',
+)
+
+export const BILINGUAL_SEO_PT = createArticle(
+  bilingualSeoPortuguese, 'bilingual-website-seo', 'Guide', false, 'pt-BR',
+)
+
+export const TRAFFIC_WITHOUT_LEADS_PT = createArticle(
+  trafficWithoutLeadsPortuguese, 'traffic-without-qualified-leads', 'Guide', false, 'pt-BR',
+)
+
+export const PT_BLOG_ARTICLES: readonly BlogArticle[] = [TRAFFIC_WITHOUT_LEADS_PT, BILINGUAL_SEO_PT, VERIFIABLE_BRAND_FACTS_PT, VIDEO_BENCHMARK_PT, SLOP_BENCHMARK_PT, OPENCLAW_REVIEW_PT, PAPERCLIP_REVIEW_PT, CHATGPT_ADS_PT]

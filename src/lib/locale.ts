@@ -181,6 +181,13 @@ export const TRANSLATED_BLOG_SLUGS: readonly string[] = [
   'openclaw-review-coolify-codex',
   'paperclip-review-coolify-codex',
   'chatgpt-ads-complete-guide-august-2026',
+  'bilingual-website-seo',
+  'traffic-without-qualified-leads',
+]
+
+/** Portuguese articles without an English original: each one moves to TRANSLATED_BLOG_SLUGS once it gets one. */
+export const PORTUGUESE_ONLY_BLOG_SLUGS: readonly string[] = [
+  'verifiable-brand-facts',
 ]
 
 export function localizedPath(pathname: string, locale: Locale) {
@@ -193,7 +200,8 @@ export function localizedPath(pathname: string, locale: Locale) {
     const english = blogPath.replace(/^\/pt-br/, '')
     const slug = english.slice('/blog/'.length).replace(/\/$/, '')
     if (locale === 'en-US') return blogPath.startsWith('/pt-br/') && slug && !TRANSLATED_BLOG_SLUGS.includes(slug) ? undefined : english
-    return !slug || TRANSLATED_BLOG_SLUGS.includes(slug) ? `/pt-br${english}` : undefined
+    const portugueseOnly = blogPath.startsWith('/pt-br/') && PORTUGUESE_ONLY_BLOG_SLUGS.includes(slug)
+    return !slug || TRANSLATED_BLOG_SLUGS.includes(slug) || portugueseOnly ? `/pt-br${english}` : undefined
   }
   const service = serviceForPath(pathname)
   return service ? SERVICE_ROUTES[service][locale] : undefined

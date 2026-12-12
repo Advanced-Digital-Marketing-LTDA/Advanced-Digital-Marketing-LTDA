@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { createServer } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { PAGE_META, LOCALE_ROUTES, SERVICES_INDEX_META, SERVICES_INDEX_ROUTES, SITE_ORIGIN, CHROME_COPY, TRANSLATED_BLOG_SLUGS } from './locale'
+import { PAGE_META, LOCALE_ROUTES, SERVICES_INDEX_META, SERVICES_INDEX_ROUTES, SITE_ORIGIN, CHROME_COPY, PORTUGUESE_ONLY_BLOG_SLUGS, TRANSLATED_BLOG_SLUGS } from './locale'
 import { SERVICE_META, SERVICE_ROUTES } from './services'
 import { BLOG_ARTICLES } from './server/blog'
 
@@ -129,6 +129,21 @@ describe('rendered page titles', () => {
       expect(switchers).toHaveLength(1)
       expect(switchers[0][1]).toContain(`href="${path}" hreflang="en-US"`)
       expect(switchers[0][1]).not.toContain('hreflang="pt-BR"')
+    }, 15_000,
+  )
+
+  it.each(PORTUGUESE_ONLY_BLOG_SLUGS.map((slug) => `/pt-br/blog/${slug}/`))(
+    'keeps %s in Portuguese with its original canonical and no false alternate', async (path) => {
+      const { response, html } = await page(path)
+      const head = documentHead(html)
+      expect(response.status).toBe(200)
+      expect(html).toMatch(/<html lang="pt-BR"/)
+      expect(canonicalHref(head)).toBe(`${SITE_ORIGIN}${path}`)
+      expect(head).not.toContain('rel="alternate"')
+      const switchers = [...html.matchAll(/<nav class="language-switcher"[^>]*>([\s\S]*?)<\/nav>/g)]
+      expect(switchers).toHaveLength(1)
+      expect(switchers[0][1]).toContain(`href="${path}" hreflang="pt-BR"`)
+      expect(switchers[0][1]).not.toContain('hreflang="en-US"')
     }, 15_000,
   )
 

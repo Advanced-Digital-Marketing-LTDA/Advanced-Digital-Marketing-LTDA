@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { LOCALE_ROUTES, LOCALES, SERVICES_INDEX_ROUTES, SITE_ORIGIN, TRANSLATED_BLOG_SLUGS, localeForPath, localizedPath, type Locale } from './locale'
+import { LOCALE_ROUTES, LOCALES, PORTUGUESE_ONLY_BLOG_SLUGS, SERVICES_INDEX_ROUTES, SITE_ORIGIN, TRANSLATED_BLOG_SLUGS, localeForPath, localizedPath, type Locale } from './locale'
 import { SERVICE_ROUTES } from './services'
 
 const sitemap = readFileSync(new URL('../../static/sitemap.xml', import.meta.url), 'utf8')
 const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].slice(SITE_ORIGIN.length))
 
 // Untranslated articles: each one listed here must lose its entry when it gets a pt-BR version.
-const englishOnlyArticles: string[] = []
+const englishOnlyArticles: string[] = ['/blog/search-console-priorities/']
+const portugueseOnlyArticles = PORTUGUESE_ONLY_BLOG_SLUGS.map((slug) => `/pt-br/blog/${slug}/`)
 
 const otherLocale = (locale: Locale): Locale => LOCALES.find((candidate) => candidate !== locale)!
 
@@ -38,9 +39,15 @@ describe('locale routing properties', () => {
     }))
   })
 
+  it.each(portugueseOnlyArticles)('keeps Portuguese-only article %s in Portuguese with no English counterpart', (path) => {
+    expect(localizedPath(path, 'pt-BR')).toBe(path)
+    expect(localizedPath(path, 'en-US')).toBeUndefined()
+    expect(localizedPath(path.replace(/^\/pt-br/, ''), 'pt-BR')).toBeUndefined()
+  })
+
   it.each(sitemapPaths)('lists the counterpart of sitemap page %s, or marks it English only', (path) => {
     const counterpart = localizedPath(path, otherLocale(localeForPath(path)))
-    if (englishOnlyArticles.includes(path)) {
+    if ([...englishOnlyArticles, ...portugueseOnlyArticles].includes(path)) {
       expect(counterpart, path).toBeUndefined()
     } else {
       expect(counterpart, path).toBeDefined()
