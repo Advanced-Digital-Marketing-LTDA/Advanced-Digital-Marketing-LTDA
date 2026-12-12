@@ -1,9 +1,17 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { createServer } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { PAGE_META, LOCALE_ROUTES, SERVICES_INDEX_META, SERVICES_INDEX_ROUTES, SITE_ORIGIN, CHROME_COPY, TRANSLATED_BLOG_SLUGS } from './locale'
+import { PAGE_META, LOCALE_ROUTES, SERVICES_INDEX_META, SERVICES_INDEX_ROUTES, SITE_ORIGIN, CHROME_COPY, PORTUGUESE_ONLY_BLOG_SLUGS, TRANSLATED_BLOG_SLUGS, portugueseBlogSlug } from './locale'
 import { SERVICE_META, SERVICE_ROUTES } from './services'
-import { BLOG_ARTICLES } from './server/blog'
+import { BLOG_ARTICLES, PT_BLOG_ARTICLES } from './server/blog'
+import { articleUrl, publishedArticles } from './server/publishing'
+
+// The dev server publishes by today's date, so the checks follow the same schedule.
+const NOW = new Date()
+const LIVE_ARTICLES = publishedArticles(BLOG_ARTICLES, NOW)
+const LIVE_PT_SLUGS = new Set(publishedArticles(PT_BLOG_ARTICLES, NOW).map((article) => article.slug))
+const LIVE_TRANSLATED_SLUGS = TRANSLATED_BLOG_SLUGS.filter((slug) => LIVE_ARTICLES.some((article) => article.slug === slug))
+const UPCOMING_ARTICLES = [...BLOG_ARTICLES, ...PT_BLOG_ARTICLES].filter((article) => !publishedArticles([article], NOW).length)
 
 const host = '127.0.0.1'
 let origin: string = process.env.PAGE_TITLES_BASE_URL ?? ''
@@ -25,7 +33,7 @@ const routes = [
     })),
   ),
   { path: '/blog/', title: 'Blog | Advanced Digital Marketing LTDA' },
-  ...BLOG_ARTICLES.map((article) => ({
+  ...LIVE_ARTICLES.map((article) => ({
     path: `/blog/${article.slug}/`,
     title: `${article.metaTitle} | ${article.category === 'Review' ? 'ADM' : 'Advanced Digital Marketing LTDA'}`,
   })),
@@ -117,30 +125,37 @@ function canonicalHref(head: string): string {
 }
 
 describe('rendered page titles', () => {
-  it.each(BLOG_ARTICLES.filter((article) => !TRANSLATED_BLOG_SLUGS.includes(article.slug)).map((article) => `/blog/${article.slug}/`))(
-    'keeps %s in English with its original canonical and no false alternate', async (path) => {
-      const { response, html } = await page(`${path}?utm_source=synthetic`)
+  it.each([
+    ...LIVE_ARTICLES.filter((article) => !TRANSLATED_BLOG_SLUGS.includes(article.slug))
+      .map((article) => ({ path: `/blog/${article.slug}/`, query: '?utm_source=synthetic', lang: /<html lang="en(?:-US)?"/, own: 'en-US', other: 'pt-BR' })),
+    ...PORTUGUESE_ONLY_BLOG_SLUGS.filter((slug) => LIVE_PT_SLUGS.has(slug))
+      .map((slug) => ({ path: `/pt-br/blog/${slug}/`, query: '', lang: /<html lang="pt-BR"/, own: 'pt-BR', other: 'en-US' })),
+  ])(
+    'keeps $path in its only language with its original canonical and no false alternate', async ({ path, query, lang, own, other }) => {
+      const { response, html } = await page(`${path}${query}`)
       const head = documentHead(html)
       expect(response.status).toBe(200)
-      expect(html).toMatch(/<html lang="en(?:-US)?"/)
+      expect(html).toMatch(lang)
       expect(canonicalHref(head)).toBe(`${SITE_ORIGIN}${path}`)
       expect(head).not.toContain('rel="alternate"')
       const switchers = [...html.matchAll(/<nav class="language-switcher"[^>]*>([\s\S]*?)<\/nav>/g)]
       expect(switchers).toHaveLength(1)
-      expect(switchers[0][1]).toContain(`href="${path}" hreflang="en-US"`)
-      expect(switchers[0][1]).not.toContain('hreflang="pt-BR"')
+      expect(switchers[0][1]).toContain(`href="${path}" hreflang="${own}"`)
+      expect(switchers[0][1]).not.toContain(`hreflang="${other}"`)
     }, 15_000,
   )
 
-  it.each(['/blog/', ...TRANSLATED_BLOG_SLUGS.map((slug) => `/blog/${slug}/`)])('renders matching Portuguese alternate for %s', async (path) => {
-    for (const localized of [path, `/pt-br${path}`]) {
+  it.each(['/blog/', ...LIVE_TRANSLATED_SLUGS.map((slug) => `/blog/${slug}/`)])('renders matching Portuguese alternate for %s', async (path) => {
+    const slug = path.slice('/blog/'.length).replace(/\/$/, '')
+    const portuguese = slug ? `/pt-br/blog/${portugueseBlogSlug(slug)}/` : '/pt-br/blog/'
+    for (const localized of [path, portuguese]) {
       const { response, html } = await page(localized)
       const head = documentHead(html)
       expect(response.status).toBe(200)
       expect(canonicalHref(head)).toBe(`${SITE_ORIGIN}${localized}`)
       expect(head).toContain(`hreflang="en-US" href="${SITE_ORIGIN}${path}"`)
-      expect(head).toContain(`hreflang="pt-BR" href="${SITE_ORIGIN}/pt-br${path}"`)
-      expect(html).toContain(`href="/pt-br${path}" hreflang="pt-BR"`)
+      expect(head).toContain(`hreflang="pt-BR" href="${SITE_ORIGIN}${portuguese}"`)
+      expect(html).toContain(`href="${portuguese}" hreflang="pt-BR"`)
     }
   }, 15_000)
 
@@ -153,7 +168,7 @@ describe('rendered page titles', () => {
     expect(canonicalHref(head)).toBe(`${SITE_ORIGIN}${path}`)
   }, 15_000)
 
-  it.each(BLOG_ARTICLES)('renders article metadata and body for $slug', async (article) => {
+  it.each(LIVE_ARTICLES)('renders article metadata and body for $slug', async (article) => {
     const { response, html } = await page(`/blog/${article.slug}/`)
     const head = documentHead(html)
     expect(response.status).toBe(200)
@@ -174,6 +189,13 @@ describe('rendered page titles', () => {
       expect(html.match(/<h1\b/g)).toHaveLength(1)
     }
   }, 15_000)
+
+  it('answers 404 for every article before its publishing day', async () => {
+    for (const article of UPCOMING_ARTICLES) {
+      const { response } = await page(new URL(articleUrl(article)).pathname)
+      expect(response.status, article.slug).toBe(404)
+    }
+  }, 30_000)
 
   it('renders one error title without a canonical for an unknown route', async () => {
     const { response, html } = await page('/missing-title-regression/')

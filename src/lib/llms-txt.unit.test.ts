@@ -1,15 +1,16 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SITE_ORIGIN } from './locale'
+import { llmsTxt, sitemapXml } from './server/publishing'
 
-const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
-const sitemapUrls = new Set([...read('../../static/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]))
-const llms = read('../../static/llms.txt')
+// A day after every article's publishing date, so both files list them all.
+const ALL_LIVE = new Date('2026-12-16T12:00:00Z')
+const sitemapUrls = new Set([...sitemapXml(ALL_LIVE).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]))
+const llms = llmsTxt(ALL_LIVE)
 const linkTargets = (text: string) => [...text.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1])
 const [englishPart, portuguesePart] = llms.split(/^## Português \(pt-BR\)$/m)
 const llmsUrls = linkTargets(llms)
 
-describe('static/llms.txt', () => {
+describe('llms.txt', () => {
   it('links only canonical sitemap pages on this site', () => {
     expect(llmsUrls.length).toBeGreaterThan(0)
     for (const url of llmsUrls) {

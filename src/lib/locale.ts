@@ -175,13 +175,51 @@ export const BLOG_ARTICLE_COPY = {
   about: L('More about Andrew', 'Mais sobre Andrew'),
 }
 
-export const TRANSLATED_BLOG_SLUGS: readonly string[] = [
-  'agentic-video-benchmark',
-  'slop-benchmark-ai-agents',
-  'openclaw-review-coolify-codex',
-  'paperclip-review-coolify-codex',
-  'chatgpt-ads-complete-guide-august-2026',
+/** Portuguese slug of every translated article, keyed by its English slug. */
+const PORTUGUESE_BLOG_SLUG_FOR: Readonly<Record<string, string>> = {
+  'agentic-video-benchmark': 'agentic-video-benchmark',
+  'slop-benchmark-ai-agents': 'slop-benchmark-ai-agents',
+  'openclaw-review-coolify-codex': 'openclaw-review-coolify-codex',
+  'paperclip-review-coolify-codex': 'paperclip-review-coolify-codex',
+  'chatgpt-ads-complete-guide-august-2026': 'chatgpt-ads-complete-guide-august-2026',
+  'bilingual-website-seo': 'seo-site-bilingue',
+  'traffic-without-qualified-leads': 'visitas-sem-leads-qualificados',
+}
+
+export const TRANSLATED_BLOG_SLUGS: readonly string[] = Object.keys(PORTUGUESE_BLOG_SLUG_FOR)
+
+/** Portuguese slug of a translated article. Throws for a slug that has no translation. */
+export function portugueseBlogSlug(englishSlug: string): string {
+  const slug = PORTUGUESE_BLOG_SLUG_FOR[englishSlug]
+  if (!slug) throw new Error(`No Portuguese slug for blog article "${englishSlug}"`)
+  return slug
+}
+
+/** English slug of the translated article published at this Portuguese slug, if any. */
+export function englishBlogSlug(portugueseSlug: string): string | undefined {
+  return TRANSLATED_BLOG_SLUGS.find((slug) => portugueseBlogSlug(slug) === portugueseSlug)
+}
+
+/** Portuguese articles without an English original: each one moves to TRANSLATED_BLOG_SLUGS once it gets one. */
+export const PORTUGUESE_ONLY_BLOG_SLUGS: readonly string[] = [
+  'informacoes-verificaveis-marca',
 ]
+
+/** A blog URL split into its path and its slug; the slug is empty for the blog index. */
+type BlogRoute = { path: string; slug: string }
+
+function localizedBlogPath(route: BlogRoute, locale: Locale) {
+  if (!route.slug) return locale === 'pt-BR' ? '/pt-br/blog/' : '/blog/'
+  if (route.path.startsWith('/pt-br/')) return localizedPortugueseArticle(route, locale)
+  if (locale === 'en-US') return route.path
+  return TRANSLATED_BLOG_SLUGS.includes(route.slug) ? `/pt-br/blog/${portugueseBlogSlug(route.slug)}/` : undefined
+}
+
+function localizedPortugueseArticle(route: BlogRoute, locale: Locale) {
+  const english = englishBlogSlug(route.slug)
+  if (locale === 'en-US') return english ? `/blog/${english}/` : undefined
+  return english || PORTUGUESE_ONLY_BLOG_SLUGS.includes(route.slug) ? route.path : undefined
+}
 
 export function localizedPath(pathname: string, locale: Locale) {
   const page = pageForPath(pathname)
@@ -190,10 +228,8 @@ export function localizedPath(pathname: string, locale: Locale) {
   if (servicesLocale) return SERVICES_INDEX_ROUTES[locale]
   const blogPath = blogPathForPath(pathname)
   if (blogPath) {
-    const english = blogPath.replace(/^\/pt-br/, '')
-    const slug = english.slice('/blog/'.length).replace(/\/$/, '')
-    if (locale === 'en-US') return blogPath.startsWith('/pt-br/') && slug && !TRANSLATED_BLOG_SLUGS.includes(slug) ? undefined : english
-    return !slug || TRANSLATED_BLOG_SLUGS.includes(slug) ? `/pt-br${english}` : undefined
+    const slug = blogPath.replace(/^\/pt-br/, '').slice('/blog/'.length).replace(/\/$/, '')
+    return localizedBlogPath({ path: blogPath, slug }, locale)
   }
   const service = serviceForPath(pathname)
   return service ? SERVICE_ROUTES[service][locale] : undefined

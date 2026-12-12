@@ -10,6 +10,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Articles go live at midnight in São Paulo (src/lib/server/publishing.ts).
+  # A daily purge right after lets the CDN serve each new day's articles.
+  schedule:
+    - cron: '5 3 * * *'
 
 permissions:
   contents: read
