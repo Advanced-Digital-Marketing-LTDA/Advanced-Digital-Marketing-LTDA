@@ -2,8 +2,8 @@
 title: "Como tornar verificáveis as informações da sua empresa"
 meta_title: "IA com informações erradas da empresa: como corrigir"
 meta_description: "IA mostrando informações erradas da sua empresa? Defina os fatos oficiais, alinhe os perfis, confira fontes externas e registre cada divergência até corrigir."
-published: "2026-12-14"
-updated: "2026-12-14"
+published: "2026-12-13"
+updated: "2026-12-13"
 ---
 
 # Como tornar verificáveis as informações da sua empresa
@@ -12,7 +12,7 @@ updated: "2026-12-14"
 
 ## Resumo
 
-Quando o Google ou um assistente de IA mostra informações erradas sobre a sua empresa, a correção começa nas fontes. Uma informação é verificável quando qualquer pessoa, buscador ou IA encontra o mesmo valor em uma fonte oficial e consegue confirmá-lo em fontes que você não controla. O caminho é isolar o fato exato que está errado, publicar a versão oficial em uma página-base do site, alinhar os perfis que você administra e checar as respostas de novo em datas definidas. Este guia mostra o processo com a ficha de fatos da própria ADM e um modelo de registro de divergências.
+Quando o Google ou um assistente de IA mostra informações erradas sobre a sua empresa, a correção começa nas fontes. Uma informação é verificável quando qualquer pessoa, buscador ou IA encontra o mesmo valor em uma fonte oficial e consegue confirmá-lo em fontes que você não controla. O caminho é isolar o fato exato que está errado, publicar a versão oficial em uma página-base do site, alinhar os perfis que você administra e checar as respostas de novo em datas definidas. Este guia mostra o processo com a ficha de fatos da própria Advanced Digital Marketing LTDA (ADM) e um modelo de registro de divergências.
 
 ## Principais pontos
 
@@ -34,7 +34,7 @@ Comece pela frase errada. Anote a pergunta feita, onde a resposta apareceu (resu
 
 A classificação define a ação. Para um fato incorreto, peça correção à fonte que o publica. Para um fato ambíguo, reforce os sinais de diferenciação, como nome empresarial completo, CNPJ e cidade aparecendo juntos. Para um fato ausente, publique a informação com clareza em uma página que buscadores e pessoas consigam ler e citar.
 
-Antes de culpar uma fonte externa, procure o erro no seu próprio site. Rodapé antigo, página de serviço esquecida, versão em inglês com dado diferente da versão em português: tudo isso também é fonte. O Google recomenda [usar um idioma por página e ligar as versões entre si](https://developers.google.com/search/docs/advanced/crawling/managing-multi-regional-sites), e identifica o idioma pelo conteúdo visível. Se as duas versões dizem coisas diferentes sobre a empresa, corrija o seu site antes de pedir correção a terceiros.
+Antes de culpar uma fonte externa, procure o erro no seu próprio site. Rodapé antigo, página de serviço esquecida, versão em inglês com dado diferente da versão em português: tudo isso também é fonte. O Google recomenda [usar um idioma por página e ligar as versões entre si](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites), e identifica o idioma pelo conteúdo visível. Se as duas versões dizem coisas diferentes sobre a empresa, corrija o seu site antes de pedir correção a terceiros.
 
 ## Como definir os fatos da empresa e da pessoa na página-base
 
@@ -44,11 +44,11 @@ Primeiro, liste os fatos e o valor exato de cada um. Escreva como deve aparecer,
 
 Os dados estruturados vêm em seguida e repetem o que já está visível. A documentação do Google sobre [dados estruturados de Organization](https://developers.google.com/search/docs/appearance/structured-data/organization) diz que essa marcação ajuda o Google a entender os detalhes administrativos da organização e a diferenciá-la de outras, e que pode influenciar o logotipo e o painel de conhecimento. Nenhuma propriedade é obrigatória. Entre as recomendadas estão `legalName`, `taxID` (que deve corresponder ao país do endereço; no Brasil, o CNPJ), `address`, `contactPoint`, `foundingDate` e `sameAs`, que lista os perfis oficiais da empresa em outros sites. A marcação vai na página inicial ou em uma única página que descreva a organização, sem precisar se repetir no site todo. O próprio Google avisa que não garante que recursos baseados em dados estruturados apareçam nos resultados.
 
-Para a pessoa, vale a mesma lógica: nome completo, papel na empresa, cidade e áreas de trabalho, com a mesma grafia. Se o site tem versões em português e em inglês, as duas páginas-base precisam trazer os mesmos fatos. As [tags hreflang](https://developers.google.com/search/docs/specialty/international/localized-versions) só valem quando cada versão aponta para si mesma e para a outra; se uma das páginas não devolve o link, o Google ignora as tags.
+Para a pessoa, vale a mesma lógica: nome completo, papel na empresa, cidade e áreas de trabalho, com a mesma grafia. Se o site tem [versões em português e em inglês](/pt-br/blog/seo-site-bilingue/), as duas páginas-base precisam trazer os mesmos fatos. As [tags hreflang](https://developers.google.com/search/docs/specialty/international/localized-versions) só valem quando cada versão aponta para si mesma e para a outra; se uma das páginas não devolve o link, o Google ignora as tags.
 
 ## Como alinhar os perfis que você controla e conferir fontes independentes
 
-**Perfis que você controla:** Perfil da Empresa no Google, LinkedIn da empresa e do fundador, Instagram, diretórios em que você mesmo cadastrou a empresa, assinatura de e-mail, apresentações e propostas publicadas em PDF. A regra aqui é copiar os valores da página-base, sem reescrever. Cada perfil alinhado entra no `sameAs` dos dados estruturados, o que liga a página-base a ele.
+**Perfis que você controla:** Perfil da Empresa no Google, LinkedIn da empresa e do fundador, Instagram, diretórios em que você mesmo cadastrou a empresa, assinatura de e-mail, apresentações e propostas publicadas em PDF. A regra aqui é copiar os valores da página-base, sem reescrever. Cada perfil público alinhado entra no `sameAs` da entidade a que pertence: os da empresa nos dados estruturados de Organization, os do fundador nos dados da pessoa.
 
 **Fontes independentes:** imprensa, associações, diretórios de terceiros, páginas de parceiros, avaliações. Você não edita esses textos. Dá para pedir correção pelo canal que a fonte oferece, enviando o valor oficial e o link da página-base, e registrar o pedido. Quando uma fonte independente confirma os fatos da página-base, quem pesquisa a sua empresa ganha uma confirmação que não depende de você.
 
@@ -96,7 +96,7 @@ A ficha deixa de fora data de fundação e número de funcionários, duas propri
 |---|---|---|---|---|---|
 | Nome empresarial | Diretório de empresas (exemplo) | Advanced Digital Marketing | Advanced Digital Marketing LTDA | Corrigir no painel do diretório | Corrigido |
 | Cidade-sede | Resposta de assistente de IA (exemplo) | Rio de Janeiro | São Paulo, Brasil | Conferir as fontes citadas na resposta e checar de novo em 30 dias | Aberto |
-| Papel do fundador | Perfil antigo em rede social (exemplo) | Sócio | Fundador e operador | Atualizar o perfil e incluí-lo no `sameAs` | Corrigido |
+| Papel do fundador | Perfil antigo em rede social (exemplo) | Sócio | Fundador e operador | Atualizar o perfil e incluí-lo no `sameAs` da pessoa | Corrigido |
 | Áreas de atuação | Matéria de terceiro (exemplo) | Agência de redes sociais | SEO técnico, GEO, desenvolvimento web e mídia paga | Pedir correção ao veículo com o link da página Sobre | Aguardando terceiro |
 | Mercados atendidos | Versão em inglês de uma página (exemplo) | Somente Estados Unidos | Brasil e Estados Unidos | Alinhar o texto das duas versões | Aberto |
 

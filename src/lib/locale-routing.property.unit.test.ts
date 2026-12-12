@@ -1,10 +1,11 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
 import { LOCALE_ROUTES, LOCALES, PORTUGUESE_ONLY_BLOG_SLUGS, SERVICES_INDEX_ROUTES, SITE_ORIGIN, TRANSLATED_BLOG_SLUGS, portugueseBlogSlug, localeForPath, localizedPath, type Locale } from './locale'
 import { SERVICE_ROUTES } from './services'
+import { sitemapXml } from './server/publishing'
 
-const sitemap = readFileSync(new URL('../../static/sitemap.xml', import.meta.url), 'utf8')
+// A day after every article's publishing date, so the sitemap lists them all.
+const sitemap = sitemapXml(new Date('2026-12-16T12:00:00Z'))
 const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].slice(SITE_ORIGIN.length))
 
 // Untranslated articles: each one listed here must lose its entry when it gets a pt-BR version.

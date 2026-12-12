@@ -2,8 +2,8 @@
 title: "Use Search Console to choose the next SEO fix"
 meta_title: "Search Console SEO Analysis: Choose Your Next Fix"
 meta_description: "Use Search Console SEO analysis to pick your next fix: set date and page boundaries, account for hidden queries, and skip forecasts from small samples."
-published: "2026-12-19"
-updated: "2026-12-19"
+published: "2026-12-15"
+updated: "2026-12-15"
 ---
 
 # Use Search Console to choose the next SEO fix
@@ -28,7 +28,7 @@ Before you read a single query, decide which slice of data you are looking at. T
 
 **Dates.** The Performance report records [all dates in Pacific Time](https://support.google.com/webmasters/answer/17011259), shows only complete days by default, and recent periods can include preliminary data. Collected data is [usually available in 2 to 3 days](https://support.google.com/webmasters/answer/17010575). End your range at least three days before today, and write the range down with "Pacific Time" next to it. If you work in São Paulo or New York, your "yesterday" can cover different hours than Google's.
 
-**Market.** If your site serves more than one country or language, decide which one you are diagnosing. Google [determines page language from visible content](https://developers.google.com/search/docs/advanced/crawling/managing-multi-regional-sites), not from the lang attribute or the URL, and recommends one language per page. If your English and Portuguese pages sit in separate subdirectories, such as /pt-br/, you can isolate each market with a page filter. Use the Country filter when the question is about where searchers are, and the page filter when the question is about which version of the site they reached.
+**Market.** If your site serves more than one country or language, decide which one you are diagnosing. Google [determines page language from visible content](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites), not from the lang attribute or the URL, and recommends one language per page. If your English and Portuguese pages sit in separate subdirectories, such as /pt-br/, you can isolate each market with a page filter. Use the Country filter when the question is about where searchers are, and the page filter when the question is about which version of the site they reached.
 
 **Pages.** Decide whether you are reading the whole property or one page. Google [always aggregates chart data by property](https://support.google.com/webmasters/answer/17011259), while the table can aggregate by page through the Pages dimension. Google also credits most data to the canonical URL, so a duplicate URL you expected may appear under its canonical instead. Write down which view you chose.
 
@@ -36,7 +36,7 @@ Before you read a single query, decide which slice of data you are looking at. T
 
 If you treat the query table as complete, you will misread a small site.
 
-Google [omits some queries to protect user privacy](https://support.google.com/webmasters/answer/17011259). Those queries still count toward the chart totals unless you apply a query filter. The table also [shows at most 1,000 rows](https://support.google.com/webmasters/answer/17010575), and Search Console stores only the most important rows. For the most complete query list, Google points to bulk data export.
+Google [omits some queries to protect user privacy](https://support.google.com/webmasters/answer/17011259). Those queries still count toward the chart totals unless you apply a query filter. The table also [shows at most 1,000 rows](https://support.google.com/webmasters/answer/17010575), and Search Console stores only the most important rows. For the most complete query list, Google points to bulk data export, which still [withholds the text of anonymized queries](https://support.google.com/webmasters/answer/12917991).
 
 Keep two numbers side by side:
 
@@ -57,7 +57,7 @@ Once you know what is visible, ask two questions of each query or page that show
 - A different page appears, such as a blog post showing for a service query. That points to unclear page ownership or weak internal signals.
 - Several pages share impressions for the same query. That suggests overlap between pages that needs a clear owner.
 
-**Is the owner technically sound?** For the pages that matter, open the URL Inspection tool and check that the page is indexed and that Google uses the canonical you expect. Most performance data is [credited to the canonical URL](https://support.google.com/webmasters/answer/17011259), so a page reporting nothing may be passing its data to another URL. If the site has language versions, confirm that each version [lists itself and all the other versions](https://developers.google.com/search/docs/specialty/international/localized-versions) in its hreflang annotations; Google ignores the tags when two pages do not point to each other.
+**Is the owner technically sound?** For the pages that matter, open the URL Inspection tool and check that the page is indexed and that Google uses the canonical you expect. Most performance data is [credited to the canonical URL](https://support.google.com/webmasters/answer/17011259), so a page reporting nothing may be passing its data to another URL. If the site has [language versions](/blog/bilingual-website-seo/), confirm that each version [lists itself and all the other versions](https://developers.google.com/search/docs/specialty/international/localized-versions) in its hreflang annotations; Google ignores the tags when two pages do not point to each other.
 
 Record what you find in a short worksheet. The example below shows the format only.
 
@@ -116,7 +116,7 @@ Not with confidence. A page filter can change aggregation, and "match" plus "doe
 There is no fixed threshold, but with only a handful of clicks a single click can swing CTR by a large margin. Start with technical and ownership fixes, which you can verify without a large sample.
 
 **Should I use bulk data export?**
-If you need more query rows than the report keeps, Google points to bulk data export for the most complete query list. Apply the same boundary checks when you work from it.
+If you need more query rows than the report keeps, Google points to bulk data export for the most complete query list, though it still withholds the text of anonymized queries. Apply the same boundary checks when you work from it.
 
 ## Next step
 

@@ -1,5 +1,6 @@
 import { VERIFIABLE_BRAND_FACTS_PT } from '$lib/server/blog'
+import { publishedArticle } from '$lib/server/publishing'
 
 export function load() {
-  return { article: VERIFIABLE_BRAND_FACTS_PT }
+  return { article: publishedArticle(VERIFIABLE_BRAND_FACTS_PT) }
 }

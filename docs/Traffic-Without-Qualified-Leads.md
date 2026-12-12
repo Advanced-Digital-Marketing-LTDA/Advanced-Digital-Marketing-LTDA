@@ -2,8 +2,8 @@
 title: "Your website gets traffic but few qualified leads"
 meta_title: "Website Traffic but No Leads? A 4-Step Diagnosis"
 meta_description: "Website traffic but no leads, or only weak ones? Check search intent, query-to-page fit, form friction and GA4 lead events, then fix the stage losing buyers."
-published: "2026-12-17"
-updated: "2026-12-17"
+published: "2026-12-14"
+updated: "2026-12-14"
 ---
 
 # Your website gets traffic but few qualified leads
@@ -59,7 +59,7 @@ Next, check what you are calling a lead. WordStream's guide to lead quality says
 - `qualify_lead`: your team decided the lead fits. GA4 reports these as qualified leads.
 - `close_convert_lead`: the lead became a customer. GA4 reports these as converted leads.
 
-If you only send `generate_lead`, every spam submission and poor fit counts as a success. Your CRM or sales process has to send `qualify_lead` and `close_convert_lead`, because the website cannot see which leads turned into deals. If you also run Google Ads, the same CRM stages can go back to the ad platform as offline conversions, which is the approach WordStream recommends.
+If you only send `generate_lead`, every spam submission and poor fit counts as a success. Your CRM or sales process has to send `qualify_lead` and `close_convert_lead`, because the website cannot see which leads turned into deals. If you also run Google Ads, the same CRM stages can go back to the ad platform as offline conversions.
 
 Then look at the form itself. Qualifying questions such as budget range, timeline or service area filter out poor fits before they reach your inbox. In WordStream's words, ["a little friction can be a highly effective filter."](https://www.wordstream.com/blog/lead-quality) Protect the form from bots with reCAPTCHA or a honeypot field, so automated submissions do not inflate `generate_lead`.
 
@@ -76,7 +76,7 @@ With intent tags, fit notes and lead events in place, find the first stage where
 | Healthy `qualify_lead`, few `close_convert_lead` | Sales process | Review follow-up speed and the sales conversation. That fix sits outside SEO |
 | Events missing or unreliable | Measurement | Fix tracking before changing pages, or you will not know whether the change worked |
 
-Change one stage at a time and give the data time to arrive. Google says Search Console data is [usually available within 2 to 3 days](https://support.google.com/webmasters/answer/17010575), and recent periods can include preliminary numbers. Your sales cycle may need weeks before `close_convert_lead` reflects anything.
+Change one stage at a time and give the data time to arrive. Google says Search Console data is [usually available within 2 to 3 days](https://support.google.com/webmasters/answer/17010575). Your sales cycle may need weeks before `close_convert_lead` reflects anything.
 
 ## Demonstration worksheet (illustrative values, not client data)
 
@@ -112,4 +112,4 @@ Collected data is usually available in 2 to 3 days, but ranking and click change
 
 ## Next step
 
-If your worksheet points to search intent, page fit or canonical problems, see how ADM approaches [technical SEO](/services/technical-seo/). To have your site reviewed, [contact ADM](/contact/) with the pages and queries you want checked.
+If your worksheet points to search intent, page fit or canonical problems, see how Advanced Digital Marketing LTDA (ADM) approaches [technical SEO](/services/technical-seo/). To have your site reviewed, [contact ADM](/contact/) with the pages and queries you want checked.

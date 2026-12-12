@@ -2,8 +2,8 @@
 title: "Seu site recebe visitas, mas poucos leads qualificados"
 meta_title: "Site tem visitas mas não vende? Diagnóstico em 4 etapas"
 meta_description: "Seu site tem visitas, mas não vende? Confira intenção de busca, página, oferta, formulário e eventos de lead no GA4, e corrija a etapa que perde clientes."
-published: "2026-12-17"
-updated: "2026-12-17"
+published: "2026-12-14"
+updated: "2026-12-14"
 ---
 
 # Seu site recebe visitas, mas poucos leads qualificados
@@ -18,7 +18,7 @@ Quando o site tem visitas mas quase não gera contatos bons, o problema está em
 
 - Comece pelas visitas que vêm de buscas de quem quer contratar ou comprar. O total de visitas esconde esse número.
 - Busca de compra caindo em post de blog, ou busca de "como fazer" caindo na página de serviço, é problema de encaixe. Mais tráfego não resolve.
-- Registre `generate_lead`, `qualify_lead` e `close_convert_lead` como eventos separados, para que formulário enviado, clique no WhatsApp e lead qualificado fiquem em números diferentes.
+- Registre `generate_lead`, `qualify_lead` e `close_convert_lead` como eventos separados, para que formulário enviado e lead qualificado fiquem em números diferentes.
 - Perguntas de qualificação e proteção contra spam filtram contatos fracos antes que cheguem ao comercial.
 - Escolha a próxima correção pela primeira etapa em que os números caem, mesmo que você já tivesse outra solução em mente.
 
@@ -35,7 +35,7 @@ Exporte as consultas e marque cada uma com uma intenção:
 
 As visitas relevantes são o grupo de compra mais a parte do grupo de pesquisa que a sua oferta atende. É esse número menor que você deve comparar com os leads.
 
-Antes de confiar nos totais, entenda os limites do relatório. O Google omite algumas consultas para proteger a privacidade dos usuários, mas [elas continuam somando nos totais do gráfico](https://support.google.com/webmasters/answer/17011259) se você não aplicar um filtro de consulta. A tabela mostra no máximo 1.000 linhas, e [um filtro de página pode mudar a forma de agregar os dados](https://support.google.com/webmasters/answer/17010575), então "corresponde" mais "não corresponde" pode não fechar com o total. Para ver mais consultas do que a tabela mostra, use a exportação de dados em massa, que também deixa de fora as consultas anônimas. As datas seguem o horário do Pacífico: alinhe o período do Google Analytics 4 antes de comparar.
+Antes de confiar nos totais, entenda os limites do relatório. O Google omite algumas consultas para proteger a privacidade dos usuários, mas [elas continuam somando nos totais do gráfico](https://support.google.com/webmasters/answer/17011259) se você não aplicar um filtro de consulta. A tabela mostra no máximo 1.000 linhas, e [um filtro de página pode mudar a forma de agregar os dados](https://support.google.com/webmasters/answer/17010575), então "corresponde" mais "não corresponde" pode não fechar com o total. Para ver mais consultas do que a tabela mostra, use a exportação de dados em massa, que também deixa de fora as consultas anônimas. A maior parte dos dados é atribuída à URL canônica, e as datas seguem o horário do Pacífico: alinhe o período do Google Analytics 4 antes de comparar.
 
 ## Confira o encaixe entre busca, página e oferta
 
@@ -61,7 +61,7 @@ Depois, revise o que você está chamando de lead. Segundo o guia da WordStream 
 - `qualify_lead`: a sua equipe decidiu que o lead tem perfil. O GA4 mostra esses como leads qualificados.
 - `close_convert_lead`: o lead virou cliente. O GA4 mostra esses como leads convertidos.
 
-Só com `generate_lead`, todo spam conta como sucesso. O CRM ou o processo comercial precisa enviar `qualify_lead` e `close_convert_lead`, porque o site não enxerga quais contatos viraram venda. Se você anuncia no Google Ads, a WordStream recomenda devolver essas etapas do CRM para a plataforma como conversões offline.
+Só com `generate_lead`, todo spam conta como sucesso. O CRM ou o processo comercial precisa enviar `qualify_lead` e `close_convert_lead`, porque o site não enxerga quais contatos viraram venda. Se você anuncia no Google Ads, essas etapas do CRM podem voltar para a plataforma como conversões offline.
 
 Por fim, olhe o formulário. Perguntas como faixa de orçamento, prazo ou região atendida filtram quem não tem perfil. Nas palavras da WordStream, [um pouco de atrito pode ser um filtro muito eficaz](https://www.wordstream.com/blog/lead-quality). Proteja o formulário de robôs com reCAPTCHA ou com um campo honeypot, para que envios automáticos não inflem o `generate_lead`.
 
@@ -114,4 +114,4 @@ Os dados costumam aparecer em 2 a 3 dias, mas mudanças em posição e cliques d
 
 ## Próximo passo
 
-Se a sua planilha apontar para problemas de intenção de busca, de encaixe de página ou de URLs canônicas, veja como a ADM trabalha com [SEO técnico](/pt-br/servicos/technical-seo/). Para pedir uma revisão do seu site, [fale com a ADM](/pt-br/contato/) e mande as páginas e buscas que você quer analisar.
+Se a sua planilha apontar para problemas de intenção de busca, de encaixe de página ou de URLs canônicas, veja como a Advanced Digital Marketing LTDA (ADM) trabalha com [SEO técnico](/pt-br/servicos/technical-seo/). Para pedir uma revisão do seu site, [fale com a ADM](/pt-br/contato/) e mande as páginas e buscas que você quer analisar.

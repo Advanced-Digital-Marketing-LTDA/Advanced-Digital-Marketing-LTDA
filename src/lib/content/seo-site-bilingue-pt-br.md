@@ -1,12 +1,12 @@
 ---
-title: "SEO para sites empresariais em inglês e português"
+title: "SEO para site bilíngue de empresas em inglês e português"
 meta_title: "SEO para site bilíngue: hreflang em português e inglês"
 meta_description: "SEO para site bilíngue em português e inglês: como montar pares de páginas, hreflang recíproco e canonical para o comprador do Brasil e dos EUA."
-published: "2026-12-15"
-updated: "2026-12-15"
+published: "2026-12-12"
+updated: "2026-12-12"
 ---
 
-# SEO para sites empresariais em inglês e português
+# SEO para site bilíngue de empresas em inglês e português
 
 **Autor:** Andrew Philip Weilbacher, fundador da Advanced Digital Marketing LTDA.
 
@@ -33,7 +33,7 @@ Três situações quebram o par:
 2. **Páginas de um mercado só.** Uma página sobre emissão de nota fiscal não tem tarefa equivalente para o comprador americano. Fica só em português, sem hreflang.
 3. **Tradução pela metade.** O [guia do Google sobre versões localizadas](https://developers.google.com/search/docs/specialty/international/localized-versions) só trata versões localizadas como duplicadas quando o conteúdo principal continua sem tradução. Um template em inglês com o corpo do texto em português é esse caso.
 
-O [guia do Google para sites multirregionais e multilíngues](https://developers.google.com/search/docs/advanced/crawling/managing-multi-regional-sites) considera subdiretórios, como example.com/en/, fáceis de configurar e de manter, não recomenda parâmetros de URL para idioma e pede um idioma por página, no conteúdo e na navegação.
+O [guia do Google para sites multirregionais e multilíngues](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) considera subdiretórios, como example.com/en/, fáceis de configurar e de manter, não recomenda parâmetros de URL para idioma e pede um idioma por página, no conteúdo e na navegação.
 
 A empresa é uma só nos dois idiomas. Coloque os [dados estruturados de Organization](https://developers.google.com/search/docs/appearance/structured-data/organization) na home ou na página "Sobre" e faça o taxID corresponder ao país do endereço: o CNPJ junto com o endereço no Brasil.
 
@@ -41,20 +41,20 @@ A empresa é uma só nos dois idiomas. Coloque os [dados estruturados de Organiz
 
 O seletor de idioma de uma página de serviço em português deve abrir a versão em inglês desse serviço. Se ele leva para a home, o comprador de fora precisa procurar a página de novo.
 
-Não redirecione pelo idioma do navegador. O guia do Google avisa que redirecionamentos baseados em palpite sobre o idioma podem impedir que usuários e mecanismos de busca vejam todas as versões do site. Mostre as duas versões e ligue uma à outra.
+Não redirecione pelo idioma do navegador. O [guia do Google para sites multilíngues](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) avisa que redirecionamentos baseados em palpite sobre o idioma podem impedir que usuários e mecanismos de busca vejam todas as versões do site. Mostre as duas versões e ligue uma à outra.
 
 Cada versão declara a si mesma como canonical. Se a página em inglês aponta o canonical para a página em português, você diz ao Google que ela é uma cópia. O Search Console atribui a maior parte dos dados à URL canônica, como explica a [documentação do relatório de Desempenho](https://support.google.com/webmasters/answer/17011259), e a versão em inglês some dos seus relatórios.
 
 ## Verificar as anotações hreflang recíprocas
 
-O [guia de versões localizadas](https://developers.google.com/search/docs/specialty/international/localized-versions) define estas regras:
+O hreflang informa ao Google qual URL atende cada idioma e região. O [guia de versões localizadas](https://developers.google.com/search/docs/specialty/international/localized-versions) define estas regras:
 
 - Cada versão lista a si mesma e todas as outras. Se duas páginas não apontam uma para a outra, o Google ignora as tags.
 - O código usa o idioma no padrão ISO 639-1 e, se quiser, a região no padrão ISO 3166-1 Alfa-2. pt-BR e en-US são válidos. Só o código do país, como "br", é inválido.
 - O x-default atende quem usa um idioma de navegador que não corresponde a nenhuma das suas versões.
 - Tags link no HTML, cabeçalhos HTTP e sitemap funcionam da mesma forma. Escolha um método para o site inteiro e mantenha uma fonte só.
 
-O guia afirma que o Google não usa o hreflang nem o atributo lang do HTML para detectar o idioma de uma página; o guia de sites multilíngues explica que ele lê o texto visível. Uma pasta /en/ com texto em português continua sendo uma página em português. Corrija a tradução antes das tags.
+O guia afirma que o Google não usa o hreflang nem o atributo lang do HTML para detectar o idioma de uma página; o [guia de sites multilíngues](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) explica que ele lê o texto visível. Uma pasta /en/ com texto em português continua sendo uma página em português. Corrija a tradução antes das tags.
 
 ## Comparar buscas e contatos de cada mercado
 
@@ -110,6 +110,9 @@ Não. Um canonical entre idiomas marca a página traduzida como cópia, e o Sear
 
 **Para onde o x-default deve apontar?**
 Para a versão que o visitante deve ver quando o idioma do navegador não corresponde a nenhuma das suas, em geral a versão em inglês ou uma página de escolha de idioma.
+
+**Posso redirecionar automaticamente o visitante americano para a versão em inglês?**
+Não é o recomendado. O Google desaconselha redirecionamentos por palpite de idioma, porque eles podem impedir que usuários e mecanismos de busca vejam todas as versões. Coloque um link para a página equivalente.
 
 **Toda página em português precisa de uma versão em inglês?**
 Não. Crie a versão em inglês quando o comprador de fora tem a mesma tarefa. Páginas sem equivalente ficam fora do conjunto de hreflang.

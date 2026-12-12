@@ -1,12 +1,12 @@
 ---
-title: "SEO for English and Portuguese business websites"
+title: "Bilingual website SEO for English and Portuguese businesses"
 meta_title: "Bilingual Website SEO: Hreflang for English and Portuguese"
 meta_description: "Bilingual website SEO for English and Portuguese sites: pair equivalent pages, set reciprocal hreflang and canonicals, and research US and Brazil intent."
-published: "2026-12-15"
-updated: "2026-12-15"
+published: "2026-12-12"
+updated: "2026-12-12"
 ---
 
-# SEO for English and Portuguese business websites
+# Bilingual website SEO for English and Portuguese businesses
 
 **Author:** Andrew Philip Weilbacher, founder of Advanced Digital Marketing LTDA.
 
@@ -33,7 +33,7 @@ Three patterns break the pairing:
 2. **Market-only pages.** A page about shipping to US warehouses has no Brazilian task behind it. Keep it in English only, with no Portuguese pair and no hreflang.
 3. **Partial translation.** [Google's guide to localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions) treats localized versions as duplicates only when the main content stays untranslated. A Portuguese template around English body copy is that case.
 
-Google's [multi-regional and multilingual sites guide](https://developers.google.com/search/docs/advanced/crawling/managing-multi-regional-sites) calls subdirectories such as example.com/pt-br/ easy to set up and low maintenance, recommends against URL parameters for language, and asks for one language per page in content and navigation.
+Google's [multi-regional and multilingual sites guide](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) calls subdirectories such as example.com/pt-br/ easy to set up and low maintenance, recommends against URL parameters for language, and asks for one language per page in content and navigation.
 
 Both languages describe one company. Put [Organization structured data](https://developers.google.com/search/docs/appearance/structured-data/organization) on the home page or the about page, and match taxID to the country of the address: for a Brazilian company, the CNPJ with the Brazilian address.
 
@@ -41,11 +41,11 @@ Both languages describe one company. Put [Organization structured data](https://
 
 Click the language switcher on an English service page. It should open the Portuguese version of that service. A switcher that always opens /pt-br/ makes the buyer search again.
 
-Skip redirects by browser language. Google warns that automatic redirects based on a guess about the user's language "could prevent users (and search engines) from viewing all the versions of your site." A Brazilian manager may run an English browser. Show both versions and link between them.
+Skip redirects by browser language. [Google warns](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) that automatic redirects based on a guess about the user's language "could prevent users (and search engines) from viewing all the versions of your site." A Brazilian manager may run an English browser. Show both versions and link between them.
 
-Canonicals decide which URL owns the data. Each language version declares itself as canonical. If the Portuguese page sets its canonical to the English page, you tell Google the Portuguese page is a copy. Search Console credits most data to the canonical URL, as its [Performance report documentation](https://support.google.com/webmasters/answer/17011259) explains, so the Portuguese page drops out of your reports.
+Canonicals signal which URL owns the data. Each language version declares itself as canonical. If the Portuguese page sets its canonical to the English page, you tell Google the Portuguese page is a copy. Search Console credits most data to the canonical URL, as its [Performance report documentation](https://support.google.com/webmasters/answer/17011259) explains, so the Portuguese page drops out of your reports.
 
-Google reads a page's language from its visible content, so a /pt-br/ path with English text is an English page to Google.
+[Google reads a page's language from its visible content](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites), so a /pt-br/ path with English text is an English page to Google.
 
 ## Verify reciprocal hreflang annotations
 
