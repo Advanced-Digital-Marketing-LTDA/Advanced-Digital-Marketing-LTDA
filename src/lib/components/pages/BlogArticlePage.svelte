@@ -1,6 +1,6 @@
 <script lang="ts">
   import { browser } from '$app/environment'
-  import { SITE_ORIGIN, TRANSLATED_BLOG_SLUGS, BLOG_ARTICLE_COPY, LOCALE_ROUTES, type Locale } from '$lib/locale'
+  import { SITE_ORIGIN, BLOG_ARTICLE_COPY, LOCALE_ROUTES, localizedPath, type Locale } from '$lib/locale'
   import { resolveCopy } from '$lib/localized-copy'
   import type { BlogArticle } from '$lib/server/blog'
   import { formatBenchmarkHtml, groupContents, isBenchmarkArticle } from './benchmarkArticle'
@@ -21,7 +21,10 @@
   let copy = $derived(resolveCopy<{review:string;guide:string;reading:string;readingEstimate:string;contents:string;onPage:string;author:string;bio:string;about:string}>(BLOG_ARTICLE_COPY, locale))
   let pt = $derived(locale === 'pt-BR')
   let titleSuffix = $derived(article.category === 'Review' ? 'ADM' : 'Advanced Digital Marketing LTDA')
-  let articleUrl = $derived(`${SITE_ORIGIN}${pt ? '/pt-br' : ''}/blog/${article.slug}/`)
+  let articlePath = $derived(`${pt ? '/pt-br' : ''}/blog/${article.slug}/`)
+  let articleUrl = $derived(`${SITE_ORIGIN}${articlePath}`)
+  let englishPath = $derived(localizedPath(articlePath, 'en-US'))
+  let portuguesePath = $derived(localizedPath(articlePath, 'pt-BR'))
   let tocOpen = $state(false)
   const imageUrl = `${SITE_ORIGIN}/favicon.png`
   let structuredData = $derived(JSON.stringify({
@@ -58,10 +61,10 @@
 <svelte:head>
   <title>{article.metaTitle} | {titleSuffix}</title>
   <meta name="description" content={article.description} />
-  {#if TRANSLATED_BLOG_SLUGS.includes(article.slug)}
-    <link rel="alternate" hreflang="en-US" href={`${SITE_ORIGIN}/blog/${article.slug}/`} />
-    <link rel="alternate" hreflang="pt-BR" href={`${SITE_ORIGIN}/pt-br/blog/${article.slug}/`} />
-    <link rel="alternate" hreflang="x-default" href={`${SITE_ORIGIN}/blog/${article.slug}/`} />
+  {#if englishPath && portuguesePath}
+    <link rel="alternate" hreflang="en-US" href={`${SITE_ORIGIN}${englishPath}`} />
+    <link rel="alternate" hreflang="pt-BR" href={`${SITE_ORIGIN}${portuguesePath}`} />
+    <link rel="alternate" hreflang="x-default" href={`${SITE_ORIGIN}${englishPath}`} />
   {/if}
   <meta property="og:type" content="article" />
   <meta property="og:url" content={articleUrl} />

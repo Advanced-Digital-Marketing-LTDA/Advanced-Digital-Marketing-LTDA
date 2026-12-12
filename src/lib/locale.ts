@@ -185,9 +185,25 @@ export const TRANSLATED_BLOG_SLUGS: readonly string[] = [
   'traffic-without-qualified-leads',
 ]
 
+/** Translated articles whose Portuguese URL uses its own slug, keyed by the English slug. */
+const PORTUGUESE_BLOG_SLUG_FOR: Readonly<Record<string, string>> = {
+  'bilingual-website-seo': 'seo-site-bilingue',
+  'traffic-without-qualified-leads': 'visitas-sem-leads-qualificados',
+}
+
+/** Portuguese slug of a translated article: its own slug where one is set, otherwise the English slug. */
+export function portugueseBlogSlug(englishSlug: string): string {
+  return PORTUGUESE_BLOG_SLUG_FOR[englishSlug] ?? englishSlug
+}
+
+/** English slug of the translated article published at this Portuguese slug, if any. */
+export function englishBlogSlug(portugueseSlug: string): string | undefined {
+  return TRANSLATED_BLOG_SLUGS.find((slug) => portugueseBlogSlug(slug) === portugueseSlug)
+}
+
 /** Portuguese articles without an English original: each one moves to TRANSLATED_BLOG_SLUGS once it gets one. */
 export const PORTUGUESE_ONLY_BLOG_SLUGS: readonly string[] = [
-  'verifiable-brand-facts',
+  'informacoes-verificaveis-marca',
 ]
 
 export function localizedPath(pathname: string, locale: Locale) {
@@ -197,11 +213,16 @@ export function localizedPath(pathname: string, locale: Locale) {
   if (servicesLocale) return SERVICES_INDEX_ROUTES[locale]
   const blogPath = blogPathForPath(pathname)
   if (blogPath) {
-    const english = blogPath.replace(/^\/pt-br/, '')
-    const slug = english.slice('/blog/'.length).replace(/\/$/, '')
-    if (locale === 'en-US') return blogPath.startsWith('/pt-br/') && slug && !TRANSLATED_BLOG_SLUGS.includes(slug) ? undefined : english
-    const portugueseOnly = blogPath.startsWith('/pt-br/') && PORTUGUESE_ONLY_BLOG_SLUGS.includes(slug)
-    return !slug || TRANSLATED_BLOG_SLUGS.includes(slug) || portugueseOnly ? `/pt-br${english}` : undefined
+    const portuguese = blogPath.startsWith('/pt-br/')
+    const slug = blogPath.replace(/^\/pt-br/, '').slice('/blog/'.length).replace(/\/$/, '')
+    if (!slug) return locale === 'pt-BR' ? '/pt-br/blog/' : '/blog/'
+    if (portuguese) {
+      const english = englishBlogSlug(slug)
+      if (locale === 'en-US') return english ? `/blog/${english}/` : undefined
+      return english || PORTUGUESE_ONLY_BLOG_SLUGS.includes(slug) ? blogPath : undefined
+    }
+    if (locale === 'en-US') return blogPath
+    return TRANSLATED_BLOG_SLUGS.includes(slug) ? `/pt-br/blog/${portugueseBlogSlug(slug)}/` : undefined
   }
   const service = serviceForPath(pathname)
   return service ? SERVICE_ROUTES[service][locale] : undefined

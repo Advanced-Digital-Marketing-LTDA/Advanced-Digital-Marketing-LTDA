@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { createServer } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { PAGE_META, LOCALE_ROUTES, SERVICES_INDEX_META, SERVICES_INDEX_ROUTES, SITE_ORIGIN, CHROME_COPY, PORTUGUESE_ONLY_BLOG_SLUGS, TRANSLATED_BLOG_SLUGS } from './locale'
+import { PAGE_META, LOCALE_ROUTES, SERVICES_INDEX_META, SERVICES_INDEX_ROUTES, SITE_ORIGIN, CHROME_COPY, PORTUGUESE_ONLY_BLOG_SLUGS, TRANSLATED_BLOG_SLUGS, portugueseBlogSlug } from './locale'
 import { SERVICE_META, SERVICE_ROUTES } from './services'
 import { BLOG_ARTICLES } from './server/blog'
 
@@ -148,14 +148,16 @@ describe('rendered page titles', () => {
   )
 
   it.each(['/blog/', ...TRANSLATED_BLOG_SLUGS.map((slug) => `/blog/${slug}/`)])('renders matching Portuguese alternate for %s', async (path) => {
-    for (const localized of [path, `/pt-br${path}`]) {
+    const slug = path.slice('/blog/'.length).replace(/\/$/, '')
+    const portuguese = slug ? `/pt-br/blog/${portugueseBlogSlug(slug)}/` : '/pt-br/blog/'
+    for (const localized of [path, portuguese]) {
       const { response, html } = await page(localized)
       const head = documentHead(html)
       expect(response.status).toBe(200)
       expect(canonicalHref(head)).toBe(`${SITE_ORIGIN}${localized}`)
       expect(head).toContain(`hreflang="en-US" href="${SITE_ORIGIN}${path}"`)
-      expect(head).toContain(`hreflang="pt-BR" href="${SITE_ORIGIN}/pt-br${path}"`)
-      expect(html).toContain(`href="/pt-br${path}" hreflang="pt-BR"`)
+      expect(head).toContain(`hreflang="pt-BR" href="${SITE_ORIGIN}${portuguese}"`)
+      expect(html).toContain(`href="${portuguese}" hreflang="pt-BR"`)
     }
   }, 15_000)
 

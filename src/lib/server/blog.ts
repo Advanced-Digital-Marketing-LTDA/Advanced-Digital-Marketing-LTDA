@@ -19,9 +19,9 @@ import openclawPortuguese from '$lib/content/openclaw-review-coolify-codex-pt-br
 import slopBenchmarkPortuguese from '$lib/content/slop-benchmark-ai-agents-pt-br.md?raw'
 import videoBenchmarkPortuguese from '$lib/content/agentic-video-benchmark-pt-br.md?raw'
 import chatgptAdsPortuguese from '$lib/content/chatgpt-ads-complete-guide-august-2026-pt-br.md?raw'
-import verifiableBrandFactsPortuguese from '$lib/content/verifiable-brand-facts-pt-br.md?raw'
-import bilingualSeoPortuguese from '$lib/content/bilingual-website-seo-pt-br.md?raw'
-import trafficWithoutLeadsPortuguese from '$lib/content/traffic-without-qualified-leads-pt-br.md?raw'
+import verifiableBrandFactsPortuguese from '$lib/content/informacoes-verificaveis-marca-pt-br.md?raw'
+import bilingualSeoPortuguese from '$lib/content/seo-site-bilingue-pt-br.md?raw'
+import trafficWithoutLeadsPortuguese from '$lib/content/visitas-sem-leads-qualificados-pt-br.md?raw'
 
 export type BlogArticle = {
   slug: string
@@ -190,15 +190,15 @@ export const CHATGPT_ADS_PT = createArticle(
 )
 
 export const VERIFIABLE_BRAND_FACTS_PT = createArticle(
-  verifiableBrandFactsPortuguese, 'verifiable-brand-facts', 'Guide', false, 'pt-BR',
+  verifiableBrandFactsPortuguese, 'informacoes-verificaveis-marca', 'Guide', false, 'pt-BR',
 )
 
 export const BILINGUAL_SEO_PT = createArticle(
-  bilingualSeoPortuguese, 'bilingual-website-seo', 'Guide', false, 'pt-BR',
+  bilingualSeoPortuguese, 'seo-site-bilingue', 'Guide', false, 'pt-BR',
 )
 
 export const TRAFFIC_WITHOUT_LEADS_PT = createArticle(
-  trafficWithoutLeadsPortuguese, 'traffic-without-qualified-leads', 'Guide', false, 'pt-BR',
+  trafficWithoutLeadsPortuguese, 'visitas-sem-leads-qualificados', 'Guide', false, 'pt-BR',
 )
 
 export const PT_BLOG_ARTICLES: readonly BlogArticle[] = [TRAFFIC_WITHOUT_LEADS_PT, BILINGUAL_SEO_PT, VERIFIABLE_BRAND_FACTS_PT, VIDEO_BENCHMARK_PT, SLOP_BENCHMARK_PT, OPENCLAW_REVIEW_PT, PAPERCLIP_REVIEW_PT, CHATGPT_ADS_PT]

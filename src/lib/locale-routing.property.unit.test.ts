@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { LOCALE_ROUTES, LOCALES, PORTUGUESE_ONLY_BLOG_SLUGS, SERVICES_INDEX_ROUTES, SITE_ORIGIN, TRANSLATED_BLOG_SLUGS, localeForPath, localizedPath, type Locale } from './locale'
+import { LOCALE_ROUTES, LOCALES, PORTUGUESE_ONLY_BLOG_SLUGS, SERVICES_INDEX_ROUTES, SITE_ORIGIN, TRANSLATED_BLOG_SLUGS, portugueseBlogSlug, localeForPath, localizedPath, type Locale } from './locale'
 import { SERVICE_ROUTES } from './services'
 
 const sitemap = readFileSync(new URL('../../static/sitemap.xml', import.meta.url), 'utf8')
@@ -18,7 +18,7 @@ const bilingualPaths = [
   ...Object.values(SERVICES_INDEX_ROUTES),
   ...Object.values(SERVICE_ROUTES).flatMap((localized) => Object.values(localized)),
   '/blog/', '/pt-br/blog/',
-  ...TRANSLATED_BLOG_SLUGS.flatMap((slug) => [`/blog/${slug}/`, `/pt-br/blog/${slug}/`]),
+  ...TRANSLATED_BLOG_SLUGS.flatMap((slug) => [`/blog/${slug}/`, `/pt-br/blog/${portugueseBlogSlug(slug)}/`]),
 ]
 
 describe('locale routing properties', () => {
@@ -31,7 +31,7 @@ describe('locale routing properties', () => {
   })
 
   it('never invents a Portuguese counterpart for an untranslated article', () => {
-    const slug = fc.stringMatching(/^[a-z0-9]+(-[a-z0-9]+)*$/).filter((value) => !TRANSLATED_BLOG_SLUGS.includes(value))
+    const slug = fc.stringMatching(/^[a-z0-9]+(-[a-z0-9]+)*$/).filter((value) => ![...TRANSLATED_BLOG_SLUGS, ...TRANSLATED_BLOG_SLUGS.map(portugueseBlogSlug), ...PORTUGUESE_ONLY_BLOG_SLUGS].includes(value))
     fc.assert(fc.property(slug, (value) => {
       expect(localizedPath(`/blog/${value}/`, 'pt-BR')).toBeUndefined()
       expect(localizedPath(`/blog/${value}/`, 'en-US')).toBe(`/blog/${value}/`)
