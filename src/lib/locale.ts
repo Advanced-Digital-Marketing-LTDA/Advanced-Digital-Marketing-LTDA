@@ -175,25 +175,24 @@ export const BLOG_ARTICLE_COPY = {
   about: L('More about Andrew', 'Mais sobre Andrew'),
 }
 
-export const TRANSLATED_BLOG_SLUGS: readonly string[] = [
-  'agentic-video-benchmark',
-  'slop-benchmark-ai-agents',
-  'openclaw-review-coolify-codex',
-  'paperclip-review-coolify-codex',
-  'chatgpt-ads-complete-guide-august-2026',
-  'bilingual-website-seo',
-  'traffic-without-qualified-leads',
-]
-
-/** Translated articles whose Portuguese URL uses its own slug, keyed by the English slug. */
+/** Portuguese slug of every translated article, keyed by its English slug. */
 const PORTUGUESE_BLOG_SLUG_FOR: Readonly<Record<string, string>> = {
+  'agentic-video-benchmark': 'agentic-video-benchmark',
+  'slop-benchmark-ai-agents': 'slop-benchmark-ai-agents',
+  'openclaw-review-coolify-codex': 'openclaw-review-coolify-codex',
+  'paperclip-review-coolify-codex': 'paperclip-review-coolify-codex',
+  'chatgpt-ads-complete-guide-august-2026': 'chatgpt-ads-complete-guide-august-2026',
   'bilingual-website-seo': 'seo-site-bilingue',
   'traffic-without-qualified-leads': 'visitas-sem-leads-qualificados',
 }
 
-/** Portuguese slug of a translated article: its own slug where one is set, otherwise the English slug. */
+export const TRANSLATED_BLOG_SLUGS: readonly string[] = Object.keys(PORTUGUESE_BLOG_SLUG_FOR)
+
+/** Portuguese slug of a translated article. Throws for a slug that has no translation. */
 export function portugueseBlogSlug(englishSlug: string): string {
-  return PORTUGUESE_BLOG_SLUG_FOR[englishSlug] ?? englishSlug
+  const slug = PORTUGUESE_BLOG_SLUG_FOR[englishSlug]
+  if (!slug) throw new Error(`No Portuguese slug for blog article "${englishSlug}"`)
+  return slug
 }
 
 /** English slug of the translated article published at this Portuguese slug, if any. */
