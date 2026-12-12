@@ -363,7 +363,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     peopleHeading: L('Who you work with', 'Com quem você trabalha'),
     portraitAlt: L('Andrew Weilbacher, founder of Advanced Digital Marketing', 'Andrew Weilbacher, fundador da Advanced Digital Marketing'),
     quote: C('「検索の未来を、設計する。」'),
-    role: L('Founder · Lead Engineer', 'Fundador · Engenheiro-chefe'),
+    role: L('Founder · Lead Engineer', 'Fundador e operador'),
     bio: [
       L(
         'Andrew runs every engagement end to end: the audit, the architecture, the build and the reporting. Before founding Advanced Digital Marketing, he led engineering and growth work for US e-commerce and B2B service companies.',
@@ -386,7 +386,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     operator: L('The operator', 'O operador'),
     hero: L(
       'Founder and operator of Advanced Digital Marketing LTDA. SEO engineer, web developer, and paid media practitioner.',
-      'Fundador e operador da Advanced Digital Marketing LTDA., com atuação em SEO técnico, GEO, desenvolvimento web e mídia paga.',
+      'Fundador e operador da Advanced Digital Marketing LTDA, com atuação em SEO técnico, GEO, desenvolvimento web e mídia paga.',
     ),
     portraitAlt: L('Portrait of Andrew Philip Weilbacher', 'Retrato de Andrew Philip Weilbacher'),
     background: L('Background', 'Trajetória'),
@@ -394,7 +394,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     story: [
       L(
         'Andrew was born in the United States, built his early career between Pennsylvania and Florida, and now runs his agency from São Paulo, Brazil. Advanced Digital Marketing LTDA is a CNPJ-registered Brazilian company serving clients on both sides of the border.',
-        'Andrew Philip Weilbacher é fundador e operador da Advanced Digital Marketing LTDA., empresa brasileira registrada no CNPJ e sediada em São Paulo. A ADM atende empresas no Brasil e nos Estados Unidos.',
+        'Andrew Philip Weilbacher é fundador e operador da Advanced Digital Marketing LTDA, empresa brasileira registrada no CNPJ e sediada em São Paulo. A ADM atende empresas no Brasil e nos Estados Unidos.',
       ),
       L(
         'His background is technical: search infrastructure, machine-learning-assisted ranking research, and agent-assisted web development. Strategy, implementation, and measurement come from the same desk.',
