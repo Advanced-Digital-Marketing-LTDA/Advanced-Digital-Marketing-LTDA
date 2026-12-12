@@ -117,33 +117,23 @@ function canonicalHref(head: string): string {
 }
 
 describe('rendered page titles', () => {
-  it.each(BLOG_ARTICLES.filter((article) => !TRANSLATED_BLOG_SLUGS.includes(article.slug)).map((article) => `/blog/${article.slug}/`))(
-    'keeps %s in English with its original canonical and no false alternate', async (path) => {
-      const { response, html } = await page(`${path}?utm_source=synthetic`)
+  it.each([
+    ...BLOG_ARTICLES.filter((article) => !TRANSLATED_BLOG_SLUGS.includes(article.slug))
+      .map((article) => ({ path: `/blog/${article.slug}/`, query: '?utm_source=synthetic', lang: /<html lang="en(?:-US)?"/, own: 'en-US', other: 'pt-BR' })),
+    ...PORTUGUESE_ONLY_BLOG_SLUGS
+      .map((slug) => ({ path: `/pt-br/blog/${slug}/`, query: '', lang: /<html lang="pt-BR"/, own: 'pt-BR', other: 'en-US' })),
+  ])(
+    'keeps $path in its only language with its original canonical and no false alternate', async ({ path, query, lang, own, other }) => {
+      const { response, html } = await page(`${path}${query}`)
       const head = documentHead(html)
       expect(response.status).toBe(200)
-      expect(html).toMatch(/<html lang="en(?:-US)?"/)
+      expect(html).toMatch(lang)
       expect(canonicalHref(head)).toBe(`${SITE_ORIGIN}${path}`)
       expect(head).not.toContain('rel="alternate"')
       const switchers = [...html.matchAll(/<nav class="language-switcher"[^>]*>([\s\S]*?)<\/nav>/g)]
       expect(switchers).toHaveLength(1)
-      expect(switchers[0][1]).toContain(`href="${path}" hreflang="en-US"`)
-      expect(switchers[0][1]).not.toContain('hreflang="pt-BR"')
-    }, 15_000,
-  )
-
-  it.each(PORTUGUESE_ONLY_BLOG_SLUGS.map((slug) => `/pt-br/blog/${slug}/`))(
-    'keeps %s in Portuguese with its original canonical and no false alternate', async (path) => {
-      const { response, html } = await page(path)
-      const head = documentHead(html)
-      expect(response.status).toBe(200)
-      expect(html).toMatch(/<html lang="pt-BR"/)
-      expect(canonicalHref(head)).toBe(`${SITE_ORIGIN}${path}`)
-      expect(head).not.toContain('rel="alternate"')
-      const switchers = [...html.matchAll(/<nav class="language-switcher"[^>]*>([\s\S]*?)<\/nav>/g)]
-      expect(switchers).toHaveLength(1)
-      expect(switchers[0][1]).toContain(`href="${path}" hreflang="pt-BR"`)
-      expect(switchers[0][1]).not.toContain('hreflang="en-US"')
+      expect(switchers[0][1]).toContain(`href="${path}" hreflang="${own}"`)
+      expect(switchers[0][1]).not.toContain(`hreflang="${other}"`)
     }, 15_000,
   )
 
