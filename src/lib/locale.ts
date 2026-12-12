@@ -206,18 +206,20 @@ export const PORTUGUESE_ONLY_BLOG_SLUGS: readonly string[] = [
   'informacoes-verificaveis-marca',
 ]
 
-function localizedBlogPath(blogPath: string, locale: Locale) {
-  const slug = blogPath.replace(/^\/pt-br/, '').slice('/blog/'.length).replace(/\/$/, '')
-  if (!slug) return locale === 'pt-BR' ? '/pt-br/blog/' : '/blog/'
-  if (blogPath.startsWith('/pt-br/')) return localizedPortugueseArticle(blogPath, slug, locale)
-  if (locale === 'en-US') return blogPath
-  return TRANSLATED_BLOG_SLUGS.includes(slug) ? `/pt-br/blog/${portugueseBlogSlug(slug)}/` : undefined
+/** A blog URL split into its path and its slug; the slug is empty for the blog index. */
+type BlogRoute = { path: string; slug: string }
+
+function localizedBlogPath(route: BlogRoute, locale: Locale) {
+  if (!route.slug) return locale === 'pt-BR' ? '/pt-br/blog/' : '/blog/'
+  if (route.path.startsWith('/pt-br/')) return localizedPortugueseArticle(route, locale)
+  if (locale === 'en-US') return route.path
+  return TRANSLATED_BLOG_SLUGS.includes(route.slug) ? `/pt-br/blog/${portugueseBlogSlug(route.slug)}/` : undefined
 }
 
-function localizedPortugueseArticle(blogPath: string, slug: string, locale: Locale) {
-  const english = englishBlogSlug(slug)
+function localizedPortugueseArticle(route: BlogRoute, locale: Locale) {
+  const english = englishBlogSlug(route.slug)
   if (locale === 'en-US') return english ? `/blog/${english}/` : undefined
-  return english || PORTUGUESE_ONLY_BLOG_SLUGS.includes(slug) ? blogPath : undefined
+  return english || PORTUGUESE_ONLY_BLOG_SLUGS.includes(route.slug) ? route.path : undefined
 }
 
 export function localizedPath(pathname: string, locale: Locale) {
@@ -226,7 +228,10 @@ export function localizedPath(pathname: string, locale: Locale) {
   const servicesLocale = servicesIndexForPath(pathname)
   if (servicesLocale) return SERVICES_INDEX_ROUTES[locale]
   const blogPath = blogPathForPath(pathname)
-  if (blogPath) return localizedBlogPath(blogPath, locale)
+  if (blogPath) {
+    const slug = blogPath.replace(/^\/pt-br/, '').slice('/blog/'.length).replace(/\/$/, '')
+    return localizedBlogPath({ path: blogPath, slug }, locale)
+  }
   const service = serviceForPath(pathname)
   return service ? SERVICE_ROUTES[service][locale] : undefined
 }
