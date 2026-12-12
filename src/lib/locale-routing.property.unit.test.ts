@@ -30,6 +30,14 @@ describe('locale routing properties', () => {
     expect(localizedPath(counterpart!, locale)).toBe(path)
   })
 
+  it.each([
+    ['/blog/bilingual-website-seo/', '/pt-br/blog/seo-site-bilingue/'],
+    ['/blog/traffic-without-qualified-leads/', '/pt-br/blog/visitas-sem-leads-qualificados/'],
+  ])('pairs %s with %s', (english, portuguese) => {
+    expect(localizedPath(english, 'pt-BR')).toBe(portuguese)
+    expect(localizedPath(portuguese, 'en-US')).toBe(english)
+  })
+
   it('never invents a Portuguese counterpart for an untranslated article', () => {
     const slug = fc.stringMatching(/^[a-z0-9]+(-[a-z0-9]+)*$/).filter((value) => ![...TRANSLATED_BLOG_SLUGS, ...TRANSLATED_BLOG_SLUGS.map(portugueseBlogSlug), ...PORTUGUESE_ONLY_BLOG_SLUGS].includes(value))
     fc.assert(fc.property(slug, (value) => {
