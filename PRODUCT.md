@@ -26,8 +26,7 @@ Prospects evaluate the agency from a desktop or mobile browser, often comparing 
 
 Public pages are Home, About, Contact, the Services index and Service detail
 pages (en + pt-BR), and the payment checkout return pages, built with
-SvelteKit and server-rendered by the Node server (adapter-node on Coolify,
-with Bunny CDN caching the rendered HTML). Preserve the existing routes,
+SvelteKit and server-rendered by the Node server (adapter-node on Coolify). Preserve the existing routes,
 direct-access behavior, registered-office details, services, and
 accessibility behavior. Do not fabricate results, client logos, testimonials,
 certifications, partnerships, or performance claims.

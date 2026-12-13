@@ -16,8 +16,7 @@ remaining items are owner/ops actions rather than code changes.
 
 **PR #2 was merged** (`dev` → `main`, merge commit `4be3ba6`). The Coolify
 migration is **complete in code and docs**. What remains is: (1) the go-live
-steps in the Coolify / Bunny / GitHub consoles (the purge workflow currently
-fails only because `COOLIFY_API_URL` is not configured), (2) one
+steps in the Coolify / GitHub consoles, (2) one
 GitHub-Copilot-agent check that fails for a tooling reason (not code), and
 (3) the SonarCloud **main** duplication gate (7.9% vs ≤3%). The gate's cause —
 the parallel en/pt copy literals in `services.ts`/`constants.ts` — was removed
@@ -70,10 +69,7 @@ duplicated lines). It stays red until the next SonarCloud analysis re-measures
   `/api/health`.
 - `src/hooks.server.ts` + `src/lib/locale-edge.ts` — locale/geo routing that
   used to run at the Netlify edge now runs in the Node server.
-- `.github/workflows/purge-bunny-cache.yml` + `scripts/wait-for-coolify-deploy.mjs`
-  + `scripts/purge-bunny-cache.mjs` — wait-for-commit-marker + self-healing
-  deploy trigger + Bunny pull-zone purge.
-- Docs: `docs/coolify-deployment.md`, `docs/bunny-cdn-purge.md`,
+- Docs: `docs/coolify-deployment.md`,
   `docs/stripe-checkout.md`, `docs/contact-form.md`; `AGENTS.md` / `PRODUCT.md`
   / `.env.example` updated (incl. `ADDRESS_HEADER=X-Forwarded-For`,
   `XFF_DEPTH=1`).
@@ -153,7 +149,7 @@ These stay "red" without any actionable code fix:
 
 ## Coolify go-live checklist (owner/ops — in the consoles)
 
-See `docs/coolify-deployment.md` and `docs/bunny-cdn-purge.md` for full detail.
+See `docs/coolify-deployment.md` for full detail.
 
 - [ ] **Coolify** — create a **Dockerfile** application pointing at `main`.
 - [ ] Set environment variables on the app:
@@ -164,17 +160,7 @@ See `docs/coolify-deployment.md` and `docs/bunny-cdn-purge.md` for full detail.
       `ADDRESS_HEADER=X-Forwarded-For`, `XFF_DEPTH=1`, `PORT=3000`,
       `ORIGIN=https://advanceddigitalmarketingltda.com`.
 - [ ] Healthcheck → `GET /api/health` (or rely on the container `HEALTHCHECK`).
-- [ ] **Bunny** — point the pull-zone **origin URL** at the Coolify app URL
-      (DNS already targets Bunny).
-- [ ] **GitHub** → Settings → Secrets and variables → Actions:
-      secrets `BUNNY_API_KEY`, `COOLIFY_API_TOKEN`; variables
-      `BUNNY_PULL_ZONE_ID`, `COOLIFY_API_URL`, `COOLIFY_APPLICATION_UUID`.
-- [ ] Confirm the **GitHub → Coolify auto-deploy webhook** is connected (the
-      purge workflow self-heals via `POST /api/v1/deploy` if the webhook misses
-      a push, but it should be wired).
-- [ ] Verify one deploy end-to-end: push to `main` → Coolify deploys → the
-      Bunny-purge workflow waits for the commit to reach `finished`, then
-      purges the pull zone.
+- [ ] Confirm the **GitHub → Coolify auto-deploy webhook** is connected.
 
 ---
 

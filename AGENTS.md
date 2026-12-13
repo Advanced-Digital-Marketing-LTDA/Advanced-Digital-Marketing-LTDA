@@ -31,8 +31,8 @@ This is a SvelteKit 2 / Svelte 5 site using TypeScript, Vite, and Tailwind CSS.
 - `src/lib/` contains locale logic, constants, client helpers, and tests.
 - `static/` contains public fonts and static assets; `src/lib/assets/` contains imported visual assets.
 - `new-assets/` — gitignored design **handoff** folder. New design mockups, drafts, and assets are delivered here for implementation only. Nothing that ships on the live site lives here: implement mockups as routes/components, and move any asset that should go live into its proper app location (`src/lib/assets/` for imported assets, `static/` for public ones) before shipping. Do not treat `new-assets/` as a source of truth for production content or assets.
-- Deployment runtime code lives in `src/hooks.server.ts` (locale/geo routing, formerly the Netlify edge function), `Dockerfile` (adapter-node image for Coolify), and `.github/workflows/purge-bunny-cache.yml` (post-deploy CDN purge). The legacy `netlify/` directory is gone.
-- `scripts/` contains build-time asset synchronization and the deployment wait/purge helpers (`scripts/wait-for-coolify-deploy.mjs`, `scripts/purge-bunny-cache.mjs`).
+- Deployment runtime code lives in `src/hooks.server.ts` (locale/geo routing, formerly the Netlify edge function) and `Dockerfile` (adapter-node image for Coolify). The legacy `netlify/` directory is gone.
+- `scripts/` contains build-time asset synchronization.
 - Do not edit generated `.svelte-kit/`, `build/`, or `reports/` output.
 
 ## Build, Test, and Development Commands
