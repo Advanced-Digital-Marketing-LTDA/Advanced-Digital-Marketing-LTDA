@@ -33,6 +33,6 @@ describe('llms.txt', () => {
       return `${SITE_ORIGIN}${counterpart}`
     })
     const portugueseOnly = PORTUGUESE_ONLY_BLOG_SLUGS.map((slug) => `${SITE_ORIGIN}/pt-br/blog/${slug}/`)
-    expect(new Set(portugueseUrls)).toEqual(new Set([...counterparts, ...portugueseOnly]))
+    expect([...portugueseUrls].sort()).toEqual([...counterparts, ...portugueseOnly].sort())
   })
 })

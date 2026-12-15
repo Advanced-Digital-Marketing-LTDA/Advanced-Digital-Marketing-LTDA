@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { LOCALE_ROUTES, LOCALES, PORTUGUESE_ONLY_BLOG_SLUGS, SERVICES_INDEX_ROUTES, SITE_ORIGIN, TRANSLATED_BLOG_SLUGS, blogPairLiveFrom, languageSwitcherPath, portugueseBlogSlug, localeForPath, localizedPath, type Locale } from './locale'
+import { LOCALE_ROUTES, LOCALES, PORTUGUESE_ONLY_BLOG_SLUGS, SERVICES_INDEX_ROUTES, SITE_ORIGIN, BLOG_PAIR_LIVE_FROM, TRANSLATED_BLOG_SLUGS, languageSwitcherPath, portugueseBlogSlug, localeForPath, localizedPath, type Locale } from './locale'
 import { SERVICE_ROUTES } from './services'
 import { sitemapXml } from './server/publishing'
 
@@ -42,10 +42,10 @@ describe('locale routing properties', () => {
     expect(localizedPath(portuguese, 'en-US', ALL_LIVE)).toBe(english)
   })
 
-  it.each(TRANSLATED_BLOG_SLUGS.filter((slug) => blogPairLiveFrom(slug) !== undefined))('links the %s pair only from its later publishing day in São Paulo', (slug) => {
+  it.each(TRANSLATED_BLOG_SLUGS.filter((slug) => BLOG_PAIR_LIVE_FROM[slug] !== undefined))('links the %s pair only from its later publishing day in São Paulo', (slug) => {
     const english = `/blog/${slug}/`
     const portuguese = `/pt-br/blog/${portugueseBlogSlug(slug)}/`
-    const midnight = new Date(`${blogPairLiveFrom(slug)}T03:00:00Z`)
+    const midnight = new Date(`${BLOG_PAIR_LIVE_FROM[slug]}T03:00:00Z`)
     const before = new Date(midnight.getTime() - 1000)
     expect(localizedPath(english, 'pt-BR', before)).toBeUndefined()
     expect(localizedPath(portuguese, 'en-US', before)).toBeUndefined()

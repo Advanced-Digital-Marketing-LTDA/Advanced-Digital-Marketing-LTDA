@@ -195,7 +195,7 @@ const PORTUGUESE_BLOG_SLUG_FOR: Readonly<Record<string, string>> = {
  * the later of the two publishing days, so neither version points to an
  * article that still answers 404. Pairs published together are not listed.
  */
-const BLOG_PAIR_LIVE_FROM: Readonly<Record<string, string>> = {
+export const BLOG_PAIR_LIVE_FROM: Readonly<Record<string, string>> = {
   'search-console-priorities': '2026-12-20',
   'measure-seo-leads-revenue': '2026-12-22',
 }
@@ -207,17 +207,6 @@ export function portugueseBlogSlug(englishSlug: string): string {
   const slug = PORTUGUESE_BLOG_SLUG_FOR[englishSlug]
   if (!slug) throw new Error(`No Portuguese slug for blog article "${englishSlug}"`)
   return slug
-}
-
-/** Day a translated pair starts linking, or undefined when both articles publish together. Throws for a slug that has no translation. */
-export function blogPairLiveFrom(englishSlug: string): string | undefined {
-  portugueseBlogSlug(englishSlug)
-  return BLOG_PAIR_LIVE_FROM[englishSlug]
-}
-
-function isBlogPairLive(englishSlug: string, now: Date): boolean {
-  const liveFrom = blogPairLiveFrom(englishSlug)
-  return liveFrom === undefined || liveFrom <= publishingDay(now)
 }
 
 /** English slug of the translated article published at this Portuguese slug, if any. */
@@ -233,16 +222,23 @@ export const PORTUGUESE_ONLY_BLOG_SLUGS: readonly string[] = [
 /** A blog URL split into its path and its slug; the slug is empty for the blog index. */
 type BlogRoute = { path: string; slug: string }
 
+/** True once both articles of the route's translated pair are live; pairs published together always are. */
+function isBlogPairLive(route: BlogRoute, now: Date): boolean {
+  const english = route.path.startsWith('/pt-br/') ? englishBlogSlug(route.slug) : route.slug
+  const liveFrom = english === undefined ? undefined : BLOG_PAIR_LIVE_FROM[english]
+  return liveFrom === undefined || liveFrom <= publishingDay(now)
+}
+
 function localizedBlogPath(route: BlogRoute, locale: Locale, now: Date) {
   if (!route.slug) return locale === 'pt-BR' ? '/pt-br/blog/' : '/blog/'
   if (route.path.startsWith('/pt-br/')) return localizedPortugueseArticle(route, locale, now)
   if (locale === 'en-US') return route.path
-  return TRANSLATED_BLOG_SLUGS.includes(route.slug) && isBlogPairLive(route.slug, now) ? `/pt-br/blog/${portugueseBlogSlug(route.slug)}/` : undefined
+  return TRANSLATED_BLOG_SLUGS.includes(route.slug) && isBlogPairLive(route, now) ? `/pt-br/blog/${portugueseBlogSlug(route.slug)}/` : undefined
 }
 
 function localizedPortugueseArticle(route: BlogRoute, locale: Locale, now: Date) {
   const english = englishBlogSlug(route.slug)
-  if (locale === 'en-US') return english && isBlogPairLive(english, now) ? `/blog/${english}/` : undefined
+  if (locale === 'en-US') return english && isBlogPairLive(route, now) ? `/blog/${english}/` : undefined
   return english || PORTUGUESE_ONLY_BLOG_SLUGS.includes(route.slug) ? route.path : undefined
 }
 
