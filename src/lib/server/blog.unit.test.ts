@@ -44,8 +44,14 @@ describe('blog rendering', () => {
       expect(english, portuguese.slug).toBeDefined()
       expect(portuguese.locale).toBe('pt-BR')
       expect(portuguese.category).toBe(english!.category)
-      const laterDay = [portuguese.published, english!.published].sort((a, b) => a.localeCompare(b))[1]
-      expect(blogPairLiveFrom(english!.slug), portuguese.slug).toBe(portuguese.published === english!.published ? undefined : laterDay)
+      const liveFrom = blogPairLiveFrom(english!.slug)
+      if (liveFrom === undefined) {
+        expect(portuguese.published).toEqual(english!.published)
+      } else {
+        const laterDay = [portuguese.published, english!.published].sort((a, b) => a.localeCompare(b))[1]
+        expect(portuguese.published, portuguese.slug).not.toEqual(english!.published)
+        expect(liveFrom, portuguese.slug).toBe(laterDay)
+      }
       expect(portuguese.headings.length, portuguese.slug).toBe(english!.headings.length)
     }
   })
