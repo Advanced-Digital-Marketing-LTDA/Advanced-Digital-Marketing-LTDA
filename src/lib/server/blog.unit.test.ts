@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PORTUGUESE_ONLY_BLOG_SLUGS, TRANSLATED_BLOG_SLUGS, englishBlogSlug, portugueseBlogSlug } from '$lib/locale'
+import { PORTUGUESE_ONLY_BLOG_SLUGS, TRANSLATED_BLOG_SLUGS, blogPairLiveFrom, englishBlogSlug, portugueseBlogSlug } from '$lib/locale'
 import { BLOG_ARTICLES, PT_BLOG_ARTICLES, uniqueHeadingId } from './blog'
 
 describe('blog rendering', () => {
@@ -44,7 +44,8 @@ describe('blog rendering', () => {
       expect(english, portuguese.slug).toBeDefined()
       expect(portuguese.locale).toBe('pt-BR')
       expect(portuguese.category).toBe(english!.category)
-      expect(portuguese.published).toEqual(english!.published)
+      const laterDay = [portuguese.published, english!.published].sort((a, b) => a.localeCompare(b))[1]
+      expect(blogPairLiveFrom(english!.slug), portuguese.slug).toBe(portuguese.published === english!.published ? undefined : laterDay)
       expect(portuguese.headings.length, portuguese.slug).toBe(english!.headings.length)
     }
   })

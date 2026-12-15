@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { createServer } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { PAGE_META, LOCALE_ROUTES, SERVICES_INDEX_META, SERVICES_INDEX_ROUTES, SITE_ORIGIN, CHROME_COPY, PORTUGUESE_ONLY_BLOG_SLUGS, TRANSLATED_BLOG_SLUGS, portugueseBlogSlug } from './locale'
+import { PAGE_META, LOCALE_ROUTES, SERVICES_INDEX_META, SERVICES_INDEX_ROUTES, SITE_ORIGIN, CHROME_COPY, PORTUGUESE_ONLY_BLOG_SLUGS, TRANSLATED_BLOG_SLUGS, localizedPath, portugueseBlogSlug } from './locale'
 import { SERVICE_META, SERVICE_ROUTES } from './services'
 import { BLOG_ARTICLES, PT_BLOG_ARTICLES } from './server/blog'
 import { articleUrl, publishedArticles } from './server/publishing'
@@ -10,7 +10,8 @@ import { articleUrl, publishedArticles } from './server/publishing'
 const NOW = new Date()
 const LIVE_ARTICLES = publishedArticles(BLOG_ARTICLES, NOW)
 const LIVE_PT_SLUGS = new Set(publishedArticles(PT_BLOG_ARTICLES, NOW).map((article) => article.slug))
-const LIVE_TRANSLATED_SLUGS = TRANSLATED_BLOG_SLUGS.filter((slug) => LIVE_ARTICLES.some((article) => article.slug === slug))
+// A pair links once both of its articles are live, so an English article can stand alone for a few days.
+const LIVE_TRANSLATED_SLUGS = TRANSLATED_BLOG_SLUGS.filter((slug) => LIVE_ARTICLES.some((article) => article.slug === slug) && localizedPath(`/blog/${slug}/`, 'pt-BR', NOW) !== undefined)
 const UPCOMING_ARTICLES = [...BLOG_ARTICLES, ...PT_BLOG_ARTICLES].filter((article) => !publishedArticles([article], NOW).length)
 
 const host = '127.0.0.1'
@@ -126,7 +127,7 @@ function canonicalHref(head: string): string {
 
 describe('rendered page titles', () => {
   it.each([
-    ...LIVE_ARTICLES.filter((article) => !TRANSLATED_BLOG_SLUGS.includes(article.slug))
+    ...LIVE_ARTICLES.filter((article) => !LIVE_TRANSLATED_SLUGS.includes(article.slug))
       .map((article) => ({ path: `/blog/${article.slug}/`, query: '?utm_source=synthetic', lang: /<html lang="en(?:-US)?"/, own: 'en-US', other: 'pt-BR' })),
     ...PORTUGUESE_ONLY_BLOG_SLUGS.filter((slug) => LIVE_PT_SLUGS.has(slug))
       .map((slug) => ({ path: `/pt-br/blog/${slug}/`, query: '', lang: /<html lang="pt-BR"/, own: 'pt-BR', other: 'en-US' })),
