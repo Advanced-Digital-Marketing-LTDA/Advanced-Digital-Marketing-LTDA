@@ -95,7 +95,7 @@ Guardamos esta base de uma auditoria da propriedade da Advanced Digital Marketin
 | CTR (calculado: 2 ÷ 155) | Cerca de 1,3% |
 | Lista de consultas visíveis | Incompleta: os totais incluem buscas que a tabela não lista |
 
-**Como ler os totais.** O Google mostrou o site 155 vezes em 90 dias, cerca de 1,7 impressão por dia, e duas pessoas clicaram. Isso confirma que o Google exibe o site para algumas buscas. Como as linhas visíveis não cobrem o total, não dá para ordenar quais consultas importam mais.
+**Como ler os totais.** O Google mostrou o site 155 vezes em 90 dias, cerca de 1,7 impressão por dia, e houve dois cliques. Isso confirma que o Google exibe o site para algumas buscas. Como as linhas visíveis não cobrem o total, não dá para ordenar quais consultas importam mais.
 
 **Limites.** O CTR de cerca de 1,3% depende de dois cliques. Mais um clique levaria a taxa para perto de 1,9%, então ele não diz nada confiável sobre títulos ou snippets. Os números são do gráfico da propriedade inteira e misturam as versões em inglês e em português do site, além de buscas feitas no Brasil e fora dele. Somar visões filtradas não separa esses mercados com segurança. E como a lista de consultas é incompleta, qualquer lista que tiremos descreve só uma parte das 155 impressões.
 
