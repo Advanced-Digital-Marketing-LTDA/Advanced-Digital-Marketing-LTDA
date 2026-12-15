@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import BlogArticlePage from './BlogArticlePage.svelte'
 import { BLOG_ARTICLES } from '$lib/server/blog'
 import { readBlogArticleStyle } from './blogArticleTestStyle'
+
+vi.mock('$app/state', () => ({ page: { data: { serverNow: new Date() } } }))
 
 // Every blog article title shares the narrow-screen wrapping rule.
 describe('blog article headings', () => {

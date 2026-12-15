@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import BlogArticlePage from './BlogArticlePage.svelte'
 import BlogIndex from './BlogIndex.svelte'
 import { BLOG_ARTICLES, PT_BLOG_ARTICLES } from '$lib/server/blog'
+
+vi.mock('$app/state', () => ({ page: { data: { serverNow: new Date() } } }))
 
 const guideSlug = 'chatgpt-ads-complete-guide-august-2026'
 
