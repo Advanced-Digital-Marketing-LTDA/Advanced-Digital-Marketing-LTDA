@@ -155,6 +155,7 @@ export function localeForPath(pathname: string): Locale {
 
 import { SERVICE_ROUTES, serviceForPath } from './services.ts'
 import { normalizePath } from './path.ts'
+import { publishingDay } from './publishing-day.ts'
 
 export { normalizePath }
 
@@ -184,6 +185,19 @@ const PORTUGUESE_BLOG_SLUG_FOR: Readonly<Record<string, string>> = {
   'chatgpt-ads-complete-guide-august-2026': 'chatgpt-ads-complete-guide-august-2026',
   'bilingual-website-seo': 'seo-site-bilingue',
   'traffic-without-qualified-leads': 'visitas-sem-leads-qualificados',
+  'search-console-priorities': 'prioridades-search-console',
+  'measure-seo-leads-revenue': 'medir-seo-leads-receita',
+}
+
+/**
+ * First day (YYYY-MM-DD, publishing time zone) on which a translated pair links
+ * its two articles, for pairs whose articles publish on different days. It is
+ * the later of the two publishing days, so neither version points to an
+ * article that still answers 404. Pairs published together are not listed.
+ */
+export const BLOG_PAIR_LIVE_FROM: Readonly<Record<string, string>> = {
+  'search-console-priorities': '2026-12-20',
+  'measure-seo-leads-revenue': '2026-12-22',
 }
 
 export const TRANSLATED_BLOG_SLUGS: readonly string[] = Object.keys(PORTUGUESE_BLOG_SLUG_FOR)
@@ -208,20 +222,28 @@ export const PORTUGUESE_ONLY_BLOG_SLUGS: readonly string[] = [
 /** A blog URL split into its path and its slug; the slug is empty for the blog index. */
 type BlogRoute = { path: string; slug: string }
 
-function localizedBlogPath(route: BlogRoute, locale: Locale) {
-  if (!route.slug) return locale === 'pt-BR' ? '/pt-br/blog/' : '/blog/'
-  if (route.path.startsWith('/pt-br/')) return localizedPortugueseArticle(route, locale)
-  if (locale === 'en-US') return route.path
-  return TRANSLATED_BLOG_SLUGS.includes(route.slug) ? `/pt-br/blog/${portugueseBlogSlug(route.slug)}/` : undefined
+/** True once both articles of the route's translated pair are live; pairs published together always are. */
+function isBlogPairLive(route: BlogRoute, now: Date): boolean {
+  const english = route.path.startsWith('/pt-br/') ? englishBlogSlug(route.slug) : route.slug
+  const liveFrom = english === undefined ? undefined : BLOG_PAIR_LIVE_FROM[english]
+  return liveFrom === undefined || liveFrom <= publishingDay(now)
 }
 
-function localizedPortugueseArticle(route: BlogRoute, locale: Locale) {
+function localizedBlogPath(route: BlogRoute, locale: Locale, now: Date) {
+  if (!route.slug) return locale === 'pt-BR' ? '/pt-br/blog/' : '/blog/'
+  if (route.path.startsWith('/pt-br/')) return localizedPortugueseArticle(route, locale, now)
+  if (locale === 'en-US') return route.path
+  return TRANSLATED_BLOG_SLUGS.includes(route.slug) && isBlogPairLive(route, now) ? `/pt-br/blog/${portugueseBlogSlug(route.slug)}/` : undefined
+}
+
+function localizedPortugueseArticle(route: BlogRoute, locale: Locale, now: Date) {
   const english = englishBlogSlug(route.slug)
-  if (locale === 'en-US') return english ? `/blog/${english}/` : undefined
+  if (locale === 'en-US') return english && isBlogPairLive(route, now) ? `/blog/${english}/` : undefined
   return english || PORTUGUESE_ONLY_BLOG_SLUGS.includes(route.slug) ? route.path : undefined
 }
 
-export function localizedPath(pathname: string, locale: Locale) {
+/** Counterpart of a path in another locale. Blog pairs follow the publishing schedule, so `now` decides whether a translation links yet. */
+export function localizedPath(pathname: string, locale: Locale, now = new Date()) {
   const page = pageForPath(pathname)
   if (page) return LOCALE_ROUTES[page][locale]
   const servicesLocale = servicesIndexForPath(pathname)
@@ -229,16 +251,16 @@ export function localizedPath(pathname: string, locale: Locale) {
   const blogPath = blogPathForPath(pathname)
   if (blogPath) {
     const slug = blogPath.replace(/^\/pt-br/, '').slice('/blog/'.length).replace(/\/$/, '')
-    return localizedBlogPath({ path: blogPath, slug }, locale)
+    return localizedBlogPath({ path: blogPath, slug }, locale, now)
   }
   const service = serviceForPath(pathname)
   return service ? SERVICE_ROUTES[service][locale] : undefined
 }
 
 /** Only unknown routes use a homepage destination; missing translations do not. */
-export function languageSwitcherPath(pathname: string, locale: Locale): string | undefined {
-  const destination = localizedPath(pathname, locale)
-  const known = destination !== undefined || LOCALES.some((availableLocale) => localizedPath(pathname, availableLocale) !== undefined)
+export function languageSwitcherPath(pathname: string, locale: Locale, now = new Date()): string | undefined {
+  const destination = localizedPath(pathname, locale, now)
+  const known = destination !== undefined || LOCALES.some((availableLocale) => localizedPath(pathname, availableLocale, now) !== undefined)
   return known ? destination : LOCALE_ROUTES.home[locale]
 }
 

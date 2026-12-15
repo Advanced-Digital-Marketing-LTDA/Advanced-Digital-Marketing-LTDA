@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { LOCALE_ROUTES, LOCALES, PORTUGUESE_ONLY_BLOG_SLUGS, SERVICES_INDEX_ROUTES, SITE_ORIGIN, TRANSLATED_BLOG_SLUGS, portugueseBlogSlug, localeForPath, localizedPath, type Locale } from './locale'
+import { LOCALE_ROUTES, LOCALES, PORTUGUESE_ONLY_BLOG_SLUGS, SERVICES_INDEX_ROUTES, SITE_ORIGIN, BLOG_PAIR_LIVE_FROM, TRANSLATED_BLOG_SLUGS, languageSwitcherPath, portugueseBlogSlug, localeForPath, localizedPath, type Locale } from './locale'
 import { SERVICE_ROUTES } from './services'
 import { sitemapXml } from './server/publishing'
 
-// A day after every article's publishing date, so the sitemap lists them all.
-const sitemap = sitemapXml(new Date('2026-12-16T12:00:00Z'))
+// A day after every article's publishing date, so the sitemap lists them all and every pair links.
+const ALL_LIVE = new Date('2026-12-23T12:00:00Z')
+const sitemap = sitemapXml(ALL_LIVE)
 const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].slice(SITE_ORIGIN.length))
 
 // Untranslated articles: each one listed here must lose its entry when it gets a pt-BR version.
-const englishOnlyArticles: string[] = ['/blog/search-console-priorities/']
+const englishOnlyArticles: string[] = []
 const portugueseOnlyArticles = PORTUGUESE_ONLY_BLOG_SLUGS.map((slug) => `/pt-br/blog/${slug}/`)
 
 const otherLocale = (locale: Locale): Locale => LOCALES.find((candidate) => candidate !== locale)!
@@ -25,18 +26,32 @@ const bilingualPaths = [
 describe('locale routing properties', () => {
   it.each(bilingualPaths)('round-trips %s through its counterpart', (path) => {
     const locale = localeForPath(path)
-    const counterpart = localizedPath(path, otherLocale(locale))
+    const counterpart = localizedPath(path, otherLocale(locale), ALL_LIVE)
     expect(counterpart, path).toBeDefined()
     expect(localeForPath(counterpart!)).toBe(otherLocale(locale))
-    expect(localizedPath(counterpart!, locale)).toBe(path)
+    expect(localizedPath(counterpart!, locale, ALL_LIVE)).toBe(path)
   })
 
   it.each([
     ['/blog/bilingual-website-seo/', '/pt-br/blog/seo-site-bilingue/'],
     ['/blog/traffic-without-qualified-leads/', '/pt-br/blog/visitas-sem-leads-qualificados/'],
+    ['/blog/search-console-priorities/', '/pt-br/blog/prioridades-search-console/'],
+    ['/blog/measure-seo-leads-revenue/', '/pt-br/blog/medir-seo-leads-receita/'],
   ])('pairs %s with %s', (english, portuguese) => {
-    expect(localizedPath(english, 'pt-BR')).toBe(portuguese)
-    expect(localizedPath(portuguese, 'en-US')).toBe(english)
+    expect(localizedPath(english, 'pt-BR', ALL_LIVE)).toBe(portuguese)
+    expect(localizedPath(portuguese, 'en-US', ALL_LIVE)).toBe(english)
+  })
+
+  it.each(TRANSLATED_BLOG_SLUGS.filter((slug) => BLOG_PAIR_LIVE_FROM[slug] !== undefined))('links the %s pair only from its later publishing day in São Paulo', (slug) => {
+    const english = `/blog/${slug}/`
+    const portuguese = `/pt-br/blog/${portugueseBlogSlug(slug)}/`
+    const midnight = new Date(`${BLOG_PAIR_LIVE_FROM[slug]}T03:00:00Z`)
+    const before = new Date(midnight.getTime() - 1000)
+    expect(localizedPath(english, 'pt-BR', before)).toBeUndefined()
+    expect(localizedPath(portuguese, 'en-US', before)).toBeUndefined()
+    expect(languageSwitcherPath(english, 'pt-BR', before)).toBeUndefined()
+    expect(localizedPath(english, 'pt-BR', midnight)).toBe(portuguese)
+    expect(localizedPath(portuguese, 'en-US', midnight)).toBe(english)
   })
 
   it('never invents a Portuguese counterpart for an untranslated article', () => {
@@ -55,7 +70,7 @@ describe('locale routing properties', () => {
   })
 
   it.each(sitemapPaths)('lists the counterpart of sitemap page %s, or marks it English only', (path) => {
-    const counterpart = localizedPath(path, otherLocale(localeForPath(path)))
+    const counterpart = localizedPath(path, otherLocale(localeForPath(path)), ALL_LIVE)
     if ([...englishOnlyArticles, ...portugueseOnlyArticles].includes(path)) {
       expect(counterpart, path).toBeUndefined()
     } else {

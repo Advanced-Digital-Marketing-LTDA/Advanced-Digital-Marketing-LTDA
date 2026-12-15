@@ -2,11 +2,12 @@
   import { page } from '$app/state'
   import { saveLanguagePreference } from '$lib/client/language-preference'
   import { CHROME_COPY, isCheckoutPath, languageSwitcherPath, localeForPath } from '$lib/locale'
+  import { serverNow } from '$lib/publishing-day'
 
   let locale = $derived(localeForPath(page.url.pathname))
   let copy = $derived(CHROME_COPY[locale])
-  let englishPath = $derived(languageSwitcherPath(page.url.pathname, 'en-US'))
-  let portuguesePath = $derived(languageSwitcherPath(page.url.pathname, 'pt-BR'))
+  let englishPath = $derived(languageSwitcherPath(page.url.pathname, 'en-US', serverNow(page.data)))
+  let portuguesePath = $derived(languageSwitcherPath(page.url.pathname, 'pt-BR', serverNow(page.data)))
 
   // The checkout return page exists only in pt-BR — there is no counterpart
   // to switch to. Rendering the switcher there would drop the customer out of

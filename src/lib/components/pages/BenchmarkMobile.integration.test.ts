@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import { readFileSync } from 'node:fs'
 import BlogArticlePage from './BlogArticlePage.svelte'
 import { BLOG_ARTICLES } from '$lib/server/blog'
+
+vi.mock('$app/state', () => ({ page: { data: { serverNow: new Date() } } }))
 
 const charts = [
   { slug: 'slop-benchmark-ai-agents', stem: 'slop-benchmark', pareto: 'slop-pareto', className: '.agent-benchmark', count: 24 },

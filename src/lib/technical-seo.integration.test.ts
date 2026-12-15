@@ -25,7 +25,7 @@ describe('technical SEO route slug validation', () => {
 function documentFor(query = '') {
   state.url = new URL(`/services/technical-seo/${query}`, 'https://example.test')
   return render(TechnicalSeoRouteFixture, {
-    props: { data: pageLoad({ params: { slug: 'technical-seo' }, data: serverLoad({ params: { slug: 'technical-seo' } }) }) },
+    props: { data: { ...pageLoad({ params: { slug: 'technical-seo' }, data: serverLoad({ params: { slug: 'technical-seo' } }) }), serverNow: new Date() } },
   })
 }
 
@@ -117,7 +117,7 @@ describe('Portuguese technical SEO page', () => {
   function portugueseDocument(query = '', slug = 'technical-seo') {
     state.url = new URL(`/pt-br/servicos/${slug}/${query}`, 'https://preview.example.test')
     return render(TechnicalSeoRouteFixture, {
-      props: { locale: 'pt-BR', data: portuguesePageLoad({ params: { slug }, data: portugueseServerLoad({ params: { slug } }) }) },
+      props: { locale: 'pt-BR', data: { ...portuguesePageLoad({ params: { slug }, data: portugueseServerLoad({ params: { slug } }) }), serverNow: new Date() } },
     })
   }
 

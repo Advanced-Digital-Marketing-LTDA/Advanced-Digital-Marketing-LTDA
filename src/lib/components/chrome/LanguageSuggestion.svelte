@@ -5,12 +5,13 @@
   import { saveLanguagePreference } from '$lib/client/language-preference'
   import { browserPrefersPortuguese, localeForPath, localizedPath, pageForPath, servicesIndexForPath } from '$lib/locale'
   import { serviceForPath } from '$lib/services'
+  import { serverNow } from '$lib/publishing-day'
 
   const dismissedKey = 'adm-language-suggestion-dismissed'
 
   let visible = $state(false)
   let message = $state('')
-  let destination = $derived(localizedPath(page.url.pathname, 'pt-BR'))
+  let destination = $derived(localizedPath(page.url.pathname, 'pt-BR', serverNow(page.data)))
 
   $effect(() => {
     if (!browser) return

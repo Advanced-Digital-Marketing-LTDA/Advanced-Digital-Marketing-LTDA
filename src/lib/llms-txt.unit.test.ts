@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { SITE_ORIGIN } from './locale'
+import { PORTUGUESE_ONLY_BLOG_SLUGS, SITE_ORIGIN, localizedPath } from './locale'
 import { llmsTxt, sitemapXml } from './server/publishing'
 
 // A day after every article's publishing date, so both files list them all.
-const ALL_LIVE = new Date('2026-12-16T12:00:00Z')
+const ALL_LIVE = new Date('2026-12-23T12:00:00Z')
 const sitemapUrls = new Set([...sitemapXml(ALL_LIVE).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]))
 const llms = llmsTxt(ALL_LIVE)
 const linkTargets = (text: string) => [...text.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1])
@@ -23,10 +23,16 @@ describe('llms.txt', () => {
     expect(new Set(llmsUrls)).toEqual(sitemapUrls)
   })
 
-  it('mirrors every English entry in the Portuguese section with a pt-BR page', () => {
+  it('mirrors every English entry in the Portuguese section with its pt-BR counterpart', () => {
     expect(portuguesePart, 'Portuguese section').toBeDefined()
     const portugueseUrls = linkTargets(portuguesePart)
     for (const url of portugueseUrls) expect(url.startsWith(`${SITE_ORIGIN}/pt-br/`), url).toBe(true)
-    expect(portugueseUrls).toHaveLength(linkTargets(englishPart).length)
+    const counterparts = linkTargets(englishPart).map((url) => {
+      const counterpart = localizedPath(new URL(url).pathname, 'pt-BR', ALL_LIVE)
+      expect(counterpart, url).toBeDefined()
+      return `${SITE_ORIGIN}${counterpart}`
+    })
+    const portugueseOnly = PORTUGUESE_ONLY_BLOG_SLUGS.map((slug) => `${SITE_ORIGIN}/pt-br/blog/${slug}/`)
+    expect([...portugueseUrls].sort()).toEqual([...counterparts, ...portugueseOnly].sort())
   })
 })

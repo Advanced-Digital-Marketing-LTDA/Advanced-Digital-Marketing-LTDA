@@ -1,7 +1,9 @@
 <script lang="ts">
   import { browser } from '$app/environment'
+  import { page } from '$app/state'
   import { SITE_ORIGIN, BLOG_ARTICLE_COPY, LOCALE_ROUTES, localizedPath, type Locale } from '$lib/locale'
   import { resolveCopy } from '$lib/localized-copy'
+  import { serverNow } from '$lib/publishing-day'
   import type { BlogArticle } from '$lib/server/blog'
   import { formatBenchmarkHtml, groupContents, isBenchmarkArticle } from './benchmarkArticle'
 
@@ -23,8 +25,8 @@
   let titleSuffix = $derived(article.category === 'Review' ? 'ADM' : 'Advanced Digital Marketing LTDA')
   let articlePath = $derived(`${pt ? '/pt-br' : ''}/blog/${article.slug}/`)
   let articleUrl = $derived(`${SITE_ORIGIN}${articlePath}`)
-  let englishPath = $derived(localizedPath(articlePath, 'en-US'))
-  let portuguesePath = $derived(localizedPath(articlePath, 'pt-BR'))
+  let englishPath = $derived(localizedPath(articlePath, 'en-US', serverNow(page.data)))
+  let portuguesePath = $derived(localizedPath(articlePath, 'pt-BR', serverNow(page.data)))
   let tocOpen = $state(false)
   const imageUrl = `${SITE_ORIGIN}/favicon.png`
   let structuredData = $derived(JSON.stringify({

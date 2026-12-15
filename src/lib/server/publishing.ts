@@ -3,14 +3,9 @@ import { SITE_ORIGIN } from '$lib/locale'
 import { BLOG_ARTICLES, PT_BLOG_ARTICLES, type BlogArticle } from './blog'
 import sitemapBase from './sitemap-base.xml?raw'
 import llmsBase from './llms-base.txt?raw'
+import { publishingDay } from '$lib/publishing-day'
 
-/** Articles go live at midnight in the agency's time zone. */
-const PUBLISHING_TIME_ZONE = 'America/Sao_Paulo'
-
-/** Today's date (YYYY-MM-DD) in the publishing time zone. */
-export function publishingDay(now: Date): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: PUBLISHING_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
-}
+export { publishingDay }
 
 export function isPublished(article: BlogArticle, now: Date): boolean {
   return article.published <= publishingDay(now)
