@@ -41,7 +41,7 @@ O site enxerga a visita e o formulário. Só o CRM sabe qual lead virou venda. M
 
 **Guarde a origem quando o lead é criado.** No HubSpot, a [propriedade Original Traffic Source](https://knowledge.hubspot.com/properties/understand-traffic-source-properties) mostra a primeira origem web conhecida do contato, e a Latest Traffic Source mostra a mais recente. Para busca orgânica, os detalhamentos trazem o termo buscado, quando disponível, e o site do buscador. O HubSpot preenche esses valores com cookies de rastreamento, e a mesma página avisa que um bloqueador de anúncios pode bloquear esses cookies e alterar os valores. Seja qual for o seu CRM, inclua no registro do lead a URL da página de entrada da primeira visita, para agrupar as vendas pela página que começou cada uma.
 
-**Devolva o resultado.** Quando o lead é qualificado ou fechado no CRM, registre essa etapa no GA4 também. O [Measurement Protocol](https://developers.google.com/analytics/devguides/collection/protocol/ga4) envia eventos aos servidores do Google Analytics por requisições HTTP e cita conversões offline entre os usos. O Google também diz que ele serve para complementar a tag do site, não para substituí-la, então a visita original continua precisando ser marcada.
+**Devolva o resultado.** Quando o lead é qualificado ou fechado no CRM, registre essa etapa no GA4 também, com os [eventos recomendados de leads](https://support.google.com/analytics/answer/9267735) do Google, `qualify_lead` e `close_convert_lead`. A visita original continua precisando ser marcada no site para que o GA4 ligue o resultado a ela.
 
 **Saiba qual origem cada relatório mostra.** As [dimensões de origem de tráfego do GA4](https://support.google.com/analytics/answer/9756891) definem Pesquisa orgânica como a chegada por links que não são anúncios nos resultados orgânicos, inclusive AI Overviews e AI Mode. A dimensão de primeiro usuário dá crédito ao canal que trouxe o usuário pela primeira vez, a de sessão ao canal que iniciou cada sessão, e o agrupamento padrão por evento usa o modelo de atribuição da propriedade, que por padrão é o baseado em dados. Um mesmo lead pode aparecer como busca orgânica num relatório e como Google Ads em outro. Escolha a dimensão que responde à sua pergunta e diga qual é no relatório.
 
@@ -110,7 +110,7 @@ Subtraia o custo de SEO da margem bruta das vendas atribuídas à busca orgânic
 O faturamento ignora o custo de entregar o que foi vendido. Dois serviços com o mesmo preço podem deixar margens diferentes, e o SEO que traz o de margem menor vale menos.
 
 **O Google Analytics 4 mostra sozinho a receita do SEO?**
-Só se a venda chegar ao GA4. O site enxerga a visita e o formulário; o CRM sabe o resultado. Envie `qualify_lead` e `close_convert_lead` de volta, por exemplo pelo Measurement Protocol, e mantenha o CRM como registro de vendas e margem.
+Só se a venda chegar ao GA4. O site enxerga a visita e o formulário; o CRM sabe o resultado. Envie `qualify_lead` e `close_convert_lead` de volta ao GA4 e mantenha o CRM como registro de vendas e margem.
 
 **Qual é a diferença entre receita assistida e receita atribuída?**
 Receita atribuída é a que a sua regra de atribuição dá para a busca orgânica. Receita assistida vem de vendas em que a busca orgânica apareceu no caminho, mas a regra deu o crédito a outro canal. Mostre as duas e nunca some uma com a outra.

@@ -39,7 +39,7 @@ The website sees the visit and the form. Only your CRM knows which lead became a
 
 **Capture source context when the lead is created.** In HubSpot, the [Original Traffic Source property](https://knowledge.hubspot.com/properties/understand-traffic-source-properties) shows the first known web source for a contact, and Latest Traffic Source shows the most recent one. For Organic search, the drill-downs hold the search term when it is available and the search engine site. HubSpot sets these values with tracking cookies, and the same page warns that an ad blocker can block those cookies and change the values. Whatever CRM you use, add the landing page URL of the first visit to the lead record, so you can group sales by the page that started them.
 
-**Send the outcome back.** When a lead is qualified or closed in the CRM, record that stage in GA4 too. The [Measurement Protocol](https://developers.google.com/analytics/devguides/collection/protocol/ga4) sends events to Google Analytics servers in HTTP requests and lists offline conversions as a use. Google also says it is meant to augment tagging on the site, not replace it, so the original visit still has to be tagged.
+**Send the outcome back.** When a lead is qualified or closed in the CRM, record that stage in GA4 too, using Google's [recommended lead events](https://support.google.com/analytics/answer/9267735) `qualify_lead` and `close_convert_lead`. The original visit still has to be tagged on the site so GA4 can tie the outcome to it.
 
 **Know which source each report shows.** GA4's [traffic-source dimensions](https://support.google.com/analytics/answer/9756891) define Organic Search as arrivals through non-ad links in organic search results, including AI Overviews and AI Mode. The first user dimension credits the channel that first brought the user, the session dimension credits the channel that started each session, and the event-scoped default channel group uses the property's attribution model, which is data-driven by default. One lead can therefore sit under organic search in one report and under paid search in another. Pick the dimension that matches your question and name it in the report.
 
@@ -108,7 +108,7 @@ Subtract SEO cost from the gross margin of sales credited to organic search, the
 Revenue ignores the cost of delivering what you sold. Two services with the same price can leave different margins, and SEO that brings in the low-margin one is worth less.
 
 **Can Google Analytics 4 show revenue from SEO on its own?**
-Only if the sale reaches GA4. The website sees the visit and the form; the CRM knows the outcome. Send `qualify_lead` and `close_convert_lead` back, for example through the Measurement Protocol, and keep the CRM as the record of sales and margin.
+Only if the sale reaches GA4. The website sees the visit and the form; the CRM knows the outcome. Send `qualify_lead` and `close_convert_lead` back to GA4 and keep the CRM as the record of sales and margin.
 
 **What is the difference between assisted and credited revenue?**
 Credited revenue is what your attribution rule assigns to organic search. Assisted revenue comes from sales where organic search appeared on the path but the rule credited another channel. Report both, and never add them together.
