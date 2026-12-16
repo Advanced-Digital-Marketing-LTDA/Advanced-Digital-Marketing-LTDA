@@ -118,7 +118,7 @@ sees the error codes above). Add them to Coolify (Application → Environment
 | `CONTACT_FORM_OWNER_EMAIL` | recommended | Inbox that receives verified contacts. Falls back to the site's public contact address with a loud server log if unset |
 | `FRAPPE_CRM_URL` | yes | Frappe CRM origin, HTTPS only (`https://adm.crm.advanceddigitalmarketingltda.com`) |
 | `FRAPPE_CRM_API_KEY` | yes | API key of the Frappe user that creates leads (User → Settings → API Access) |
-| `FRAPPE_CRM_API_SECRET` | yes | That user's API secret. Without all three CRM settings every verification reports `notification_failed` and logs `missing_config` |
+| `FRAPPE_CRM_API_SECRET` | yes | That user's API secret. Without all three CRM settings every verification reports `notification_failed` and logs `missing_config`; the owner email is still sent. The CRM and owner-email steps run independently, and a retry click redoes only the step that failed |
 | `MAILJET_SANDBOX_MODE` | no | `true` validates payloads without delivering (MailJet root `SandboxMode`) — great for local testing |
 | `PUBLIC_SITE_URL` | no | Public HTTPS origin used for the verification link. Falls back to the canonical domain with a loud server log (shared helper `publicSiteOrigin()` in `src/lib/server/site-url.ts`) |
 
