@@ -121,6 +121,18 @@ function doctypesInserted(crm: CrmRequest[]): (string | undefined)[] {
   return crm.map((request) => request.url.split('/').pop())
 }
 
+/**
+ * Opens a fresh link twice: the first click must fail delivery and the retry
+ * must verify. Returns the silenced console.error spy.
+ */
+async function failThenRetry() {
+  const errorSpy = silenceErrors()
+  const token = verifiedToken()
+  expect(await statusAfter(token, 1)).toBe('notification_failed')
+  expect(await statusAfter(token, 2)).toBe('verified')
+  return errorSpy
+}
+
 /** Makes the next owner email fail with a MailJet outage. */
 async function failOwnerEmailOnce(): Promise<void> {
   const { MailjetError } = await import('./mailjet')
@@ -317,30 +329,17 @@ describe('verifyContactRequest', () => {
 
   it('never creates a second lead when only the note failed', async () => {
     const crm = stubFrappeCrm([201, 500])
-    silenceErrors()
-    const token = verifiedToken()
-    expect(await statusAfter(token, 1)).toBe('notification_failed')
-    expect(await statusAfter(token, 2)).toBe('verified')
+    await failThenRetry()
     expect(doctypesInserted(crm)).toEqual(['CRM%20Lead', 'FCRM%20Note', 'FCRM%20Note'])
     expect(crm[2].body.reference_docname).toBe('DOC-1')
   })
 
-  it('logs both failures when the CRM and the owner email both fail', async () => {
-    stubFrappeCrm([503])
-    await failOwnerEmailOnce()
-    const errorSpy = silenceErrors()
-    expect(await statusAfter(verifiedToken(), 1)).toBe('notification_failed')
-    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Frappe CRM lead failed after verification; will retry on next click: api_error'))
-    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('owner notification failed after verification; will retry on next click: api_error'))
-  })
-
-  it('delivers exactly one lead, note and owner email when the retry follows a double failure', async () => {
+  it('logs both failures when the CRM and the owner email both fail, then delivers each exactly once on retry', async () => {
     const crm = stubFrappeCrm([503])
     await failOwnerEmailOnce()
-    silenceErrors()
-    const token = verifiedToken()
-    expect(await statusAfter(token, 1)).toBe('notification_failed')
-    expect(await statusAfter(token, 2)).toBe('verified')
+    const errorSpy = await failThenRetry()
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Frappe CRM lead failed after verification; will retry on next click: api_error'))
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('owner notification failed after verification; will retry on next click: api_error'))
     expect(doctypesInserted(crm)).toEqual(['CRM%20Lead', 'CRM%20Lead', 'FCRM%20Note'])
     expect(crm[2].body.reference_docname).toBe('DOC-2')
     expect(mockSend).toHaveBeenCalledTimes(2)
@@ -349,10 +348,7 @@ describe('verifyContactRequest', () => {
   it('never recreates the CRM lead when only the owner email failed', async () => {
     const crm = stubFrappeCrm()
     await failOwnerEmailOnce()
-    silenceErrors()
-    const token = verifiedToken()
-    expect(await statusAfter(token, 1)).toBe('notification_failed')
-    expect(await statusAfter(token, 2)).toBe('verified')
+    await failThenRetry()
     expect(crm).toHaveLength(2)
     expect(mockSend).toHaveBeenCalledTimes(2)
   })
