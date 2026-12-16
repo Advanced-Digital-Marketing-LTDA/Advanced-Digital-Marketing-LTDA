@@ -317,9 +317,10 @@ type VerifiedContact = {
 
 /**
  * Delivery steps already done per token hash, kept while another step fails
- * so the retry click redoes only what failed: never a second CRM lead, note
- * or owner email. Removed once every step succeeds; size-capped like the
- * processed set.
+ * so the retry click redoes only what failed. A step Frappe or MailJet
+ * confirmed is never repeated; a lead Frappe saved but did not confirm (a
+ * timeout or an unreadable response) is created again on retry. Removed once
+ * every step succeeds; size-capped like the processed set.
  */
 type DeliveryProgress = { leadName?: string; noted: boolean; emailed: boolean }
 const deliveryProgress = new Map<string, DeliveryProgress>()
