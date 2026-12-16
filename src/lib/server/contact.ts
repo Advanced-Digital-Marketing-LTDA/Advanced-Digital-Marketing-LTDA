@@ -1,7 +1,9 @@
 /**
  * Opt-in contact form flow (double opt-in).
  *
- *   1. Visitor submits name + email + explicit consent on /contact/.
+ *   1. Visitor submits name + email + explicit consent on /contact/, plus an
+ *      optional mobile number with separate SMS marketing / transactional
+ *      consents.
  *   2. The server signs a stateless token (see contact-token.ts) and sends a
  *      verification email through MailJet (see mailjet.ts) with a link back to
  *      the localized verify page.
@@ -22,7 +24,13 @@
 import { createHash } from 'node:crypto'
 import { EMAIL } from '$lib/constants'
 import type { Locale } from '$lib/locale'
-import { CONTACT_TOKEN_TTL_SECONDS, createContactToken, verifyContactToken, type ContactTokenResult } from './contact-token.ts'
+import {
+  CONTACT_TOKEN_TTL_SECONDS,
+  createContactToken,
+  verifyContactToken,
+  type ContactSmsOptIn,
+  type ContactTokenResult,
+} from './contact-token.ts'
 import { MailjetError, sendMailjetMessage } from './mailjet.ts'
 import { publicSiteOrigin } from './site-url.ts'
 
@@ -52,6 +60,8 @@ export type ContactSubmitInput = {
   locale: Locale
   /** Free-text subject carried from the CTA that opened the form (optional). */
   subject?: string
+  /** SMS opt-in: present only when the visitor ticked an SMS box and gave a number. */
+  sms?: ContactSmsOptIn
 }
 
 export type ContactSubmitResult = {
@@ -159,6 +169,7 @@ function ownerNotificationText(
   issuedAt: number,
   locale: Locale,
   subject: string | undefined,
+  sms: ContactSmsOptIn | undefined,
 ): string {
   const when = new Date(issuedAt * 1000).toISOString()
   const consent =
@@ -173,11 +184,21 @@ function ownerNotificationText(
   return `Name: ${name}
 Email: ${email}
 ${subjectLine}${consent} at: ${when} (UTC)
+${smsConsentLines(sms, when)}
 Locale: ${locale}
 
 ${next}
 
 — advanceddigitalmarketingltda.com/contact`
+}
+
+/** SMS opt-in record for the owner notification: the number and each consent, timestamped. */
+function smsConsentLines(sms: ContactSmsOptIn | undefined, when: string): string {
+  if (!sms) return 'SMS: no SMS consent given'
+  const consent = (given: boolean) => (given ? `consent given at ${when} (UTC)` : 'no consent')
+  return `Mobile: ${sms.phone}
+SMS marketing messages: ${consent(sms.marketing)}
+SMS transactional messages: ${consent(sms.transactional)}`
 }
 
 /* ─── Flow entry points ───────────────────────────────────────────────── */
@@ -193,6 +214,7 @@ export async function submitContactRequest(input: ContactSubmitInput): Promise<C
     name: input.name,
     locale: input.locale,
     ...(input.subject ? { subject: input.subject } : {}),
+    ...(input.sms ? { sms: input.sms } : {}),
   })
   const url = contactVerificationUrl(token, input.locale)
   await sendMailjetMessage({
@@ -278,13 +300,14 @@ async function deliverOwnerNotification(input: {
   locale: Locale
   issuedAt: number
   subject: string | undefined
+  sms: ContactSmsOptIn | undefined
 }): Promise<void> {
   try {
     await sendMailjetMessage({
       toEmail: contactOwnerEmail(),
       toName: 'Advanced Digital Marketing',
       subject: ownerNotificationSubject(input.name, input.email, input.locale),
-      textPart: ownerNotificationText(input.name, input.email, input.issuedAt, input.locale, input.subject),
+      textPart: ownerNotificationText(input.name, input.email, input.issuedAt, input.locale, input.subject, input.sms),
       // The owner's normal Reply action must reach the verified lead, not
       // bounce back to the site's own inbox (sender) address.
       replyToEmail: input.email,
@@ -316,13 +339,13 @@ export async function verifyContactRequest(token: string, now: number = Date.now
     if (result.status === 'unconfigured') return { status: 'unconfigured' }
     return { status: 'invalid' }
   }
-  const { name, email, locale, issuedAt, expiresAt, subject } = result.payload
+  const { name, email, locale, issuedAt, expiresAt, subject, sms } = result.payload
 
   const hash = createHash('sha256').update(token).digest('hex')
   let notification = inFlightNotifications.get(hash)
   if (notification === undefined) {
     if (markProcessed(token, expiresAt * 1000, now)) {
-      notification = deliverOwnerNotification({ token, name, email, locale, issuedAt, subject })
+      notification = deliverOwnerNotification({ token, name, email, locale, issuedAt, subject, sms })
       inFlightNotifications.set(hash, notification)
       // Clear the in-flight entry on BOTH outcomes (success and failure) so a
       // later replay hits the processed-set dedupe on success or retries on

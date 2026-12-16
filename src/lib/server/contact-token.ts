@@ -19,9 +19,11 @@
  *    field lets the format evolve without silently accepting old shapes.
  *
  * Payload format (versioned array): `[version, email, name, locale, issuedAt,
- * expiresAt, subject?]`. Version 1 (six fields, no subject) is still accepted
- * so verification links sent before the v2 format was introduced keep working
- * for their full 72-hour lifetime; new tokens are always version 2.
+ * expiresAt, subject, phone, smsMarketing, smsTransactional]`. Version 1 (six
+ * fields, no subject) and version 2 (seven fields, no SMS opt-in) are still
+ * accepted so verification links sent before the v3 format was introduced
+ * keep working for their full 72-hour lifetime; new tokens are always
+ * version 3.
  *
  * The secret is read from the environment at call time (injectable for
  * tests). A missing secret fails loudly with a typed error — never a silent
@@ -31,7 +33,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { Locale } from '$lib/locale'
 import { containsControlCharacter } from './text.ts'
 
-export const CONTACT_TOKEN_VERSION = 2
+export const CONTACT_TOKEN_VERSION = 3
 export const CONTACT_TOKEN_TTL_SECONDS = 72 * 60 * 60
 
 /** Optional subject carried from the CTA that opened the form (v2+). */
@@ -59,6 +61,15 @@ export type ContactTokenPayload = {
   expiresAt: number
   /** Free-text subject carried from the originating CTA (v2+), when present. */
   subject?: string
+  /** SMS opt-in (v3+): the E.164 mobile number and the two separate consents. */
+  sms?: ContactSmsOptIn
+}
+
+/** SMS opt-in recorded with a contact request: a number and at least one consent. */
+export type ContactSmsOptIn = {
+  phone: string
+  marketing: boolean
+  transactional: boolean
 }
 
 export type ContactTokenResult =
@@ -130,6 +141,15 @@ function isOptionalSubject(value: unknown): value is string | undefined {
   )
 }
 
+const E164_RE = /^\+[1-9]\d{7,14}$/
+
+/** v3 SMS fields: no number and no consent, or an E.164 number with at least one consent. */
+function isSmsFields(phone: unknown, marketing: unknown, transactional: unknown): boolean {
+  if (typeof marketing !== 'boolean' || typeof transactional !== 'boolean') return false
+  if (phone === '') return !marketing && !transactional
+  return typeof phone === 'string' && E164_RE.test(phone) && (marketing || transactional)
+}
+
 /**
  * Parses the JSON text into an array, or undefined when it is not an array at
  * all — kept separate so `parsePayload`'s cyclomatic complexity stays low.
@@ -144,19 +164,25 @@ function parseJsonArray(value: string): unknown[] | undefined {
   return Array.isArray(parsed) ? parsed : undefined
 }
 
+/** Field count of each accepted payload version. */
+const PAYLOAD_LENGTH: Readonly<Record<number, number>> = { 1: 6, 2: 7, 3: 10 }
+
+type PayloadParts = [number, string, string, Locale, number, number, string?, string?, boolean?, boolean?]
+
 /**
  * Shape-guards one token payload array. Version 1 is the six-field legacy
- * format (no subject); version 2 adds the optional seventh subject field.
+ * format (no subject); version 2 adds the seventh subject field; version 3
+ * adds the phone number and the two SMS consents.
  */
-function isContactTokenPayload(parts: unknown[]): parts is [number, string, string, Locale, number, number, string?] {
-  const [version, email, name, locale, issuedAt, expiresAt, subject] = parts
-  if (version !== CONTACT_TOKEN_VERSION && version !== 1) return false
+function isContactTokenPayload(parts: unknown[]): parts is PayloadParts {
+  const [version, email, name, locale, issuedAt, expiresAt, subject, phone, marketing, transactional] = parts
+  if (typeof version !== 'number' || PAYLOAD_LENGTH[version] !== parts.length) return false
   if (!isNonEmptyString(email, 254)) return false
   if (!isNonEmptyString(name, 100)) return false
   if (!isLocale(locale)) return false
   if (!isEpochSeconds(issuedAt) || !isEpochSeconds(expiresAt) || expiresAt <= issuedAt) return false
-  if (version === CONTACT_TOKEN_VERSION && parts.length !== 7) return false
-  if (version === CONTACT_TOKEN_VERSION && !isOptionalSubject(subject)) return false
+  if (version >= 2 && !isOptionalSubject(subject)) return false
+  if (version === 3 && !isSmsFields(phone, marketing, transactional)) return false
   return true
 }
 
@@ -164,8 +190,16 @@ function parsePayload(value: string): ContactTokenPayload | undefined {
   const parts = parseJsonArray(value)
   if (parts === undefined) return undefined
   if (!isContactTokenPayload(parts)) return undefined
-  const [, email, name, locale, issuedAt, expiresAt, subject] = parts
-  return { email, name, locale, issuedAt, expiresAt, ...(subject ? { subject } : {}) }
+  const [, email, name, locale, issuedAt, expiresAt, subject, phone, marketing, transactional] = parts
+  return {
+    email,
+    name,
+    locale,
+    issuedAt,
+    expiresAt,
+    ...(subject ? { subject } : {}),
+    ...(phone ? { sms: { phone, marketing: marketing === true, transactional: transactional === true } } : {}),
+  }
 }
 
 export type ContactTokenInput = {
@@ -173,6 +207,7 @@ export type ContactTokenInput = {
   name: string
   locale: Locale
   subject?: string
+  sms?: ContactSmsOptIn
 }
 
 /**
@@ -191,8 +226,20 @@ export function createContactToken(
   const issuedAt = Math.floor(now / 1000)
   const expiresAt = issuedAt + CONTACT_TOKEN_TTL_SECONDS
   const subject = input.subject ?? ''
+  const sms = input.sms ?? { phone: '', marketing: false, transactional: false }
   const encoded = base64urlEncode(
-    JSON.stringify([CONTACT_TOKEN_VERSION, input.email, input.name, input.locale, issuedAt, expiresAt, subject]),
+    JSON.stringify([
+      CONTACT_TOKEN_VERSION,
+      input.email,
+      input.name,
+      input.locale,
+      issuedAt,
+      expiresAt,
+      subject,
+      sms.phone,
+      sms.marketing,
+      sms.transactional,
+    ]),
   )
   return { token: `${encoded}.${sign(secret, encoded)}`, expiresAt: expiresAt * 1000 }
 }

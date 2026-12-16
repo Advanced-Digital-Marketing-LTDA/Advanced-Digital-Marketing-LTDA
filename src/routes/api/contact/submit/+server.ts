@@ -4,7 +4,8 @@ import type { Locale } from '$lib/locale'
 import { isValidEmail } from '$lib/server/checkout'
 import { parseJsonBody, resolveClientAddress, rateLimitOrError, upstreamErrorResponse, type ParseOutcome } from '$lib/server/api-route'
 import { submitContactRequest } from '$lib/server/contact'
-import { CONTACT_TOKEN_SUBJECT_MAX_LENGTH, ContactTokenError } from '$lib/server/contact-token'
+import { CONTACT_TOKEN_SUBJECT_MAX_LENGTH, ContactTokenError, type ContactSmsOptIn } from '$lib/server/contact-token'
+import { normalizePhone } from '$lib/phone'
 import { MailjetError } from '$lib/server/mailjet'
 import { containsControlCharacter } from '$lib/server/text'
 
@@ -41,10 +42,33 @@ interface ValidPayload {
   email: string
   locale: Locale
   subject?: string
+  sms?: ContactSmsOptIn
 }
 
 /** Validation outcome: the typed payload, or the error code to return. */
 type ValidationOutcome = { payload: ValidPayload } | { error: string }
+
+/** An SMS consent box: absent means unticked; anything but a boolean is rejected. */
+function smsConsent(value: unknown): boolean | undefined {
+  if (value === undefined) return false
+  return typeof value === 'boolean' ? value : undefined
+}
+
+/**
+ * SMS opt-in: a ticked SMS box needs a valid mobile number, and a number with
+ * no SMS box ticked is refused (it would be stored without consent).
+ */
+function validateSms(payload: Record<string, unknown>, locale: Locale): { sms?: ContactSmsOptIn } | { error: string } {
+  const marketing = smsConsent(payload.smsMarketing)
+  const transactional = smsConsent(payload.smsTransactional)
+  if (marketing === undefined || transactional === undefined) return { error: 'invalid_sms_consent' }
+  const raw = typeof payload.phone === 'string' ? payload.phone.trim() : ''
+  if (!marketing && !transactional) return raw ? { error: 'sms_consent_required' } : {}
+  if (!raw) return { error: 'phone_required' }
+  const phone = normalizePhone(raw, locale)
+  if (!phone) return { error: 'invalid_phone' }
+  return { sms: { phone, marketing, transactional } }
+}
 
 function validatePayload(payload: Record<string, unknown>): ValidationOutcome {
   const name = typeof payload.name === 'string' ? payload.name.trim() : ''
@@ -58,13 +82,20 @@ function validatePayload(payload: Record<string, unknown>): ValidationOutcome {
   // basis for the contact and must be a deliberate boolean choice.
   if (payload.consent !== true) return { error: 'consent_required' }
 
+  // Terms of Service / Privacy Policy agreement: a separate box from every
+  // messaging consent, and required with the same deliberate boolean.
+  if (payload.termsConsent !== true) return { error: 'terms_required' }
+
   if (!isValidLocale(payload.locale)) return { error: 'invalid_locale' }
   const locale = payload.locale
+
+  const sms = validateSms(payload, locale)
+  if ('error' in sms) return sms
 
   const subject = typeof payload.subject === 'string' ? payload.subject.trim() : ''
   if (subject && !isValidSubject(subject)) return { error: 'invalid_subject' }
 
-  return { payload: { name, email, locale, ...(subject ? { subject } : {}) } }
+  return { payload: { name, email, locale, ...(subject ? { subject } : {}), ...sms } }
 }
 
 /**
@@ -88,10 +119,15 @@ async function parseContactBody(request: Request): Promise<ParseOutcome> {
     const nameField = form.get('name')
     const emailField = form.get('email')
     const localeField = form.get('locale')
+    const phoneField = form.get('phone')
     const payload: Record<string, unknown> = {
       name: typeof nameField === 'string' ? nameField : '',
       email: typeof emailField === 'string' ? emailField : '',
       consent: form.get('consent') !== null,
+      termsConsent: form.get('termsConsent') !== null,
+      phone: typeof phoneField === 'string' ? phoneField : '',
+      smsMarketing: form.get('smsMarketing') !== null,
+      smsTransactional: form.get('smsTransactional') !== null,
       locale: typeof localeField === 'string' ? localeField : '',
     }
     const subject = form.get('subject')
@@ -145,7 +181,8 @@ async function submitOrError(payload: ValidPayload, native: boolean): Promise<Re
 /**
  * POST /api/contact/submit
  *
- * Request:  { name, email, consent: true, locale, subject? }
+ * Request:  { name, email, consent: true, termsConsent: true, locale, subject?,
+ *            phone?, smsMarketing?, smsTransactional? }
  * Response: { ok: true, expiresInHours } — the verification email is sent;
  * the client then tells the visitor to check their inbox. A token is never
  * returned to the browser; the verification link only goes out by email.

@@ -2,10 +2,13 @@
   import { browser } from '$app/environment'
   import {
     absoluteUrl,
+    LEGAL_META,
+    LEGAL_ROUTES,
     LOCALE_ROUTES,
     PAGE_META,
     SERVICES_INDEX_META,
     SERVICES_INDEX_ROUTES,
+    type LegalPageId,
     type Locale,
     type PageId,
   } from '$lib/locale'
@@ -16,17 +19,20 @@
     page,
     service,
     servicesIndex = false,
-  }: { locale: Locale; page?: PageId; service?: ServiceId; servicesIndex?: boolean } = $props()
+    legal,
+  }: { locale: Locale; page?: PageId; service?: ServiceId; servicesIndex?: boolean; legal?: LegalPageId } = $props()
 
   let metadata = $derived(
-    servicesIndex
+    legal
+      ? LEGAL_META[locale][legal]
+      : servicesIndex
       ? SERVICES_INDEX_META[locale]
       : service
         ? SERVICE_META[locale][service]
         : PAGE_META[locale][page!],
   )
   let routes = $derived(
-    servicesIndex ? SERVICES_INDEX_ROUTES : service ? SERVICE_ROUTES[service] : LOCALE_ROUTES[page!],
+    legal ? LEGAL_ROUTES[legal] : servicesIndex ? SERVICES_INDEX_ROUTES : service ? SERVICE_ROUTES[service] : LOCALE_ROUTES[page!],
   )
 
   // In-app navigation reuses the outer <html> element, so the SSR lang

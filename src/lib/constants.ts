@@ -142,6 +142,22 @@ export type ContactCopy = {
   emailLabel: string
   emailPlaceholder: string
   consentLabel: string
+  phoneLabel: string
+  phonePlaceholder: string
+  phoneHint: string
+  smsGroupLabel: string
+  smsMarketingTitle: string
+  smsMarketingLabel: string
+  smsTransactionalTitle: string
+  smsTransactionalLabel: string
+  termsAgree: string
+  termsLink: string
+  termsAnd: string
+  privacyLink: string
+  disclosureRates: string
+  disclosureOptOut: string
+  disclosureMore: string
+  successSms: string
   submit: string
   submitting: string
   noscript: string
@@ -151,6 +167,10 @@ export type ContactCopy = {
   invalidName: string
   invalidEmail: string
   consentRequired: string
+  termsRequired: string
+  invalidPhone: string
+  phoneRequired: string
+  smsConsentRequired: string
   genericError: string
   serverMisconfigured: string
   rateLimited: string
@@ -478,7 +498,38 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
       'I agree that Advanced Digital Marketing LTDA may use the details I provide to reply to my enquiry, and I consent to being contacted by email. I understand I can withdraw my consent at any time.',
       'Concordo que a Advanced Digital Marketing LTDA utilize os dados informados para responder à minha solicitação e consinto em ser contatado(a) por e-mail. Entendo que posso revogar meu consentimento a qualquer momento.',
     ),
-    submit: L('Send request', 'Enviar solicitação'),
+    phoneLabel: L('Mobile number (optional)', 'Celular (opcional)'),
+    phonePlaceholder: L('(555) 000-0000', '(11) 91234-5678'),
+    phoneHint: L('Only needed if you tick an SMS box below.', 'Só é necessário se você marcar uma caixa de SMS abaixo.'),
+    smsGroupLabel: L('Text messages (optional)', 'Mensagens de texto (opcional)'),
+    smsMarketingTitle: L('Marketing messages', 'Mensagens de marketing'),
+    smsMarketingLabel: L(
+      'Digital marketing tips, new service announcements and special offers from Advanced Digital Marketing LTDA. Up to 4 msgs/month.',
+      'Dicas de marketing digital, novos serviços e ofertas especiais da Advanced Digital Marketing LTDA. Até 4 mensagens por mês.',
+    ),
+    smsTransactionalTitle: L('Transactional messages', 'Mensagens transacionais'),
+    smsTransactionalLabel: L(
+      'Replies to your enquiry, call and meeting reminders, project updates and account alerts. Frequency depends on your activity.',
+      'Respostas à sua solicitação, lembretes de chamadas e reuniões, atualizações de projetos e alertas de conta. A frequência depende da sua interação.',
+    ),
+    termsAgree: L('I have read and agree to the', 'Li e concordo com os'),
+    termsLink: L('Terms of Service', 'Termos de Serviço'),
+    termsAnd: L('and', 'e a'),
+    privacyLink: L('Privacy Policy', 'Política de Privacidade'),
+    disclosureRates: L(
+      'Msg & data rates may apply. Message frequency varies by subscription type. You are not required to consent as a condition of purchase.',
+      'Podem ser cobradas tarifas de mensagens e dados. A frequência varia conforme o tipo de inscrição. O consentimento não é condição para nenhuma compra.',
+    ),
+    disclosureOptOut: L(
+      'Reply STOP at any time to opt out of all messages, or email {support} to stop one type only. Reply HELP for help.',
+      'Responda STOP a qualquer momento para cancelar todas as mensagens, ou escreva para {support} para cancelar apenas um tipo. Responda HELP para obter ajuda.',
+    ),
+    disclosureMore: L('For more information, see our', 'Para mais informações, consulte nossos'),
+    successSms: L(
+      'Once you confirm, we will text {phone} only the message types you ticked. Reply STOP to opt out, HELP for help.',
+      'Depois da confirmação, enviaremos para {phone} apenas os tipos de mensagem que você marcou. Responda STOP para cancelar, HELP para ajuda.',
+    ),
+    submit: L('Yes, sign me up!', 'Sim, quero me cadastrar!'),
     submitting: L('Sending…', 'Enviando…'),
     noscript: L(
       'JavaScript is off: the form still works — submitting sends your request directly and you will see the server response on this page.',
@@ -496,6 +547,19 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     invalidName: L('Enter your name (max 100 characters).', 'Informe seu nome (máximo de 100 caracteres).'),
     invalidEmail: L('Enter a valid email address.', 'Informe um e-mail válido.'),
     consentRequired: L('Please tick the box to confirm you agree to be contacted.', 'Marque a caixa para confirmar que você concorda em ser contatado(a).'),
+    termsRequired: L(
+      'Please tick the box to confirm you agree to the Terms of Service and Privacy Policy.',
+      'Marque a caixa para confirmar que você concorda com os Termos de Serviço e a Política de Privacidade.',
+    ),
+    invalidPhone: L(
+      'Enter a valid mobile number, for example (555) 000-0000 or +1 555 000 0000.',
+      'Informe um celular válido, por exemplo (11) 91234-5678 ou +55 11 91234-5678.',
+    ),
+    phoneRequired: L('Enter your mobile number to receive text messages.', 'Informe seu celular para receber mensagens de texto.'),
+    smsConsentRequired: L(
+      'Tick an SMS box to receive text messages, or clear the mobile number.',
+      'Marque uma caixa de SMS para receber mensagens de texto ou apague o número de celular.',
+    ),
     genericError: L('Could not send your request. Please try again.', 'Não foi possível enviar sua solicitação. Tente novamente.'),
     serverMisconfigured: L('The contact form is not configured yet. Please try again later.', 'O formulário de contato ainda não está configurado. Tente novamente mais tarde.'),
     rateLimited: L('Too many attempts. Please try again in a few minutes.', 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'),

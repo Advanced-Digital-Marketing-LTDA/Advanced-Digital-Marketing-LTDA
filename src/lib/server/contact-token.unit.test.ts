@@ -195,3 +195,44 @@ describe('verifyContactToken', () => {
     expect(verifyContactToken(bad, NOW).status).toBe('invalid')
   })
 })
+
+describe('SMS opt-in in the token (v3)', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  const encodeSigned = (parts: unknown[]) => {
+    const encoded = Buffer.from(JSON.stringify(parts), 'utf8').toString('base64url')
+    return `${encoded}.${createHmac('sha256', SECRET).update(encoded).digest('hex')}`
+  }
+
+  it('carries the mobile number and both consents through signing and verification', () => {
+    const sms = { phone: '+15552345678', marketing: true, transactional: false }
+    const { token } = createContactToken({ email: 'a@example.com', name: 'A', locale: 'en-US', sms }, NOW, SECRET)
+    vi.stubEnv('CONTACT_FORM_TOKEN_SECRET', SECRET)
+    const result = verifyContactToken(token, NOW)
+    expect(result.status === 'verified' && result.payload.sms).toEqual(sms)
+  })
+
+  it('omits SMS from the payload when no number was given', () => {
+    const { token } = createContactToken({ email: 'a@example.com', name: 'A', locale: 'en-US' }, NOW, SECRET)
+    vi.stubEnv('CONTACT_FORM_TOKEN_SECRET', SECRET)
+    const result = verifyContactToken(token, NOW)
+    expect(result.status === 'verified' && 'sms' in result.payload).toBe(false)
+  })
+
+  it('still verifies a v2 link sent before SMS opt-in existed', () => {
+    vi.stubEnv('CONTACT_FORM_TOKEN_SECRET', SECRET)
+    const token = encodeSigned([2, 'a@example.com', 'A', 'en-US', NOW_SECONDS, NOW_SECONDS + 60, 'Audit'])
+    expect(verifyContactToken(token, NOW)).toMatchObject({ status: 'verified', payload: { subject: 'Audit' } })
+  })
+
+  it.each([
+    ['a number without any consent', '+15552345678', false, false],
+    ['a consent without a number', '', true, false],
+    ['a number that is not E.164', '5552345678', true, true],
+    ['a non-boolean consent', '+15552345678', 'yes', false],
+  ])('rejects a signed v3 token with %s', (_label, phone, marketing, transactional) => {
+    vi.stubEnv('CONTACT_FORM_TOKEN_SECRET', SECRET)
+    const token = encodeSigned([3, 'a@example.com', 'A', 'en-US', NOW_SECONDS, NOW_SECONDS + 60, '', phone, marketing, transactional])
+    expect(verifyContactToken(token, NOW)).toEqual({ status: 'invalid' })
+  })
+})
