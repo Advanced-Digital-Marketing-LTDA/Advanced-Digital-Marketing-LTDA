@@ -144,7 +144,8 @@ function isOptionalSubject(value: unknown): value is string | undefined {
 const E164_RE = /^\+[1-9]\d{7,14}$/
 
 /** v3 SMS fields: no number and no consent, or an E.164 number with at least one consent. */
-function isSmsFields(phone: unknown, marketing: unknown, transactional: unknown): boolean {
+function isSmsFields(parts: unknown[]): boolean {
+  const [, , , , , , , phone, marketing, transactional] = parts
   if (typeof marketing !== 'boolean' || typeof transactional !== 'boolean') return false
   if (phone === '') return !marketing && !transactional
   return typeof phone === 'string' && E164_RE.test(phone) && (marketing || transactional)
@@ -180,7 +181,7 @@ function isContactTokenPayload(parts: unknown[]): parts is PayloadParts {
     typeof version === 'number' &&
     PAYLOAD_LENGTH[version] === parts.length &&
     hasValidIdentity(parts) &&
-    hasValidVersionFields(version, parts)
+    hasValidVersionFields(parts)
   )
 }
 
@@ -198,10 +199,10 @@ function hasValidIdentity(parts: unknown[]): boolean {
 }
 
 /** The subject (v2+) and the SMS opt-in (v3). */
-function hasValidVersionFields(version: number, parts: unknown[]): boolean {
-  const [, , , , , , subject, phone, marketing, transactional] = parts
-  if (version >= 2 && !isOptionalSubject(subject)) return false
-  return version !== 3 || isSmsFields(phone, marketing, transactional)
+function hasValidVersionFields(parts: unknown[]): boolean {
+  const [version, , , , , , subject] = parts
+  if (version !== 1 && !isOptionalSubject(subject)) return false
+  return version !== 3 || isSmsFields(parts)
 }
 
 function parsePayload(value: string): ContactTokenPayload | undefined {
