@@ -4,6 +4,7 @@
   import { getSessionItem, setSessionItem } from '$lib/client/session-storage'
   import { saveLanguagePreference } from '$lib/client/language-preference'
   import { browserPrefersPortuguese, localeForPath, localizedPath, pageForPath, servicesIndexForPath } from '$lib/locale'
+  import { legalPageForPath } from '$lib/legal-routes'
   import { serviceForPath } from '$lib/services'
   import { serverNow } from '$lib/publishing-day'
 
@@ -18,7 +19,7 @@
 
     visible = false
     const known =
-      pageForPath(page.url.pathname) ?? servicesIndexForPath(page.url.pathname) ?? serviceForPath(page.url.pathname)
+      pageForPath(page.url.pathname) ?? servicesIndexForPath(page.url.pathname) ?? serviceForPath(page.url.pathname) ?? legalPageForPath(page.url.pathname)
     if (localeForPath(page.url.pathname) === 'pt-BR' || !known || !destination) return
     if (getSessionItem(dismissedKey)) return
 

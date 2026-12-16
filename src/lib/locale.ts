@@ -154,6 +154,7 @@ export function localeForPath(pathname: string): Locale {
 }
 
 import { SERVICE_ROUTES, serviceForPath } from './services.ts'
+import { LEGAL_ROUTES, legalPageForPath } from './legal-routes.ts'
 import { normalizePath } from './path.ts'
 import { publishingDay } from './publishing-day.ts'
 
@@ -248,6 +249,8 @@ export function localizedPath(pathname: string, locale: Locale, now = new Date()
   if (page) return LOCALE_ROUTES[page][locale]
   const servicesLocale = servicesIndexForPath(pathname)
   if (servicesLocale) return SERVICES_INDEX_ROUTES[locale]
+  const legalPage = legalPageForPath(pathname)
+  if (legalPage) return LEGAL_ROUTES[legalPage][locale]
   const blogPath = blogPathForPath(pathname)
   if (blogPath) {
     const slug = blogPath.replace(/^\/pt-br/, '').slice('/blog/'.length).replace(/\/$/, '')

@@ -105,6 +105,22 @@ describe('verifyContactRequest', () => {
     expect(call.textPart).toContain(new Date(NOW).toISOString())
   })
 
+  it('records the mobile number and each SMS consent in the owner notification', async () => {
+    const sms = { phone: '+15552345678', marketing: false, transactional: true }
+    const { token } = createContactToken({ ...validSubmission, sms }, NOW, SECRET)
+    await verifyContactRequest(token, NOW + 60_000)
+    const text = mockSend.mock.calls[0][0].textPart
+    expect(text).toContain('Mobile: +15552345678')
+    expect(text).toContain('SMS marketing messages: no consent')
+    expect(text).toContain(`SMS transactional messages: consent given at ${new Date(NOW).toISOString()} (UTC)`)
+  })
+
+  it('states that no SMS consent was given when the visitor left the SMS boxes unticked', async () => {
+    const { token } = createContactToken(validSubmission, NOW, SECRET)
+    await verifyContactRequest(token, NOW + 60_000)
+    expect(mockSend.mock.calls[0][0].textPart).toContain('SMS: no SMS consent given')
+  })
+
   it('does not email the owner twice for the same token (replay/double click)', async () => {
     const { token } = createContactToken(validSubmission, NOW, SECRET)
     await verifyContactRequest(token, NOW + 60_000)

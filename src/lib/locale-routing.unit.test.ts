@@ -16,6 +16,14 @@ describe('locale routes', () => {
     },
   )
 
+  it.each([
+    ['/terms/', '/pt-br/termos/'],
+    ['/privacy/', '/pt-br/privacidade/'],
+  ])('switches language between %s and %s', (english, portuguese) => {
+    expect(languageSwitcherPath(english, 'pt-BR')).toBe(portuguese)
+    expect(languageSwitcherPath(portuguese, 'en-US')).toBe(english)
+  })
+
   it('uses equivalent bilingual destinations before any homepage fallback', () => {
     expect(languageSwitcherPath('/about/', 'pt-BR')).toBe('/pt-br/sobre/')
     expect(languageSwitcherPath('/pt-br/servicos/technical-seo/', 'en-US')).toBe('/services/technical-seo/')

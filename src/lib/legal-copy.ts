@@ -1,0 +1,200 @@
+/**
+ * Terms of Service and Privacy Policy copy, declared once per leaf with
+ * L(en, pt) / C(shared) and resolved per locale (see localized-copy.ts).
+ *
+ * Both documents cover the contact form's SMS program, so the SMS facts
+ * (program name, message types, frequency, HELP/STOP) come from the same
+ * constants the form shows.
+ */
+import { EMAIL, PORTUGUESE_EMAIL } from './constants'
+import type { LegalPageId } from './legal-routes'
+import type { Locale } from './locale'
+import { C, L, resolveCopy, type CopySource } from './localized-copy'
+
+export type LegalSection = { heading: string; paragraphs: string[] }
+
+export type LegalCopy = {
+  label: string
+  title: string
+  updated: string
+  intro: string
+  sections: LegalSection[]
+}
+
+/** Last revision of both documents (ISO date shown on the page). */
+export const LEGAL_UPDATED = '2026-12-16'
+
+/** Support inbox named in the HELP instructions, per locale. */
+export const SMS_SUPPORT_EMAIL: Record<Locale, string> = {
+  'en-US': EMAIL,
+  'pt-BR': PORTUGUESE_EMAIL,
+}
+
+const UPDATED = L(`Last updated ${LEGAL_UPDATED}`, `Última atualização em ${LEGAL_UPDATED}`)
+
+const SMS_PROGRAM_SECTION: CopySource<LegalSection> = {
+  heading: L('SMS messaging program', 'Programa de mensagens SMS'),
+  paragraphs: [
+    L(
+      'Program name: Advanced Digital Marketing LTDA SMS. You join only by entering your mobile number and ticking one or both SMS boxes on our contact form. Each box is optional, neither is ticked for you, and you are not required to consent as a condition of purchase.',
+      'Nome do programa: Advanced Digital Marketing LTDA SMS. Você só participa ao informar seu celular e marcar uma ou as duas caixas de SMS no nosso formulário de contato. Cada caixa é opcional, nenhuma vem marcada e o consentimento não é condição para nenhuma compra.',
+    ),
+    L(
+      'Marketing messages: digital marketing tips, new service announcements and special offers from Advanced Digital Marketing LTDA, up to 4 messages per month.',
+      'Mensagens de marketing: dicas de marketing digital, novos serviços e ofertas especiais da Advanced Digital Marketing LTDA, até 4 mensagens por mês.',
+    ),
+    L(
+      'Transactional messages: replies to your enquiry, call and meeting reminders, project updates and account alerts. How often you receive them depends on your activity with us.',
+      'Mensagens transacionais: respostas à sua solicitação, lembretes de chamadas e reuniões, atualizações de projetos e alertas de conta. A frequência depende da sua interação conosco.',
+    ),
+    L('Message and data rates may apply. Message frequency varies by subscription type.', 'Podem ser cobradas tarifas de mensagens e dados. A frequência varia conforme o tipo de inscrição.'),
+    L(
+      'Reply STOP to any message to opt out of all messages, or contact us to opt out of one type only. After STOP you receive one final message confirming the opt-out. Reply HELP for help, or email {support}.',
+      'Responda STOP a qualquer mensagem para cancelar todas as mensagens, ou fale conosco para cancelar apenas um tipo. Após o cancelamento você recebe uma última mensagem de confirmação. Responda HELP para obter ajuda, ou escreva para {support}.',
+    ),
+    L('Carriers are not liable for delayed or undelivered messages.', 'As operadoras não se responsabilizam por mensagens atrasadas ou não entregues.'),
+  ],
+}
+
+const NO_SHARING_PARAGRAPH = L(
+  'Mobile information will not be shared with third parties or affiliates for marketing or promotional purposes. Text messaging originator opt-in data and consent will not be shared with any third parties, except the providers that deliver the messages for us.',
+  'As informações de celular não serão compartilhadas com terceiros ou afiliados para fins de marketing ou promoção. Os dados de consentimento para mensagens de texto não serão compartilhados com terceiros, exceto com os fornecedores que entregam as mensagens para nós.',
+)
+
+const CONTACT_SECTION: CopySource<LegalSection> = {
+  heading: L('Contact', 'Contato'),
+  paragraphs: [
+    C('Advanced Digital Marketing LTDA · CNPJ 68.425.709/0001-72'),
+    C('Av. Paulista, 777, andar 15, conj. 15, sala 3408 · São Paulo, SP · 01311-914 · Brasil'),
+    L('Email: {support}', 'E-mail: {support}'),
+  ],
+}
+
+const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
+  terms: {
+    label: L('Legal', 'Jurídico'),
+    title: L('Terms of Service', 'Termos de Serviço'),
+    updated: UPDATED,
+    intro: L(
+      'These terms apply to advanceddigitalmarketingltda.com, its contact form and the SMS messages you can choose to receive from Advanced Digital Marketing LTDA. By using the site or the form you agree to them.',
+      'Estes termos se aplicam ao site advanceddigitalmarketingltda.com, ao seu formulário de contato e às mensagens SMS que você pode optar por receber da Advanced Digital Marketing LTDA. Ao usar o site ou o formulário, você concorda com eles.',
+    ),
+    sections: [
+      {
+        heading: L('Using the site', 'Uso do site'),
+        paragraphs: [
+          L(
+            'The content on this site is for information. Proposals, prices and scopes are agreed in writing for each engagement; paid services bought through checkout follow the terms shown at checkout.',
+            'O conteúdo deste site é informativo. Propostas, preços e escopos são acordados por escrito para cada contratação; serviços pagos pelo checkout seguem os termos exibidos no checkout.',
+          ),
+          L(
+            'Do not use the contact form to send unlawful content, to submit someone else’s details, or to send automated or bulk requests.',
+            'Não use o formulário de contato para enviar conteúdo ilícito, informar dados de outra pessoa ou fazer envios automatizados ou em massa.',
+          ),
+        ],
+      },
+      {
+        heading: L('Contact form', 'Formulário de contato'),
+        paragraphs: [
+          L(
+            'When you submit the form we email you a confirmation link. Your request reaches us only after you click it. Email consent, SMS consent and agreement to these terms are separate choices on the form.',
+            'Ao enviar o formulário, mandamos um link de confirmação por e-mail. Sua solicitação só chega até nós depois que você clica nele. O consentimento por e-mail, o consentimento por SMS e a concordância com estes termos são escolhas separadas no formulário.',
+          ),
+        ],
+      },
+      SMS_PROGRAM_SECTION,
+      {
+        heading: L('Privacy', 'Privacidade'),
+        paragraphs: [
+          L('Our Privacy Policy explains what we collect and how we use it.', 'Nossa Política de Privacidade explica o que coletamos e como usamos.'),
+          NO_SHARING_PARAGRAPH,
+        ],
+      },
+      {
+        heading: L('Changes', 'Alterações'),
+        paragraphs: [
+          L(
+            'We may update these terms. The date at the top shows the latest version. Material changes to the SMS program are announced by text to current subscribers.',
+            'Podemos atualizar estes termos. A data no topo indica a versão mais recente. Mudanças relevantes no programa de SMS são avisadas por mensagem aos inscritos.',
+          ),
+        ],
+      },
+      CONTACT_SECTION,
+    ],
+  },
+  privacy: {
+    label: L('Legal', 'Jurídico'),
+    title: L('Privacy Policy', 'Política de Privacidade'),
+    updated: UPDATED,
+    intro: L(
+      'This policy explains what Advanced Digital Marketing LTDA collects through advanceddigitalmarketingltda.com and its contact form, how we use it and the choices you have.',
+      'Esta política explica o que a Advanced Digital Marketing LTDA coleta pelo site advanceddigitalmarketingltda.com e pelo formulário de contato, como usamos esses dados e quais escolhas você tem.',
+    ),
+    sections: [
+      {
+        heading: L('What we collect', 'O que coletamos'),
+        paragraphs: [
+          L(
+            'From the contact form: your name, email address, the service you asked about, and, if you opt in to SMS, your mobile number and which message types you agreed to, with the time of each consent.',
+            'Pelo formulário de contato: seu nome, e-mail, o serviço sobre o qual perguntou e, se optar por SMS, seu número de celular e os tipos de mensagem que aceitou, com o horário de cada consentimento.',
+          ),
+          L(
+            'From your visit: your IP address, used briefly to limit repeated form submissions, and two cookies that remember your language and whether to suggest the Portuguese site.',
+            'Da sua visita: seu endereço IP, usado por pouco tempo para limitar envios repetidos do formulário, e dois cookies que guardam seu idioma e se devemos sugerir o site em português.',
+          ),
+        ],
+      },
+      {
+        heading: L('How we use it', 'Como usamos'),
+        paragraphs: [
+          L(
+            'To reply to your enquiry, to send the messages you agreed to, to deliver services you buy, and to keep the form safe from abuse.',
+            'Para responder à sua solicitação, enviar as mensagens que você aceitou, prestar os serviços que você contratar e proteger o formulário contra abusos.',
+          ),
+        ],
+      },
+      {
+        heading: L('SMS and your mobile number', 'SMS e seu número de celular'),
+        paragraphs: [
+          L(
+            'We text you only for the message types you ticked: marketing (up to 4 messages per month) and transactional (frequency depends on your activity). Message and data rates may apply. Reply STOP to opt out at any time, or HELP for help.',
+            'Enviamos SMS apenas dos tipos que você marcou: marketing (até 4 mensagens por mês) e transacionais (frequência conforme sua interação). Podem ser cobradas tarifas de mensagens e dados. Responda STOP para cancelar a qualquer momento, ou HELP para obter ajuda.',
+          ),
+          NO_SHARING_PARAGRAPH,
+        ],
+      },
+      {
+        heading: L('Who processes it for us', 'Quem processa os dados para nós'),
+        paragraphs: [
+          L(
+            'MailJet sends our emails, Twilio sends our text messages and Stripe handles payments. They process your details only to provide those services to us. We do not sell your personal information.',
+            'A MailJet envia nossos e-mails, a Twilio envia nossas mensagens de texto e a Stripe processa pagamentos. Eles tratam seus dados apenas para nos prestar esses serviços. Não vendemos suas informações pessoais.',
+          ),
+        ],
+      },
+      {
+        heading: L('Your choices and rights', 'Suas escolhas e direitos'),
+        paragraphs: [
+          L(
+            'You can withdraw any consent at any time: reply STOP to texts, or email us. You can ask to see, correct or delete the details we hold about you, as the Brazilian LGPD and applicable US state laws allow.',
+            'Você pode revogar qualquer consentimento a qualquer momento: responda STOP às mensagens ou escreva para nós. Você pode pedir acesso, correção ou exclusão dos seus dados, conforme a LGPD.',
+          ),
+        ],
+      },
+      CONTACT_SECTION,
+    ],
+  },
+}
+
+/** Resolved legal copy with the locale's support inbox filled in. */
+export function legalCopy(page: LegalPageId, locale: Locale): LegalCopy {
+  const copy = resolveCopy<LegalCopy>(LEGAL_COPY_SOURCE[page], locale)
+  const support = SMS_SUPPORT_EMAIL[locale]
+  return {
+    ...copy,
+    sections: copy.sections.map((section) => ({
+      heading: section.heading,
+      paragraphs: section.paragraphs.map((paragraph) => paragraph.replaceAll('{support}', support)),
+    })),
+  }
+}

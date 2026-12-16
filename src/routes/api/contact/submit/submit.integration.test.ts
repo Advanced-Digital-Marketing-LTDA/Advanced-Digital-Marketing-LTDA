@@ -21,10 +21,18 @@ const requestEvent = (body: unknown) =>
     getClientAddress: () => '127.0.0.1',
   }) as Parameters<typeof POST>[0]
 
+/** The token in the verification email the endpoint sent; fails the test if there is none. */
+const sentVerificationToken = (): string => {
+  const match = /\?token=(\S+)/.exec(mockSend.mock.calls[0][0].textPart ?? '')
+  if (!match) throw new Error('verification email carries no token')
+  return match[1]
+}
+
 const validBody = {
   name: 'Ada Lovelace',
   email: 'ada@example.com',
   consent: true,
+  termsConsent: true,
   locale: 'en-US',
 }
 
@@ -82,6 +90,7 @@ describe('POST /api/contact/submit', () => {
       name: 'Ada Lovelace',
       email: 'ada@example.com',
       consent: 'on',
+      termsConsent: 'on',
       locale: 'en-US',
     })
     // The redirect() helper throws; the SvelteKit runtime turns it into the
@@ -122,12 +131,14 @@ describe('POST /api/contact/submit', () => {
     ['en-US', '/contact/'], ['pt-BR', '/pt-br/contato/'],
   ])('native selected-service recovery (%s)', (locale, route) => {
     const subject = 'Account audit & review'
-    const fields = () => ({ name: validBody.name, email: validBody.email, consent: 'on', locale, subject })
+    const fields = () => ({ name: validBody.name, email: validBody.email, consent: 'on', termsConsent: 'on', locale, subject })
     const location = (outcome: string) => `${route}?${outcome}&subject=Account+audit+%26+review`
 
     it.each([
       ['name', '', 'invalid_name'], ['email', 'invalid', 'invalid_email'],
       ['consent', undefined, 'consent_required'],
+      ['termsConsent', undefined, 'terms_required'],
+      ['phone', '+1 555 000 0000', 'sms_consent_required'],
     ])('preserves the subject after invalid %s without provider calls', async (field, value, code) => {
       const form: Record<string, string> = fields()
       if (value === undefined) delete form[field]
@@ -197,6 +208,48 @@ describe('POST /api/contact/submit', () => {
       expect(await response.json()).toEqual({ error: 'invalid_email' })
     }
     expect(mockSend).not.toHaveBeenCalled()
+  })
+
+  it('requires the Terms of Service / Privacy Policy box to be exactly boolean true', async () => {
+    for (const termsConsent of [undefined, false, 'yes', 'on']) {
+      const response = await POST(requestEvent({ ...validBody, termsConsent }))
+      expect(response.status).toBe(400)
+      expect(await response.json()).toEqual({ error: 'terms_required' })
+    }
+    expect(mockSend).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [{ smsMarketing: true }, 'phone_required'],
+    [{ smsTransactional: true, phone: '12345' }, 'invalid_phone'],
+    [{ phone: '+1 555 234 5678' }, 'sms_consent_required'],
+    [{ phone: '+1 555 234 5678', smsMarketing: 'yes' }, 'invalid_sms_consent'],
+  ])('rejects SMS opt-in %o with %s and sends nothing', async (fields, code) => {
+    const response = await POST(requestEvent({ ...validBody, ...fields }))
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: code })
+    expect(mockSend).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['en-US', '(555) 234-5678', '+15552345678'],
+    ['pt-BR', '(11) 91234-5678', '+5511912345678'],
+  ])('stores the %s mobile number in E.164 with each SMS consent in the token', async (locale, phone, e164) => {
+    const response = await POST(requestEvent({ ...validBody, locale, phone, smsMarketing: true, smsTransactional: false }))
+    expect(response.status).toBe(200)
+    const { verifyContactToken } = await import('$lib/server/contact-token')
+    const token = sentVerificationToken()
+    const result = verifyContactToken(token, Date.now())
+    expect(result.status === 'verified' && result.payload.sms).toEqual({ phone: e164, marketing: true, transactional: false })
+  })
+
+  it('reads the SMS boxes from a native no-JavaScript form POST', async () => {
+    const form = { ...Object.fromEntries(Object.entries(validBody).map(([k, v]) => [k, v === true ? 'on' : String(v)])), phone: '555 234 5678', smsTransactional: 'on' }
+    await expect(POST(nativeEvent(form))).rejects.toMatchObject({ status: 303, location: '/contact/?sent=1' })
+    const { verifyContactToken } = await import('$lib/server/contact-token')
+    const token = sentVerificationToken()
+    const result = verifyContactToken(token, Date.now())
+    expect(result.status === 'verified' && result.payload.sms).toEqual({ phone: '+15552345678', marketing: false, transactional: true })
   })
 
   it('requires the opt-in consent to be exactly boolean true', async () => {
