@@ -1,20 +1,35 @@
 import fc from 'fast-check'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFrappeLead, FrappeCrmError, splitName } from './frappe-crm'
+import { addFrappeLeadNote, createFrappeLead, FrappeCrmError, splitName } from './frappe-crm'
 
 const lead = { name: 'Ada Lovelace', email: 'ada@example.com' }
 
-function respond(status: number, body: unknown): void {
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status })))
+type SentRequest = { url: string; body: unknown }
+
+/** Answers every fetch with `status` and `body`, recording each request. */
+function respond(status: number, body: unknown): SentRequest[] {
+  const sent: SentRequest[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init: RequestInit) => {
+      sent.push({ url, body: JSON.parse(String(init.body)) })
+      return new Response(typeof body === 'string' ? body : JSON.stringify(body), { status })
+    }),
+  )
+  return sent
 }
 
-async function errorCodeOf(promise: Promise<unknown>): Promise<string> {
+async function errorOf(promise: Promise<unknown>): Promise<FrappeCrmError> {
   const error = await promise.then(
     () => undefined,
     (reason: unknown) => reason,
   )
   if (!(error instanceof FrappeCrmError)) throw new Error('expected a FrappeCrmError')
-  return error.code
+  return error
+}
+
+async function errorCodeOf(promise: Promise<unknown>): Promise<string> {
+  return (await errorOf(promise)).code
 }
 
 describe('createFrappeLead', () => {
@@ -31,9 +46,23 @@ describe('createFrappeLead', () => {
     vi.restoreAllMocks()
   })
 
-  it('returns the created document name', async () => {
-    respond(200, { data: { name: 'CRM-LEAD-2026-00001' } })
+  it('posts the lead to the site root without a doubled slash and returns its name', async () => {
+    const sent = respond(200, { data: { name: 'CRM-LEAD-2026-00001' } })
     await expect(createFrappeLead(lead)).resolves.toBe('CRM-LEAD-2026-00001')
+    expect(sent).toEqual([
+      { url: 'https://crm.example.com/api/resource/CRM%20Lead', body: { first_name: 'Ada', last_name: 'Lovelace', email: 'ada@example.com' } },
+    ])
+  })
+
+  it('links a note to the lead it names', async () => {
+    const sent = respond(200, { data: { name: 'NOTE-1' } })
+    await addFrappeLeadNote({ leadName: 'CRM-LEAD-2026-00001', title: 'Consent', contentHtml: '<p>Subject: Audit</p>' })
+    expect(sent).toEqual([
+      {
+        url: 'https://crm.example.com/api/resource/FCRM%20Note',
+        body: { title: 'Consent', content: '<p>Subject: Audit</p>', reference_doctype: 'CRM Lead', reference_docname: 'CRM-LEAD-2026-00001' },
+      },
+    ])
   })
 
   it.each([
@@ -41,6 +70,8 @@ describe('createFrappeLead', () => {
     [403, 'unauthorized'],
     [417, 'rejected'],
     [409, 'rejected'],
+    [408, 'api_error'],
+    [429, 'api_error'],
     [500, 'api_error'],
     [502, 'api_error'],
   ])('classifies HTTP %i as %s', async (status, code) => {
@@ -68,8 +99,10 @@ describe('createFrappeLead', () => {
   it('reports a timeout separately from other transport failures', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new DOMException('timed out', 'TimeoutError'))))
     expect(await errorCodeOf(createFrappeLead(lead))).toBe('timeout')
-    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('fetch failed'))))
-    expect(await errorCodeOf(createFrappeLead(lead))).toBe('api_error')
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } }))))
+    const transport = await errorOf(createFrappeLead(lead))
+    expect(transport.code).toBe('api_error')
+    expect(transport.message).toContain('ENOTFOUND')
   })
 
   it.each([
@@ -78,11 +111,14 @@ describe('createFrappeLead', () => {
     ['FRAPPE_CRM_API_SECRET', ''],
     ['FRAPPE_CRM_URL', 'http://crm.example.com'],
     ['FRAPPE_CRM_URL', 'not a url'],
-  ])('refuses to send when %s is %j', async (name, value) => {
+    ['FRAPPE_CRM_URL', 'https://crm.example.com/crm'],
+  ])('refuses to send when %s is %j, naming the setting', async (name, value) => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
     vi.stubEnv(name, value)
-    expect(await errorCodeOf(createFrappeLead(lead))).toBe('missing_config')
+    const error = await errorOf(createFrappeLead(lead))
+    expect(error.code).toBe('missing_config')
+    expect(error.message).toContain(name)
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 })

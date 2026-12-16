@@ -48,18 +48,25 @@ const RESOURCE_PATHS: Record<FrappeDoctype, string> = {
 
 const CONFIG_VARS = ['FRAPPE_CRM_URL', 'FRAPPE_CRM_API_KEY', 'FRAPPE_CRM_API_SECRET'] as const
 
-/** The three settings, trimmed; throws `missing_config` when any is unset. */
+/** The three settings, trimmed; throws `missing_config` naming every unset one. */
 function readSettings(): Record<(typeof CONFIG_VARS)[number], string> {
   const values = CONFIG_VARS.map((name) => process.env[name]?.trim() ?? '')
-  if (values.includes('')) throw new FrappeCrmError('missing_config', `${CONFIG_VARS.join(', ')} are required`)
+  const unset = CONFIG_VARS.filter((_, index) => values[index] === '')
+  if (unset.length > 0) throw new FrappeCrmError('missing_config', `${unset.join(', ')} not set`)
   const [url, key, secret] = values
   return { FRAPPE_CRM_URL: url, FRAPPE_CRM_API_KEY: key, FRAPPE_CRM_API_SECRET: secret }
 }
 
-/** The HTTPS origin of `FRAPPE_CRM_URL`; anything else is `missing_config`. */
+/**
+ * The origin of `FRAPPE_CRM_URL`, which must be the https root of the CRM
+ * site: a path would be dropped and every request would miss the API, so it
+ * is `missing_config` like a non-https URL.
+ */
 function httpsOrigin(url: string): string {
   const parsed = URL.canParse(url) ? new URL(url) : undefined
-  if (parsed?.protocol !== 'https:') throw new FrappeCrmError('missing_config', 'FRAPPE_CRM_URL must be an https URL')
+  if (parsed?.protocol !== 'https:' || parsed.pathname !== '/') {
+    throw new FrappeCrmError('missing_config', 'FRAPPE_CRM_URL must be the https root URL of the CRM site')
+  }
   return parsed.origin
 }
 
@@ -82,10 +89,19 @@ async function excTypeOf(response: Response): Promise<string | undefined> {
   return typeof excType === 'string' && /^\w{1,80}$/.test(excType) ? excType : undefined
 }
 
+/** Request timeout and rate limiting: the server's state, not the document's. */
+const TRANSIENT_STATUSES = new Set([408, 429])
+
 function errorCodeFor(status: number): FrappeCrmErrorCode {
   if (status === 401 || status === 403) return 'unauthorized'
-  if (status >= 500) return 'api_error'
+  if (status >= 500 || TRANSIENT_STATUSES.has(status)) return 'api_error'
   return 'rejected'
+}
+
+/** The system error code behind a failed fetch (e.g. `ENOTFOUND`), if any. */
+function causeCodeOf(error: unknown): string | undefined {
+  const code = (error as { cause?: { code?: unknown } } | undefined)?.cause?.code
+  return typeof code === 'string' ? code : undefined
 }
 
 /** POSTs the document, turning transport failures into `timeout` / `api_error`. */
@@ -100,7 +116,9 @@ async function postDocument(config: FrappeConfig, doctype: FrappeDoctype, doc: R
     })
   } catch (error) {
     const code: FrappeCrmErrorCode = isTimeoutError(error) ? 'timeout' : 'api_error'
-    throw new FrappeCrmError(code, `Frappe CRM request for ${doctype} failed (${code})`)
+    const cause = causeCodeOf(error)
+    const causeLabel = cause ? `: ${cause}` : ''
+    throw new FrappeCrmError(code, `Frappe CRM request for ${doctype} failed (${code}${causeLabel})`)
   }
 }
 

@@ -368,7 +368,8 @@ async function deliverOwnerEmail(progress: DeliveryProgress, input: VerifiedCont
 /** One loud server-log line per failed delivery step. */
 function logDeliveryFailure(error: unknown): void {
   if (error instanceof FrappeCrmError) {
-    console.error(`[contact] Frappe CRM lead failed after verification; will retry on next click: ${error.code}`)
+    const next = error.code === 'missing_config' ? 'every click fails until the setting is fixed' : 'will retry on next click'
+    console.error(`[contact] Frappe CRM lead failed after verification; ${next}: ${error.code}: ${error.message}`)
   } else if (error instanceof MailjetError) {
     console.error(`[contact] owner notification failed after verification; will retry on next click: ${error.code}`)
   } else {

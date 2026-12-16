@@ -285,6 +285,15 @@ describe('verifyContactRequest', () => {
     expect(mockSend).toHaveBeenCalledTimes(1)
   })
 
+  it('HTML-escapes the visitor subject in the CRM note', async () => {
+    const crm = stubFrappeCrm()
+    const { token } = createContactToken({ ...validSubmission, subject: 'Q&A </p><img src=x onerror=alert(1)>' }, NOW, SECRET)
+    await verifyContactRequest(token, NOW + 60_000)
+    const note = String(crm[1].body.content)
+    expect(note).toContain('<p>Subject: Q&amp;A &lt;/p&gt;&lt;img src=x onerror=alert(1)&gt;</p>')
+    expect(note).not.toContain('<img')
+  })
+
   it('sends no mobile number to the CRM without SMS consent', async () => {
     const crm = stubFrappeCrm()
     const { token } = createContactToken(validSubmission, NOW, SECRET)
@@ -325,6 +334,18 @@ describe('verifyContactRequest', () => {
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('owner notification failed after verification; will retry on next click: api_error'))
   })
 
+  it('delivers exactly one lead, note and owner email when the retry follows a double failure', async () => {
+    const crm = stubFrappeCrm([503])
+    await failOwnerEmailOnce()
+    silenceErrors()
+    const token = verifiedToken()
+    expect(await statusAfter(token, 1)).toBe('notification_failed')
+    expect(await statusAfter(token, 2)).toBe('verified')
+    expect(doctypesInserted(crm)).toEqual(['CRM%20Lead', 'CRM%20Lead', 'FCRM%20Note'])
+    expect(crm[2].body.reference_docname).toBe('DOC-2')
+    expect(mockSend).toHaveBeenCalledTimes(2)
+  })
+
   it('never recreates the CRM lead when only the owner email failed', async () => {
     const crm = stubFrappeCrm()
     await failOwnerEmailOnce()
@@ -340,7 +361,9 @@ describe('verifyContactRequest', () => {
     vi.stubEnv('FRAPPE_CRM_API_SECRET', '')
     const errorSpy = silenceErrors()
     expect(await statusAfter(verifiedToken(), 1)).toBe('notification_failed')
-    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('missing_config'))
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('every click fails until the setting is fixed: missing_config: FRAPPE_CRM_API_SECRET not set'),
+    )
     expect(mockSend).toHaveBeenCalledTimes(1)
   })
 })
