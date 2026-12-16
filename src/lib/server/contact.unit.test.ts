@@ -22,29 +22,6 @@ const NOW = 1_700_000_000_000
 
 const validSubmission = { name: 'Ada Lovelace', email: 'ada@example.com', locale: 'en-US' as const }
 
-const CRM_URL = 'https://crm.example.com'
-
-type CrmRequest = { url: string; authorization: string | null; body: Record<string, unknown> }
-
-/**
- * Stubs fetch as the Frappe CRM REST API: records every insert and answers
- * with the next queued status (201 by default) and a document name.
- */
-function stubFrappeCrm(statuses: number[] = []): CrmRequest[] {
-  const requests: CrmRequest[] = []
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string, init: RequestInit) => {
-      const body = JSON.parse(String(init.body)) as Record<string, unknown>
-      requests.push({ url, authorization: new Headers(init.headers).get('Authorization'), body })
-      const status = statuses.shift() ?? 201
-      const payload = status < 300 ? { data: { name: `DOC-${requests.length}` } } : { exc_type: 'ValidationError' }
-      return new Response(JSON.stringify(payload), { status })
-    }),
-  )
-  return requests
-}
-
 describe('submitContactRequest', () => {
   beforeEach(() => {
     vi.stubEnv('CONTACT_FORM_TOKEN_SECRET', SECRET)
@@ -98,6 +75,29 @@ describe('submitContactRequest', () => {
     expect(call.subject).toBe('Confirme sua solicitação de contato — Advanced Digital Marketing')
   })
 })
+
+const CRM_URL = 'https://crm.example.com'
+
+type CrmRequest = { url: string; authorization: string | null; body: Record<string, unknown> }
+
+/**
+ * Stubs fetch as the Frappe CRM REST API: records every insert and answers
+ * with the next queued status (201 by default) and a document name.
+ */
+function stubFrappeCrm(statuses: number[] = []): CrmRequest[] {
+  const requests: CrmRequest[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>
+      requests.push({ url, authorization: new Headers(init.headers).get('Authorization'), body })
+      const status = statuses.shift() ?? 201
+      const payload = status < 300 ? { data: { name: `DOC-${requests.length}` } } : { exc_type: 'ValidationError' }
+      return new Response(JSON.stringify(payload), { status })
+    }),
+  )
+  return requests
+}
 
 describe('verifyContactRequest', () => {
   beforeEach(() => {
