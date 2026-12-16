@@ -63,6 +63,8 @@
         return content.phoneRequired
       case 'sms_consent_required':
         return content.smsConsentRequired
+      case 'invalid_sms_consent':
+        return content.invalidSmsConsent
       case 'rate_limited':
         return content.rateLimited
       // Configuration/upstream failures are all "not ready yet" for the

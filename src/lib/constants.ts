@@ -171,6 +171,7 @@ export type ContactCopy = {
   invalidPhone: string
   phoneRequired: string
   smsConsentRequired: string
+  invalidSmsConsent: string
   genericError: string
   serverMisconfigured: string
   rateLimited: string
@@ -553,9 +554,13 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     ),
     invalidPhone: L(
       'Enter a valid mobile number, for example (555) 000-0000 or +1 555 000 0000.',
-      'Informe um celular válido, por exemplo (11) 91234-5678 ou +55 11 91234-5678.',
+      'Informe um celular válido com DDD, por exemplo (11) 91234-5678 ou +55 11 91234-5678.',
     ),
     phoneRequired: L('Enter your mobile number to receive text messages.', 'Informe seu celular para receber mensagens de texto.'),
+    invalidSmsConsent: L(
+      'Your text message choices could not be read. Please tick the SMS boxes again.',
+      'Não foi possível ler suas escolhas de mensagens de texto. Marque as caixas de SMS novamente.',
+    ),
     smsConsentRequired: L(
       'Tick an SMS box to receive text messages, or clear the mobile number.',
       'Marque uma caixa de SMS para receber mensagens de texto ou apague o número de celular.',

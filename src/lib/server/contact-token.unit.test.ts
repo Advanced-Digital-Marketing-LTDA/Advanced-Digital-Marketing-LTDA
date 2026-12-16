@@ -226,6 +226,17 @@ describe('SMS opt-in in the token (v3)', () => {
   })
 
   it.each([
+    ['v1 with a seventh field', [1, 'a@example.com', 'A', 'en-US', NOW_SECONDS, NOW_SECONDS + 60, '']],
+    ['v2 with SMS fields', [2, 'a@example.com', 'A', 'en-US', NOW_SECONDS, NOW_SECONDS + 60, '', '', false, false]],
+    ['v3 without SMS fields', [3, 'a@example.com', 'A', 'en-US', NOW_SECONDS, NOW_SECONDS + 60, '']],
+    ['v3 with an eleventh field', [3, 'a@example.com', 'A', 'en-US', NOW_SECONDS, NOW_SECONDS + 60, '', '', false, false, '']],
+    ['a string version', ['3', 'a@example.com', 'A', 'en-US', NOW_SECONDS, NOW_SECONDS + 60, '', '', false, false]],
+  ])('rejects a signed token: %s', (_label, parts) => {
+    vi.stubEnv('CONTACT_FORM_TOKEN_SECRET', SECRET)
+    expect(verifyContactToken(encodeSigned(parts), NOW)).toEqual({ status: 'invalid' })
+  })
+
+  it.each([
     ['a number without any consent', '+15552345678', false, false],
     ['a consent without a number', '', true, false],
     ['a number that is not E.164', '5552345678', true, true],

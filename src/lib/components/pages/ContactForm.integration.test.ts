@@ -25,13 +25,14 @@ describe.each<Locale>(['en-US', 'pt-BR'])('ContactForm server HTML (%s)', (local
     expect(html).not.toContain('<form')
   })
 
-  it.each(['invalid_name', 'invalid_email', 'consent_required', 'terms_required', 'invalid_phone', 'phone_required', 'sms_consent_required', 'rate_limited', 'timeout', 'unknown'])('renders an accessible recovery form for %s', (code) => {
+  it.each(['invalid_name', 'invalid_email', 'consent_required', 'terms_required', 'invalid_phone', 'phone_required', 'sms_consent_required', 'invalid_sms_consent', 'rate_limited', 'timeout', 'unknown'])('renders an accessible recovery form for %s', (code) => {
     const copy = PAGE_COPY[locale].contact
     const messages: Record<string, string> = {
       invalid_name: copy.invalidName, invalid_email: copy.invalidEmail,
       consent_required: copy.consentRequired, rate_limited: copy.rateLimited,
       terms_required: copy.termsRequired, invalid_phone: copy.invalidPhone,
       phone_required: copy.phoneRequired, sms_consent_required: copy.smsConsentRequired,
+      invalid_sms_consent: copy.invalidSmsConsent,
       timeout: copy.serverMisconfigured, unknown: copy.genericError,
     }
     const html = htmlFor(`?error=${code}`)
