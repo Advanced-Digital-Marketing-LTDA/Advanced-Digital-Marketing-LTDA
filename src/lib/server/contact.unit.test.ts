@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { createContactToken } from './contact-token'
 import { sendMailjetMessage } from './mailjet'
 import {
@@ -97,6 +97,34 @@ function stubFrappeCrm(statuses: number[] = []): CrmRequest[] {
     }),
   )
   return requests
+}
+
+/** Captures console.error for the current test and restores it when the test ends. */
+function silenceErrors() {
+  const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+  onTestFinished(() => errorSpy.mockRestore())
+  return errorSpy
+}
+
+/** A valid token for the default submission, issued at NOW. */
+function verifiedToken(): string {
+  return createContactToken(validSubmission, NOW, SECRET).token
+}
+
+/** Opens the verification link `minutes` after NOW and returns the page status. */
+async function statusAfter(token: string, minutes: number): Promise<string> {
+  return (await verifyContactRequest(token, NOW + minutes * 60_000)).status
+}
+
+/** The Frappe doctypes inserted, in order (last URL segment). */
+function doctypesInserted(crm: CrmRequest[]): (string | undefined)[] {
+  return crm.map((request) => request.url.split('/').pop())
+}
+
+/** Makes the next owner email fail with a MailJet outage. */
+async function failOwnerEmailOnce(): Promise<void> {
+  const { MailjetError } = await import('./mailjet')
+  mockSend.mockRejectedValueOnce(new MailjetError('api_error', 'MailJet down'))
 }
 
 describe('verifyContactRequest', () => {
@@ -267,77 +295,53 @@ describe('verifyContactRequest', () => {
 
   it('still emails the owner when the CRM refuses the lead, and the retry only redoes the CRM', async () => {
     const crm = stubFrappeCrm([417])
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    try {
-      const { token } = createContactToken(validSubmission, NOW, SECRET)
-      expect((await verifyContactRequest(token, NOW + 60_000)).status).toBe('notification_failed')
-      expect(mockSend).toHaveBeenCalledTimes(1)
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Frappe CRM lead failed'))
+    const errorSpy = silenceErrors()
+    const token = verifiedToken()
+    expect(await statusAfter(token, 1)).toBe('notification_failed')
+    expect(mockSend).toHaveBeenCalledTimes(1)
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Frappe CRM lead failed'))
 
-      expect((await verifyContactRequest(token, NOW + 120_000)).status).toBe('verified')
-      expect(crm.map((request) => request.url.split('/').pop())).toEqual(['CRM%20Lead', 'CRM%20Lead', 'FCRM%20Note'])
-      expect(mockSend).toHaveBeenCalledTimes(1)
-    } finally {
-      errorSpy.mockRestore()
-    }
+    expect(await statusAfter(token, 2)).toBe('verified')
+    expect(doctypesInserted(crm)).toEqual(['CRM%20Lead', 'CRM%20Lead', 'FCRM%20Note'])
+    expect(mockSend).toHaveBeenCalledTimes(1)
   })
 
   it('never creates a second lead when only the note failed', async () => {
     const crm = stubFrappeCrm([201, 500])
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    try {
-      const { token } = createContactToken(validSubmission, NOW, SECRET)
-      expect((await verifyContactRequest(token, NOW + 60_000)).status).toBe('notification_failed')
-      expect((await verifyContactRequest(token, NOW + 120_000)).status).toBe('verified')
-      expect(crm.map((request) => request.url.split('/').pop())).toEqual(['CRM%20Lead', 'FCRM%20Note', 'FCRM%20Note'])
-      expect(crm[2].body.reference_docname).toBe('DOC-1')
-    } finally {
-      errorSpy.mockRestore()
-    }
+    silenceErrors()
+    const token = verifiedToken()
+    expect(await statusAfter(token, 1)).toBe('notification_failed')
+    expect(await statusAfter(token, 2)).toBe('verified')
+    expect(doctypesInserted(crm)).toEqual(['CRM%20Lead', 'FCRM%20Note', 'FCRM%20Note'])
+    expect(crm[2].body.reference_docname).toBe('DOC-1')
   })
 
   it('logs both failures when the CRM and the owner email both fail', async () => {
     stubFrappeCrm([503])
-    const { MailjetError } = await import('./mailjet')
-    mockSend.mockRejectedValueOnce(new MailjetError('api_error', 'MailJet down'))
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    try {
-      const { token } = createContactToken(validSubmission, NOW, SECRET)
-      expect((await verifyContactRequest(token, NOW + 60_000)).status).toBe('notification_failed')
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Frappe CRM lead failed after verification; will retry on next click: api_error'))
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('owner notification failed after verification; will retry on next click: api_error'))
-    } finally {
-      errorSpy.mockRestore()
-    }
+    await failOwnerEmailOnce()
+    const errorSpy = silenceErrors()
+    expect(await statusAfter(verifiedToken(), 1)).toBe('notification_failed')
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Frappe CRM lead failed after verification; will retry on next click: api_error'))
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('owner notification failed after verification; will retry on next click: api_error'))
   })
 
   it('never recreates the CRM lead when only the owner email failed', async () => {
     const crm = stubFrappeCrm()
-    const { MailjetError } = await import('./mailjet')
-    mockSend.mockRejectedValueOnce(new MailjetError('api_error', 'MailJet down'))
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    try {
-      const { token } = createContactToken(validSubmission, NOW, SECRET)
-      expect((await verifyContactRequest(token, NOW + 60_000)).status).toBe('notification_failed')
-      expect((await verifyContactRequest(token, NOW + 120_000)).status).toBe('verified')
-      expect(crm).toHaveLength(2)
-      expect(mockSend).toHaveBeenCalledTimes(2)
-    } finally {
-      errorSpy.mockRestore()
-    }
+    await failOwnerEmailOnce()
+    silenceErrors()
+    const token = verifiedToken()
+    expect(await statusAfter(token, 1)).toBe('notification_failed')
+    expect(await statusAfter(token, 2)).toBe('verified')
+    expect(crm).toHaveLength(2)
+    expect(mockSend).toHaveBeenCalledTimes(2)
   })
 
   it('reports notification_failed, and still emails the owner, when the Frappe CRM settings are missing', async () => {
     vi.stubEnv('FRAPPE_CRM_API_SECRET', '')
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    try {
-      const { token } = createContactToken(validSubmission, NOW, SECRET)
-      expect((await verifyContactRequest(token, NOW + 60_000)).status).toBe('notification_failed')
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('missing_config'))
-      expect(mockSend).toHaveBeenCalledTimes(1)
-    } finally {
-      errorSpy.mockRestore()
-    }
+    const errorSpy = silenceErrors()
+    expect(await statusAfter(verifiedToken(), 1)).toBe('notification_failed')
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('missing_config'))
+    expect(mockSend).toHaveBeenCalledTimes(1)
   })
 })
 
