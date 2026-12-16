@@ -20,6 +20,10 @@ Server signs a stateless HMAC token (72h, versioned payload incl. subject)
 Visitor clicks the link in their inbox
     ↓  GET /contact/verify/?token=…  (or /pt-br/contato/verificar/?token=…)
 Server verifies the token signature + expiry
+    ↓  POST {FRAPPE_CRM_URL}/api/resource/CRM Lead, then /api/resource/FCRM Note
+The verified contact becomes a Frappe CRM lead (name, email, mobile number
+    when SMS consent was given) with a note holding the consent record
+    (subject, contact consent and each SMS consent with timestamps, locale)
     ↓
 Owner is emailed the verified contact (name, email, subject, consent
     timestamp); the verified address is the Reply-To, so the owner's Reply
@@ -112,6 +116,9 @@ sees the error codes above). Add them to Coolify (Application → Environment
 | `MAILJET_SENDER_NAME` | no | From display name (default `Advanced Digital Marketing`) |
 | `CONTACT_FORM_TOKEN_SECRET` | yes | HMAC secret for verification tokens — use a long random string (e.g. `openssl rand -hex 32`). Without it the endpoint refuses with 503 `server_misconfigured` |
 | `CONTACT_FORM_OWNER_EMAIL` | recommended | Inbox that receives verified contacts. Falls back to the site's public contact address with a loud server log if unset |
+| `FRAPPE_CRM_URL` | yes | Frappe CRM origin, HTTPS only (`https://adm.crm.advanceddigitalmarketingltda.com`) |
+| `FRAPPE_CRM_API_KEY` | yes | API key of the Frappe user that creates leads (User → Settings → API Access) |
+| `FRAPPE_CRM_API_SECRET` | yes | That user's API secret. Without all three CRM settings every verification reports `notification_failed` and logs `missing_config` |
 | `MAILJET_SANDBOX_MODE` | no | `true` validates payloads without delivering (MailJet root `SandboxMode`) — great for local testing |
 | `PUBLIC_SITE_URL` | no | Public HTTPS origin used for the verification link. Falls back to the canonical domain with a loud server log (shared helper `publicSiteOrigin()` in `src/lib/server/site-url.ts`) |
 
