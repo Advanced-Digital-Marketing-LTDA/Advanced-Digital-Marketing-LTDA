@@ -869,6 +869,7 @@ img { display: block; max-width: 100%; }
   .editorial-subhero { min-height: auto; padding-top: 100px; padding-bottom: 4rem; }
   .subhero-grid { min-height: auto; display: block; }
   .motion-subhero-heading { font-size: clamp(3.1rem, 16vw, 5.5rem); }
+  .legal-heading { font-size: clamp(2rem, 10vw, 5.5rem); }
   .subhero-copy > p:not(.section-label) { margin-top: 1.5rem; }
   .subhero-portrait { width: min(78%, 23rem); margin: 3rem 0 0 auto; }
   .about-story__copy { margin-top: 2.5rem; }

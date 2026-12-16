@@ -3,7 +3,7 @@ import { normalizePath } from './path.ts'
 
 /**
  * Terms of Service and Privacy Policy. Like the services index they render no
- * nav entry; the contact form and the footer link to them.
+ * nav entry; the contact form links to them.
  */
 export const LEGAL_PAGE_IDS = ['terms', 'privacy'] as const
 export type LegalPageId = (typeof LEGAL_PAGE_IDS)[number]

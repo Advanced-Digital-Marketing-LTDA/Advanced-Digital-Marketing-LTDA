@@ -12,7 +12,7 @@
   <div class="subhero-grid">
     <div class="subhero-copy">
       <p class="section-label">{content.label}</p>
-      <h1 class="motion-subhero-heading"><span>{content.title}</span></h1>
+      <h1 class="motion-subhero-heading legal-heading"><span>{content.title}</span></h1>
       <p>{content.updated}</p>
     </div>
   </div>
