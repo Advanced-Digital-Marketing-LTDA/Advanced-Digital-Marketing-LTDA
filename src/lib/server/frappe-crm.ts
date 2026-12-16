@@ -13,6 +13,8 @@
  * `FrappeCrmError` with a stable code; credentials never leave this module.
  */
 
+import { isTimeoutError } from './mailjet.ts'
+
 export const FRAPPE_CRM_REQUEST_TIMEOUT_MS = 15_000
 
 export type FrappeCrmErrorCode = 'missing_config' | 'unauthorized' | 'rejected' | 'api_error' | 'timeout' | 'invalid_response'
@@ -36,40 +38,48 @@ export type FrappeLeadInput = {
 
 type FrappeConfig = { origin: string; authorization: string }
 
-function readConfig(): FrappeConfig {
-  const url = process.env.FRAPPE_CRM_URL?.trim()
-  const apiKey = process.env.FRAPPE_CRM_API_KEY?.trim()
-  const apiSecret = process.env.FRAPPE_CRM_API_SECRET?.trim()
-  if (!url || !apiKey || !apiSecret) {
-    throw new FrappeCrmError('missing_config', 'FRAPPE_CRM_URL, FRAPPE_CRM_API_KEY and FRAPPE_CRM_API_SECRET are required')
-  }
-  let parsed: URL
-  try {
-    parsed = new URL(url)
-  } catch {
-    throw new FrappeCrmError('missing_config', 'FRAPPE_CRM_URL is not a valid URL')
-  }
-  if (parsed.protocol !== 'https:') throw new FrappeCrmError('missing_config', 'FRAPPE_CRM_URL must use https')
-  return { origin: parsed.origin, authorization: `token ${apiKey}:${apiSecret}` }
+/** The Frappe document types this client writes, and their REST resource paths. */
+type FrappeDoctype = 'CRM Lead' | 'FCRM Note'
+
+const RESOURCE_PATHS: Record<FrappeDoctype, string> = {
+  'CRM Lead': '/api/resource/CRM%20Lead',
+  'FCRM Note': '/api/resource/FCRM%20Note',
 }
 
-function isTimeoutError(error: unknown): boolean {
-  if (error instanceof Error && error.name === 'TimeoutError') return true
-  const cause = error instanceof Error ? (error as { cause?: unknown }).cause : undefined
-  return cause instanceof Error && cause.name === 'TimeoutError'
+const CONFIG_VARS = ['FRAPPE_CRM_URL', 'FRAPPE_CRM_API_KEY', 'FRAPPE_CRM_API_SECRET'] as const
+
+/** The three settings, trimmed; throws `missing_config` when any is unset. */
+function readSettings(): Record<(typeof CONFIG_VARS)[number], string> {
+  const values = CONFIG_VARS.map((name) => process.env[name]?.trim() ?? '')
+  if (values.includes('')) throw new FrappeCrmError('missing_config', `${CONFIG_VARS.join(', ')} are required`)
+  const [url, key, secret] = values
+  return { FRAPPE_CRM_URL: url, FRAPPE_CRM_API_KEY: key, FRAPPE_CRM_API_SECRET: secret }
+}
+
+/** The HTTPS origin of `FRAPPE_CRM_URL`; anything else is `missing_config`. */
+function httpsOrigin(url: string): string {
+  const parsed = URL.canParse(url) ? new URL(url) : undefined
+  if (parsed?.protocol !== 'https:') throw new FrappeCrmError('missing_config', 'FRAPPE_CRM_URL must be an https URL')
+  return parsed.origin
+}
+
+function readConfig(): FrappeConfig {
+  const settings = readSettings()
+  return {
+    origin: httpsOrigin(settings.FRAPPE_CRM_URL),
+    authorization: `token ${settings.FRAPPE_CRM_API_KEY}:${settings.FRAPPE_CRM_API_SECRET}`,
+  }
 }
 
 /**
  * Frappe error bodies can echo the submitted document, so only the exception
- * class name (`exc_type`, e.g. `ValidationError`) is logged — never the body.
+ * class name (`exc_type`, e.g. `ValidationError`) is logged, never the body.
+ * A body that is not JSON has no class name to log; the HTTP status still is.
  */
 async function excTypeOf(response: Response): Promise<string | undefined> {
-  try {
-    const body = (await response.json()) as { exc_type?: unknown }
-    return typeof body.exc_type === 'string' && /^\w{1,80}$/.test(body.exc_type) ? body.exc_type : undefined
-  } catch {
-    return undefined
-  }
+  const body = (await response.json().catch(() => undefined)) as { exc_type?: unknown } | undefined
+  const excType = body?.exc_type
+  return typeof excType === 'string' && /^\w{1,80}$/.test(excType) ? excType : undefined
 }
 
 function errorCodeFor(status: number): FrappeCrmErrorCode {
@@ -78,39 +88,45 @@ function errorCodeFor(status: number): FrappeCrmErrorCode {
   return 'rejected'
 }
 
-/** Inserts one document and returns its `name` (the Frappe document id). */
-async function insertDocument(doctype: string, doc: Record<string, unknown>): Promise<string> {
-  const config = readConfig()
-  let response: Response
+/** POSTs the document, turning transport failures into `timeout` / `api_error`. */
+async function postDocument(config: FrappeConfig, doctype: FrappeDoctype, doc: Record<string, unknown>): Promise<Response> {
+  const url = `${config.origin}${RESOURCE_PATHS[doctype]}`
   try {
-    response = await fetch(`${config.origin}/api/resource/${encodeURIComponent(doctype)}`, {
+    return await fetch(url, {
       method: 'POST',
       headers: { Authorization: config.authorization, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(doc),
       signal: AbortSignal.timeout(FRAPPE_CRM_REQUEST_TIMEOUT_MS),
     })
   } catch (error) {
-    if (isTimeoutError(error)) throw new FrappeCrmError('timeout', `Frappe CRM request for ${doctype} timed out`)
-    throw new FrappeCrmError('api_error', `Frappe CRM request for ${doctype} failed`)
+    const code: FrappeCrmErrorCode = isTimeoutError(error) ? 'timeout' : 'api_error'
+    throw new FrappeCrmError(code, `Frappe CRM request for ${doctype} failed (${code})`)
   }
+}
 
-  if (!response.ok) {
-    const excType = await excTypeOf(response)
-    console.error(`[frappe-crm] ${doctype} insert failed (HTTP ${response.status})${excType ? ` exc_type=${excType}` : ''}`)
-    throw new FrappeCrmError(errorCodeFor(response.status), `Frappe CRM refused the ${doctype}`)
-  }
+/** Logs a refused insert (status and exception class only) and returns its error. */
+async function refusal(response: Response, doctype: FrappeDoctype): Promise<FrappeCrmError> {
+  const excType = await excTypeOf(response)
+  const excLabel = excType ? ` exc_type=${excType}` : ''
+  console.error(`[frappe-crm] ${doctype} insert failed (HTTP ${response.status})${excLabel}`)
+  return new FrappeCrmError(errorCodeFor(response.status), `Frappe CRM refused the ${doctype}`)
+}
 
-  let body: unknown
-  try {
-    body = await response.json()
-  } catch {
-    throw new FrappeCrmError('invalid_response', `Frappe CRM returned malformed JSON for ${doctype}`)
-  }
-  const name = (body as { data?: { name?: unknown } } | null)?.data?.name
+/** Reads `data.name` from a successful insert response. */
+async function documentName(response: Response, doctype: FrappeDoctype): Promise<string> {
+  const body = (await response.json().catch(() => undefined)) as { data?: { name?: unknown } } | null | undefined
+  const name = body?.data?.name
   if (typeof name !== 'string' || !name) {
     throw new FrappeCrmError('invalid_response', `Frappe CRM returned no document name for ${doctype}`)
   }
   return name
+}
+
+/** Inserts one document and returns its `name` (the Frappe document id). */
+async function insertDocument(doctype: FrappeDoctype, doc: Record<string, unknown>): Promise<string> {
+  const response = await postDocument(readConfig(), doctype, doc)
+  if (!response.ok) throw await refusal(response, doctype)
+  return documentName(response, doctype)
 }
 
 /** Splits a full name into Frappe's first/last name fields at the first space. */
@@ -130,12 +146,14 @@ export function createFrappeLead(input: FrappeLeadInput): Promise<string> {
   })
 }
 
+export type FrappeLeadNote = { leadName: string; title: string; contentHtml: string }
+
 /** Attaches an `FCRM Note` (HTML content) to a `CRM Lead`. */
-export async function addFrappeLeadNote(leadName: string, title: string, contentHtml: string): Promise<void> {
+export async function addFrappeLeadNote(note: FrappeLeadNote): Promise<void> {
   await insertDocument('FCRM Note', {
-    title,
-    content: contentHtml,
+    title: note.title,
+    content: note.contentHtml,
     reference_doctype: 'CRM Lead',
-    reference_docname: leadName,
+    reference_docname: note.leadName,
   })
 }

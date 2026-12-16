@@ -95,7 +95,7 @@ export function mailjetSandboxMode(): boolean {
   return process.env.MAILJET_SANDBOX_MODE?.trim() === 'true'
 }
 
-function isTimeoutError(error: unknown): boolean {
+export function isTimeoutError(error: unknown): boolean {
   if (error instanceof Error && error.name === 'TimeoutError') return true
   const cause = error instanceof Error ? (error as { cause?: unknown }).cause : undefined
   return cause instanceof Error && cause.name === 'TimeoutError'

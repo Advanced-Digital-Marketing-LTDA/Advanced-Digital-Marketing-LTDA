@@ -336,11 +336,11 @@ async function deliverToCrm(hash: string, input: VerifiedContact): Promise<void>
   }
   progress.leadName ??= await createFrappeLead({ name: input.name, email: input.email, mobile: input.sms?.phone })
   if (!progress.noted) {
-    await addFrappeLeadNote(
-      progress.leadName,
-      'Website contact form consent',
-      crmNoteHtml(input.issuedAt, input.locale, input.subject, input.sms),
-    )
+    await addFrappeLeadNote({
+      leadName: progress.leadName,
+      title: 'Website contact form consent',
+      contentHtml: crmNoteHtml(input.issuedAt, input.locale, input.subject, input.sms),
+    })
     progress.noted = true
   }
 }
