@@ -50,7 +50,9 @@ describe.each<Locale>(['en-US', 'pt-BR'])('ContactForm server HTML (%s)', (local
     const html = htmlFor('')
     expect(html).toContain('type="tel" name="phone"')
     for (const name of ['smsMarketing', 'smsTransactional', 'consent', 'termsConsent']) {
-      expect(html).toMatch(new RegExp(`type="checkbox" name="${name}"(?![^>]*checked)[^>]*>`))
+      const start = html.indexOf(`type="checkbox" name="${name}"`)
+      expect(start, name).toBeGreaterThan(-1)
+      expect(html.slice(start, html.indexOf('>', start)), name).not.toContain('checked')
     }
     for (const text of [copy.smsMarketingLabel, copy.smsTransactionalLabel, copy.disclosureRates, copy.submit]) {
       expect(html).toContain(text.replaceAll('&', '&amp;'))

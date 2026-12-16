@@ -70,7 +70,9 @@ function validateSms(payload: Record<string, unknown>, locale: Locale): SmsOutco
   const { smsMarketing, smsTransactional, phone } = payload
   if (!isSmsConsent(smsMarketing) || !isSmsConsent(smsTransactional)) return { error: 'invalid_sms_consent' }
   const raw = typeof phone === 'string' ? phone.trim() : ''
-  if (smsMarketing || smsTransactional) return smsOptIn(raw, locale, smsMarketing === true, smsTransactional === true)
+  const marketing = smsMarketing === true
+  const transactional = smsTransactional === true
+  if (marketing || transactional) return smsOptIn(raw, locale, marketing, transactional)
   return raw ? { error: 'sms_consent_required' } : {}
 }
 

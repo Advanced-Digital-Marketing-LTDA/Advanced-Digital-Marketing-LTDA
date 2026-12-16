@@ -21,6 +21,13 @@ const requestEvent = (body: unknown) =>
     getClientAddress: () => '127.0.0.1',
   }) as Parameters<typeof POST>[0]
 
+/** The token in the verification email the endpoint sent; fails the test if there is none. */
+const sentVerificationToken = (): string => {
+  const match = /\?token=(\S+)/.exec(mockSend.mock.calls[0][0].textPart ?? '')
+  if (!match) throw new Error('verification email carries no token')
+  return match[1]
+}
+
 const validBody = {
   name: 'Ada Lovelace',
   email: 'ada@example.com',
@@ -231,7 +238,7 @@ describe('POST /api/contact/submit', () => {
     const response = await POST(requestEvent({ ...validBody, locale, phone, smsMarketing: true, smsTransactional: false }))
     expect(response.status).toBe(200)
     const { verifyContactToken } = await import('$lib/server/contact-token')
-    const token = mockSend.mock.calls[0][0].textPart.match(/\?token=(\S+)/)![1]
+    const token = sentVerificationToken()
     const result = verifyContactToken(token, Date.now())
     expect(result.status === 'verified' && result.payload.sms).toEqual({ phone: e164, marketing: true, transactional: false })
   })
@@ -240,7 +247,7 @@ describe('POST /api/contact/submit', () => {
     const form = { ...Object.fromEntries(Object.entries(validBody).map(([k, v]) => [k, v === true ? 'on' : String(v)])), phone: '555 234 5678', smsTransactional: 'on' }
     await expect(POST(nativeEvent(form))).rejects.toMatchObject({ status: 303, location: '/contact/?sent=1' })
     const { verifyContactToken } = await import('$lib/server/contact-token')
-    const token = mockSend.mock.calls[0][0].textPart.match(/\?token=(\S+)/)![1]
+    const token = sentVerificationToken()
     const result = verifyContactToken(token, Date.now())
     expect(result.status === 'verified' && result.payload.sms).toEqual({ phone: '+15552345678', marketing: false, transactional: true })
   })
