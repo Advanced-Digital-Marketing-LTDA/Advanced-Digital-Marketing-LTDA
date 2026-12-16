@@ -69,7 +69,7 @@ function smsOptIn(raw: string, locale: Locale, marketing: boolean, transactional
 function validateSms(payload: Record<string, unknown>, locale: Locale): SmsOutcome {
   const { smsMarketing, smsTransactional, phone } = payload
   if (!isSmsConsent(smsMarketing) || !isSmsConsent(smsTransactional)) return { error: 'invalid_sms_consent' }
-  const raw = typeof phone === 'string' ? phone.trim() : ''
+  const raw = trimmedText(phone)
   const marketing = smsMarketing === true
   const transactional = smsTransactional === true
   if (marketing || transactional) return smsOptIn(raw, locale, marketing, transactional)
@@ -89,21 +89,20 @@ function consentError(payload: Record<string, unknown>): string | undefined {
 }
 
 /** A payload string field, trimmed; anything that is not a string reads as empty. */
-function trimmedText(payload: Record<string, unknown>, key: string): string {
-  const value = payload[key]
+function trimmedText(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
 /** The first failing check of name, email, the consent boxes and the locale. */
 function contactError(payload: Record<string, unknown>): string | undefined {
-  if (!isValidName(trimmedText(payload, 'name'))) return 'invalid_name'
-  if (!isValidEmail(trimmedText(payload, 'email'))) return 'invalid_email'
+  if (!isValidName(trimmedText(payload.name))) return 'invalid_name'
+  if (!isValidEmail(trimmedText(payload.email))) return 'invalid_email'
   return consentError(payload) ?? (isValidLocale(payload.locale) ? undefined : 'invalid_locale')
 }
 
 /** Optional subject: absent, or within the subject limits. */
 function validateSubject(payload: Record<string, unknown>): { subject?: string } | { error: string } {
-  const subject = trimmedText(payload, 'subject')
+  const subject = trimmedText(payload.subject)
   if (!subject) return {}
   return isValidSubject(subject) ? { subject } : { error: 'invalid_subject' }
 }
@@ -116,7 +115,7 @@ function validatePayload(payload: Record<string, unknown>): ValidationOutcome {
   if ('error' in sms) return sms
   const subject = validateSubject(payload)
   if ('error' in subject) return subject
-  return { payload: { name: trimmedText(payload, 'name'), email: trimmedText(payload, 'email'), locale, ...subject, ...sms } }
+  return { payload: { name: trimmedText(payload.name), email: trimmedText(payload.email), locale, ...subject, ...sms } }
 }
 
 /**

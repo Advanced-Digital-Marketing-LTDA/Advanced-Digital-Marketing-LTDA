@@ -1,4 +1,5 @@
 import type { Locale } from './locale'
+import { L, resolveCopy, type CopySource } from './localized-copy'
 import { normalizePath } from './path.ts'
 
 /**
@@ -13,27 +14,28 @@ export const LEGAL_ROUTES: Record<LegalPageId, Record<Locale, string>> = {
   privacy: { 'en-US': '/privacy/', 'pt-BR': '/pt-br/privacidade/' },
 }
 
-export const LEGAL_META: Record<Locale, Record<LegalPageId, { title: string; description: string }>> = {
-  'en-US': {
-    terms: {
-      title: 'Terms of Service | Advanced Digital Marketing LTDA',
-      description: 'Terms of Service for the Advanced Digital Marketing LTDA website, contact form and SMS messaging program.',
-    },
-    privacy: {
-      title: 'Privacy Policy | Advanced Digital Marketing LTDA',
-      description: 'How Advanced Digital Marketing LTDA collects, uses and protects the details you share, including your mobile number.',
-    },
+type LegalMeta = { title: string; description: string }
+
+const LEGAL_META_SOURCE: CopySource<Record<LegalPageId, LegalMeta>> = {
+  terms: {
+    title: L('Terms of Service | Advanced Digital Marketing LTDA', 'Termos de Serviço | Advanced Digital Marketing LTDA'),
+    description: L(
+      'Terms of Service for the Advanced Digital Marketing LTDA website, contact form and SMS messaging program.',
+      'Termos de Serviço do site, do formulário de contato e do programa de mensagens SMS da Advanced Digital Marketing LTDA.',
+    ),
   },
-  'pt-BR': {
-    terms: {
-      title: 'Termos de Serviço | Advanced Digital Marketing LTDA',
-      description: 'Termos de Serviço do site, do formulário de contato e do programa de mensagens SMS da Advanced Digital Marketing LTDA.',
-    },
-    privacy: {
-      title: 'Política de Privacidade | Advanced Digital Marketing LTDA',
-      description: 'Como a Advanced Digital Marketing LTDA coleta, usa e protege os dados que você informa, incluindo seu número de celular.',
-    },
+  privacy: {
+    title: L('Privacy Policy | Advanced Digital Marketing LTDA', 'Política de Privacidade | Advanced Digital Marketing LTDA'),
+    description: L(
+      'How Advanced Digital Marketing LTDA collects, uses and protects the details you share, including your mobile number.',
+      'Como a Advanced Digital Marketing LTDA coleta, usa e protege os dados que você informa, incluindo seu número de celular.',
+    ),
   },
+}
+
+export const LEGAL_META: Record<Locale, Record<LegalPageId, LegalMeta>> = {
+  'en-US': resolveCopy<Record<LegalPageId, LegalMeta>>(LEGAL_META_SOURCE, 'en-US'),
+  'pt-BR': resolveCopy<Record<LegalPageId, LegalMeta>>(LEGAL_META_SOURCE, 'pt-BR'),
 }
 
 /** Returns the legal page of a pathname, if any. */
