@@ -320,7 +320,7 @@ describe('verifyContactRequest', () => {
     const token = verifiedToken()
     expect(await statusAfter(token, 1)).toBe('notification_failed')
     expect(mockSend).toHaveBeenCalledTimes(1)
-    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Frappe CRM lead failed'))
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Frappe CRM delivery (lead or consent note) failed'))
 
     expect(await statusAfter(token, 2)).toBe('verified')
     expect(doctypesInserted(crm)).toEqual(['CRM%20Lead', 'CRM%20Lead', 'FCRM%20Note'])
@@ -338,7 +338,7 @@ describe('verifyContactRequest', () => {
     const crm = stubFrappeCrm([503])
     await failOwnerEmailOnce()
     const errorSpy = await failThenRetry()
-    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Frappe CRM lead failed after verification; will retry on next click: api_error'))
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Frappe CRM delivery (lead or consent note) failed after verification; will retry on next click: api_error'))
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('owner notification failed after verification; will retry on next click: api_error'))
     expect(doctypesInserted(crm)).toEqual(['CRM%20Lead', 'CRM%20Lead', 'FCRM%20Note'])
     expect(crm[2].body.reference_docname).toBe('DOC-2')
