@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { LEGAL_ROUTES, LOCALE_ROUTES, SERVICES_INDEX_ROUTES, SITE_ORIGIN } from './locale'
+import { LEGAL_ROUTES } from './legal-routes'
+import { LOCALE_ROUTES, SERVICES_INDEX_ROUTES, SITE_ORIGIN } from './locale'
 import { SERVICE_ROUTES } from './services'
 import { BLOG_ARTICLES, PT_BLOG_ARTICLES } from './server/blog'
 import { sitemapXml } from './server/publishing'

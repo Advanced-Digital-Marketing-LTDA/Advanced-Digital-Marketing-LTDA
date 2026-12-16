@@ -7,7 +7,8 @@
  * constants the form shows.
  */
 import { EMAIL, PORTUGUESE_EMAIL } from './constants'
-import type { LegalPageId, Locale } from './locale'
+import type { LegalPageId } from './legal-routes'
+import type { Locale } from './locale'
 import { C, L, resolveCopy, type CopySource } from './localized-copy'
 
 export type LegalSection = { heading: string; paragraphs: string[] }

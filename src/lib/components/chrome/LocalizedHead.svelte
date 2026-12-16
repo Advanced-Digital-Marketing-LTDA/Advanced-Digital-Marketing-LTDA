@@ -2,16 +2,14 @@
   import { browser } from '$app/environment'
   import {
     absoluteUrl,
-    LEGAL_META,
-    LEGAL_ROUTES,
     LOCALE_ROUTES,
     PAGE_META,
     SERVICES_INDEX_META,
     SERVICES_INDEX_ROUTES,
-    type LegalPageId,
     type Locale,
     type PageId,
   } from '$lib/locale'
+  import { LEGAL_META, LEGAL_ROUTES, type LegalPageId } from '$lib/legal-routes'
   import { SERVICE_META, SERVICE_ROUTES, type ServiceId } from '$lib/services'
 
   let {

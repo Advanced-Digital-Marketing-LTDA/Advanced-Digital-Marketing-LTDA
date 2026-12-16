@@ -3,7 +3,8 @@ import { render } from 'svelte/server'
 import ContactForm from './ContactForm.svelte'
 import { PAGE_COPY } from '$lib/constants'
 import { SMS_SUPPORT_EMAIL } from '$lib/legal-copy'
-import { LEGAL_ROUTES, type Locale } from '$lib/locale'
+import { LEGAL_ROUTES } from '$lib/legal-routes'
+import type { Locale } from '$lib/locale'
 
 const state = vi.hoisted(() => ({ page: { url: new URL('http://localhost/contact/') } }))
 vi.mock('$app/state', () => state)

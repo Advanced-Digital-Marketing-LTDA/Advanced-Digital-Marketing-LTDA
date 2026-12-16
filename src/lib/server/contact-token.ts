@@ -175,15 +175,33 @@ type PayloadParts = [number, string, string, Locale, number, number, string?, st
  * adds the phone number and the two SMS consents.
  */
 function isContactTokenPayload(parts: unknown[]): parts is PayloadParts {
-  const [version, email, name, locale, issuedAt, expiresAt, subject, phone, marketing, transactional] = parts
-  if (typeof version !== 'number' || PAYLOAD_LENGTH[version] !== parts.length) return false
-  if (!isNonEmptyString(email, 254)) return false
-  if (!isNonEmptyString(name, 100)) return false
-  if (!isLocale(locale)) return false
-  if (!isEpochSeconds(issuedAt) || !isEpochSeconds(expiresAt) || expiresAt <= issuedAt) return false
+  const [version] = parts
+  return (
+    typeof version === 'number' &&
+    PAYLOAD_LENGTH[version] === parts.length &&
+    hasValidIdentity(parts) &&
+    hasValidVersionFields(version, parts)
+  )
+}
+
+/** Fields every version carries: email, name, locale and the validity window. */
+function hasValidIdentity(parts: unknown[]): boolean {
+  const [, email, name, locale, issuedAt, expiresAt] = parts
+  return (
+    isNonEmptyString(email, 254) &&
+    isNonEmptyString(name, 100) &&
+    isLocale(locale) &&
+    isEpochSeconds(issuedAt) &&
+    isEpochSeconds(expiresAt) &&
+    expiresAt > issuedAt
+  )
+}
+
+/** The subject (v2+) and the SMS opt-in (v3). */
+function hasValidVersionFields(version: number, parts: unknown[]): boolean {
+  const [, , , , , , subject, phone, marketing, transactional] = parts
   if (version >= 2 && !isOptionalSubject(subject)) return false
-  if (version === 3 && !isSmsFields(phone, marketing, transactional)) return false
-  return true
+  return version !== 3 || isSmsFields(phone, marketing, transactional)
 }
 
 function parsePayload(value: string): ContactTokenPayload | undefined {

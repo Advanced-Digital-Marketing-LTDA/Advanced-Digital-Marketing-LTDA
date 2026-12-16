@@ -3,7 +3,8 @@
   import { PAGE_COPY } from '$lib/constants'
   import { submitContactForm } from '$lib/client/contact'
   import { SMS_SUPPORT_EMAIL } from '$lib/legal-copy'
-  import { LEGAL_ROUTES, type Locale } from '$lib/locale'
+  import { LEGAL_ROUTES } from '$lib/legal-routes'
+  import type { Locale } from '$lib/locale'
   import { normalizePhone, PHONE_INPUT_MAX_LENGTH } from '$lib/phone'
 
   let { locale }: { locale: Locale } = $props()

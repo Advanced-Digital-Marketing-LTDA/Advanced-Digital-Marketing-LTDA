@@ -1,6 +1,7 @@
 <script lang="ts">
   import { legalCopy } from '$lib/legal-copy'
-  import type { LegalPageId, Locale } from '$lib/locale'
+  import type { LegalPageId } from '$lib/legal-routes'
+  import type { Locale } from '$lib/locale'
 
   let { locale, page }: { locale: Locale; page: LegalPageId } = $props()
 
