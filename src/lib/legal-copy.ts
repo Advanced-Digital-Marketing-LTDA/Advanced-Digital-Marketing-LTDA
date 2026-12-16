@@ -33,7 +33,7 @@ export const SMS_SUPPORT_EMAIL: Record<Locale, string> = {
 const UPDATED = L(`Last updated ${LEGAL_UPDATED}`, `Última atualização em ${LEGAL_UPDATED}`)
 
 const SMS_PROGRAM_SECTION: CopySource<LegalSection> = {
-  heading: L('SMS messaging program', 'Programa de mensagens SMS'),
+  heading: L('SMS Terms', 'Termos de SMS'),
   paragraphs: [
     L(
       'Program name: Advanced Digital Marketing LTDA SMS. You join only by entering your mobile number and ticking one or both SMS boxes on our contact form. Each box is optional, neither is ticked for you, and you are not required to consent as a condition of purchase.',
@@ -76,8 +76,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
     title: L('Terms of Service', 'Termos de Serviço'),
     updated: UPDATED,
     intro: L(
-      'These terms apply to advanceddigitalmarketingltda.com, its contact form and the SMS messages you can choose to receive from Advanced Digital Marketing LTDA. By using the site or the form you agree to them.',
-      'Estes termos se aplicam ao site advanceddigitalmarketingltda.com, ao seu formulário de contato e às mensagens SMS que você pode optar por receber da Advanced Digital Marketing LTDA. Ao usar o site ou o formulário, você concorda com eles.',
+      'These terms apply to advanceddigitalmarketingltda.com, its contact form and the SMS messages you can choose to receive from Advanced Digital Marketing LTDA. By using the site or the form you agree to them. Advanced Digital Marketing LTDA is the brand name we registered for our SMS messages.',
+      'Estes termos se aplicam ao site advanceddigitalmarketingltda.com, ao seu formulário de contato e às mensagens SMS que você pode optar por receber da Advanced Digital Marketing LTDA. Ao usar o site ou o formulário, você concorda com eles. Advanced Digital Marketing LTDA é o nome de marca que registramos para nossas mensagens SMS.',
     ),
     sections: [
       {
@@ -127,8 +127,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
     title: L('Privacy Policy', 'Política de Privacidade'),
     updated: UPDATED,
     intro: L(
-      'This policy explains what Advanced Digital Marketing LTDA collects through advanceddigitalmarketingltda.com and its contact form, how we use it and the choices you have.',
-      'Esta política explica o que a Advanced Digital Marketing LTDA coleta pelo site advanceddigitalmarketingltda.com e pelo formulário de contato, como usamos esses dados e quais escolhas você tem.',
+      'This policy explains what Advanced Digital Marketing LTDA collects through advanceddigitalmarketingltda.com and its contact form, how we use it and the choices you have. Advanced Digital Marketing LTDA is the brand name we registered for our SMS messages.',
+      'Esta política explica o que a Advanced Digital Marketing LTDA coleta pelo site advanceddigitalmarketingltda.com e pelo formulário de contato, como usamos esses dados e quais escolhas você tem. Advanced Digital Marketing LTDA é o nome de marca que registramos para nossas mensagens SMS.',
     ),
     sections: [
       {
@@ -137,6 +137,10 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
           L(
             'From the contact form: your name, email address, the service you asked about, and, if you opt in to SMS, your mobile number and which message types you agreed to, with the time of each consent.',
             'Pelo formulário de contato: seu nome, e-mail, o serviço sobre o qual perguntou e, se optar por SMS, seu número de celular e os tipos de mensagem que aceitou, com o horário de cada consentimento.',
+          ),
+          L(
+            'From checkout: the services you choose and your email address. You enter your card and billing details on Stripe’s own checkout page; we never see or store your card number.',
+            'Pelo checkout: os serviços que você escolhe e seu e-mail. Você informa os dados do cartão e de cobrança na página de checkout da própria Stripe; nunca vemos nem guardamos o número do seu cartão.',
           ),
           L(
             'From your visit: your IP address, used briefly to limit repeated form submissions, and two cookies that remember your language and whether to suggest the Portuguese site.',
@@ -154,11 +158,24 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         ],
       },
       {
+        heading: L('Legal basis (LGPD)', 'Base legal (LGPD)'),
+        paragraphs: [
+          L(
+            'Under Brazil’s General Data Protection Law (LGPD, Law 13.709/2018), Advanced Digital Marketing LTDA is the controller of your personal data. We rely on your consent for SMS and marketing messages; on the steps needed to answer your enquiry and perform the contract for services you buy; on our legal obligations for payment and tax records; and on our legitimate interest for protecting the form from abuse and remembering your language.',
+            'Nos termos da Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018), a Advanced Digital Marketing LTDA é a controladora dos seus dados pessoais. Usamos como base o seu consentimento para mensagens SMS e de marketing; os procedimentos necessários para responder à sua solicitação e executar o contrato dos serviços que você contratar; o cumprimento de obrigações legais para registros de pagamento e fiscais; e o nosso legítimo interesse para proteger o formulário contra abusos e lembrar seu idioma.',
+          ),
+        ],
+      },
+      {
         heading: L('SMS and your mobile number', 'SMS e seu número de celular'),
         paragraphs: [
           L(
             'We text you only for the message types you ticked: marketing (up to 4 messages per month) and transactional (frequency depends on your activity). Message and data rates may apply. Reply STOP to opt out at any time, or HELP for help.',
             'Enviamos SMS apenas dos tipos que você marcou: marketing (até 4 mensagens por mês) e transacionais (frequência conforme sua interação). Podem ser cobradas tarifas de mensagens e dados. Responda STOP para cancelar a qualquer momento, ou HELP para obter ajuda.',
+          ),
+          L(
+            'We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.',
+            'Não vendemos nem compartilhamos seus dados de consentimento para SMS ou suas informações pessoais com terceiros para fins de marketing.',
           ),
           NO_SHARING_PARAGRAPH,
         ],
@@ -170,6 +187,19 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
             'MailJet sends our emails, Twilio sends our text messages and Stripe handles payments. They process your details only to provide those services to us. We do not sell your personal information.',
             'A MailJet envia nossos e-mails, a Twilio envia nossas mensagens de texto e a Stripe processa pagamentos. Eles tratam seus dados apenas para nos prestar esses serviços. Não vendemos suas informações pessoais.',
           ),
+          L(
+            'These providers process data outside Brazil, including in the United States.',
+            'Esses fornecedores tratam dados fora do Brasil, inclusive nos Estados Unidos.',
+          ),
+        ],
+      },
+      {
+        heading: L('How long we keep it', 'Por quanto tempo guardamos'),
+        paragraphs: [
+          L(
+            'We keep contact form details and SMS consent records until you ask us to delete them or withdraw your consent. We keep payment records for as long as Brazilian tax law requires.',
+            'Guardamos os dados do formulário de contato e os registros de consentimento para SMS até você pedir a exclusão ou revogar seu consentimento. Guardamos os registros de pagamento pelo prazo exigido pela legislação tributária brasileira.',
+          ),
         ],
       },
       {
@@ -178,6 +208,14 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
           L(
             'You can withdraw any consent at any time: reply STOP to texts, or email us. You can ask to see, correct or delete the details we hold about you, as the Brazilian LGPD and applicable US state laws allow.',
             'Você pode revogar qualquer consentimento a qualquer momento: responda STOP às mensagens ou escreva para nós. Você pode pedir acesso, correção ou exclusão dos seus dados, conforme a LGPD.',
+          ),
+          L(
+            'Under Article 18 of the LGPD you can also ask us to confirm whether we process your data; anonymize, block or delete data that is unnecessary or processed unlawfully; port your data to another provider; delete data processed with your consent; tell you which companies we share it with; and explain what happens if you refuse consent.',
+            'Pelo artigo 18 da LGPD, você também pode pedir que confirmemos se tratamos seus dados; que anonimizemos, bloqueemos ou eliminemos dados desnecessários ou tratados em desconformidade com a lei; a portabilidade dos seus dados a outro fornecedor; a eliminação dos dados tratados com seu consentimento; informações sobre as empresas com quem os compartilhamos; e informações sobre a possibilidade de não dar consentimento e suas consequências.',
+          ),
+          L(
+            'Send any privacy request to {support} and we will answer it. You can also file a complaint with Brazil’s National Data Protection Authority (ANPD).',
+            'Envie qualquer solicitação sobre privacidade para {support} e nós responderemos. Você também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).',
           ),
         ],
       },
