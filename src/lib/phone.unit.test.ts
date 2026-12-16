@@ -33,7 +33,7 @@ describe('normalizePhone', () => {
   it('returns only E.164 numbers for any input', () => {
     fc.assert(fc.property(fc.string(), fc.constantFrom('en-US', 'pt-BR' as const), (raw, locale) => {
       const result = normalizePhone(raw, locale)
-      return result === undefined || E164.test(result)
+      if (result !== undefined) expect(result).toMatch(E164)
     }))
   })
 
@@ -43,15 +43,17 @@ describe('normalizePhone', () => {
     fc.assert(fc.property(fc.array(digit, { minLength: 9, maxLength: 9 }), fc.array(separator, { minLength: 10, maxLength: 10 }), (rest, seps) => {
       const digits = `5${rest.join('')}`
       const formatted = [...digits].map((d, i) => `${seps[i]}${d}`).join('')
-      return normalizePhone(formatted, 'en-US') === normalizePhone(digits, 'en-US')
+      expect(normalizePhone(formatted, 'en-US')).toBe(normalizePhone(digits, 'en-US'))
     }))
   })
 
   it('is idempotent: an E.164 result reads back as itself on either form', () => {
     const national = fc.tuple(fc.integer({ min: 2, max: 9 }), fc.stringMatching(/^\d{9}$/)).map(([a, b]) => `${a}${b}`)
     fc.assert(fc.property(national, (digits) => {
-      const e164 = normalizePhone(digits, 'en-US')!
-      return normalizePhone(e164, 'en-US') === e164 && normalizePhone(e164, 'pt-BR') === e164
+      const e164 = normalizePhone(digits, 'en-US')
+      expect(e164).toBeDefined()
+      expect(normalizePhone(e164!, 'en-US')).toBe(e164)
+      expect(normalizePhone(e164!, 'pt-BR')).toBe(e164)
     }))
   })
 })
