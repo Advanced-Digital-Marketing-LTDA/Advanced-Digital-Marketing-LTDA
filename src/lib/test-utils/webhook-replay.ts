@@ -25,7 +25,7 @@ export async function assertReplayContract(deliver: (id: string, sendEmail: Repl
     for (const { event, fails } of plan) {
       const id = String(event)
       const outcome = await deliver(id, async () => {
-        if (fails) throw new Error('mailjet down')
+        if (fails) throw new Error('proton mail down')
         delivered.push(id)
         return { messageId: `m_${id}` }
       })

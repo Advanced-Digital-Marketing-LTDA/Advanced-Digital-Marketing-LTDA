@@ -7,7 +7,7 @@
  * `STRIPE_WEBHOOK_SECRET`; redeliveries are deduped in memory.
  */
 import { EMAIL } from '$lib/constants'
-import { MailjetError, sendMailjetMessage } from './mailjet.ts'
+import { ProtonMailError, sendProtonMailMessage } from './proton-mail.ts'
 import {
   STRIPE_SIGNATURE_MAX_AGE_SECONDS,
   StripeError,
@@ -65,11 +65,11 @@ export async function processStripeWebhookEvent(input: {
   signatureHeader: string | null | undefined
   now?: number
   getSessionImpl?: typeof getCheckoutSession
-  sendEmail?: typeof sendMailjetMessage
+  sendEmail?: typeof sendProtonMailMessage
 }): Promise<StripeWebhookOutcome> {
   const now = input.now ?? Date.now()
   const getSession = input.getSessionImpl ?? getCheckoutSession
-  const sendEmail = input.sendEmail ?? sendMailjetMessage
+  const sendEmail = input.sendEmail ?? sendProtonMailMessage
 
   const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim() ?? ''
   const verified = verifyStripeWebhookSignature({ payload: input.payload, signatureHeader: input.signatureHeader, secret })
@@ -114,7 +114,7 @@ export async function processStripeWebhookEvent(input: {
     unmarkProcessed(eventId)
     if (error instanceof StripeError) {
       console.error(`[stripe-webhook] session lookup failed for ${sessionId}: ${error.code}`)
-    } else if (error instanceof MailjetError) {
+    } else if (error instanceof ProtonMailError) {
       console.error(`[stripe-webhook] owner notification failed for ${sessionId}: ${error.code}`)
     } else {
       console.error(`[stripe-webhook] processing failed for ${sessionId}`, error)
@@ -145,7 +145,7 @@ function parseStripeEvent(payload: string): { eventId: string | undefined; type:
 async function notifyPaidSession(
   sessionId: string,
   getSession: typeof getCheckoutSession,
-  sendEmail: typeof sendMailjetMessage,
+  sendEmail: typeof sendProtonMailMessage,
 ): Promise<void> {
   const session = await getSession(sessionId)
   if (session?.paymentStatus === 'paid') {

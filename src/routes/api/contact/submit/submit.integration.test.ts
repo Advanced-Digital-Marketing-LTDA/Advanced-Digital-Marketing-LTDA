@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST } from './+server'
-import { MailjetError, sendMailjetMessage } from '$lib/server/mailjet'
+import { ProtonMailError, sendProtonMailMessage } from '$lib/server/proton-mail'
 import { resetRateLimitBuckets } from '$lib/server/rate-limit'
 import { resetProcessedVerifications } from '$lib/server/contact'
 
-vi.mock('$lib/server/mailjet', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('$lib/server/mailjet')>()
-  return { ...actual, sendMailjetMessage: vi.fn() }
+vi.mock('$lib/server/proton-mail', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('$lib/server/proton-mail')>()
+  return { ...actual, sendProtonMailMessage: vi.fn() }
 })
 
-const mockSend = vi.mocked(sendMailjetMessage)
+const mockSend = vi.mocked(sendProtonMailMessage)
 
 const requestEvent = (body: unknown) =>
   ({
@@ -148,7 +148,7 @@ describe('POST /api/contact/submit', () => {
     })
 
     it('preserves the subject after provider failure and logs the error', async () => {
-      mockSend.mockRejectedValueOnce(new MailjetError('timeout', 'synthetic timeout'))
+      mockSend.mockRejectedValueOnce(new ProtonMailError('timeout', 'synthetic timeout'))
       const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
       try {
         await expect(POST(nativeEvent(fields()))).rejects.toMatchObject({ status: 303, location: location('error=timeout') })
@@ -191,7 +191,7 @@ describe('POST /api/contact/submit', () => {
     })
   })
 
-  it('rejects invalid names without calling MailJet', async () => {
+  it('rejects invalid names without calling Proton Mail', async () => {
     const cases = ['', '   ', 'a'.repeat(101), 'bad\nname', 'line\rbreak']
     for (const name of cases) {
       const response = await POST(requestEvent({ ...validBody, name }))
@@ -201,7 +201,7 @@ describe('POST /api/contact/submit', () => {
     expect(mockSend).not.toHaveBeenCalled()
   })
 
-  it('rejects invalid emails without calling MailJet', async () => {
+  it('rejects invalid emails without calling Proton Mail', async () => {
     for (const email of ['', 'not-an-email', 'a@b', 'x@y.c', 'spaces in@email.com', 'a'.repeat(250) + '@example.com']) {
       const response = await POST(requestEvent({ ...validBody, email }))
       expect(response.status).toBe(400)
@@ -312,15 +312,13 @@ describe('POST /api/contact/submit', () => {
     expect(await response.json()).toEqual({ error: 'invalid_json' })
   })
 
-  it('maps MailJet failures to stable status codes without leaking internals', async () => {
-    const cases: [MailjetError, number][] = [
-      [new MailjetError('unauthorized', 'x'), 502],
-      [new MailjetError('sender_not_authorized', 'x'), 502],
-      [new MailjetError('message_rejected', 'x'), 502],
-      [new MailjetError('api_error', 'x'), 502],
-      [new MailjetError('invalid_response', 'x'), 502],
-      [new MailjetError('timeout', 'x'), 503],
-      [new MailjetError('missing_credentials', 'x'), 503],
+  it('maps Proton Mail failures to stable status codes without leaking internals', async () => {
+    const cases: [ProtonMailError, number][] = [
+      [new ProtonMailError('unauthorized', 'x'), 502],
+      [new ProtonMailError('message_rejected', 'x'), 502],
+      [new ProtonMailError('api_error', 'x'), 502],
+      [new ProtonMailError('timeout', 'x'), 503],
+      [new ProtonMailError('missing_credentials', 'x'), 503],
     ]
     for (const [error, status] of cases) {
       mockSend.mockRejectedValueOnce(error)

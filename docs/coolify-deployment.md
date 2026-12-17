@@ -31,10 +31,9 @@ container.
    baked into the image; `.env` is excluded via `.dockerignore`:
    - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (the USD checkout for the
      English and Portuguese pages — see docs/stripe-checkout.md)
-   - `MAILJET_API_KEY`, `MAILJET_API_SECRET`, `MAILJET_SENDER_EMAIL`,
-     `MAILJET_SENDER_NAME`, `MAILJET_SANDBOX_MODE` (local/testing only — the
-     server refuses to send in sandbox mode when `NODE_ENV=production`, so
-     never leave it enabled here)
+   - `PROTON_SMTP_USERNAME` (the custom-domain sending address),
+     `PROTON_SMTP_TOKEN` (its Proton Mail SMTP token), optional
+     `PROTON_SENDER_NAME`
    - `CONTACT_FORM_TOKEN_SECRET` (`openssl rand -hex 32`),
      `CONTACT_FORM_OWNER_EMAIL`
    - `FRAPPE_CRM_URL` (the https root of the CRM site), `FRAPPE_CRM_API_KEY`,
@@ -75,4 +74,4 @@ container.
 - Code rollback: redeploy an older commit from the Coolify UI.
 - The container is stateless (in-memory rate-limit and verification maps
   reset on restart); production data lives in third-party services (Stripe,
-  MailJet), never in the container.
+  Proton Mail), never in the container.

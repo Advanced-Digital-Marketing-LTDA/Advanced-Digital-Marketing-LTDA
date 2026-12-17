@@ -6,7 +6,7 @@ import { parseJsonBody, resolveClientAddress, rateLimitOrError, upstreamErrorRes
 import { submitContactRequest } from '$lib/server/contact'
 import { CONTACT_TOKEN_SUBJECT_MAX_LENGTH, ContactTokenError, type ContactSmsOptIn } from '$lib/server/contact-token'
 import { normalizePhone } from '$lib/phone'
-import { MailjetError } from '$lib/server/mailjet'
+import { ProtonMailError } from '$lib/server/proton-mail'
 import { containsControlCharacter } from '$lib/server/text'
 
 // API routes run on the Node server (adapter-node); the root layout's prerender/trailingSlash
@@ -191,13 +191,13 @@ async function submitOrError(payload: ValidPayload, native: boolean): Promise<Re
     }
     return json({ ok: true, expiresInHours: result.expiresInHours })
   } catch (error) {
-    if (native && (error instanceof MailjetError || error instanceof ContactTokenError)) {
-      const code = error instanceof MailjetError ? error.code : 'server_misconfigured'
-      console.error(`[contact] MailJet send failed: ${code}`)
+    if (native && (error instanceof ProtonMailError || error instanceof ContactTokenError)) {
+      const code = error instanceof ProtonMailError ? error.code : 'server_misconfigured'
+      console.error(`[contact] Proton Mail send failed: ${code}`)
       throw redirect(303, nativeContactLocation(payload, 'error', code))
     }
-    if (error instanceof MailjetError) {
-      return upstreamErrorResponse(error, 'contact', 'MailJet send')
+    if (error instanceof ProtonMailError) {
+      return upstreamErrorResponse(error, 'contact', 'Proton Mail send')
     }
     if (error instanceof ContactTokenError) {
       console.error(`[contact] token signing failed: ${error.code}`)
@@ -216,7 +216,7 @@ async function submitOrError(payload: ValidPayload, native: boolean): Promise<Re
  * the client then tells the visitor to check their inbox. A token is never
  * returned to the browser; the verification link only goes out by email.
  *
- * Every accepted request here calls the paid MailJet API, so abuse is
+ * Every accepted request here sends an email through Proton Mail, so abuse is
  * throttled per client IP before any email is sent.
  */
 export const POST: RequestHandler = async ({ request, getClientAddress }) => {

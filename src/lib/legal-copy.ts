@@ -184,8 +184,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('Who processes it for us', 'Quem processa os dados para nós'),
         paragraphs: [
           L(
-            'MailJet sends our emails, Twilio sends our text messages and Stripe handles payments. They process your details only to provide those services to us. We do not sell your personal information.',
-            'A MailJet envia nossos e-mails, a Twilio envia nossas mensagens de texto e a Stripe processa pagamentos. Eles tratam seus dados apenas para nos prestar esses serviços. Não vendemos suas informações pessoais.',
+            'Proton Mail sends our emails, Twilio sends our text messages and Stripe handles payments. They process your details only to provide those services to us. We do not sell your personal information.',
+            'O Proton Mail envia nossos e-mails, a Twilio envia nossas mensagens de texto e a Stripe processa pagamentos. Eles tratam seus dados apenas para nos prestar esses serviços. Não vendemos suas informações pessoais.',
           ),
           L(
             'These providers process data outside Brazil, including in the United States.',

@@ -2,8 +2,8 @@
  * Shared browser-side contact-form submission.
  *
  * POSTs the opt-in form payload to /api/contact/submit with a bounded abort
- * timer. The timer is deliberately LONGER than the server's MailJet request
- * timeout (`MAILJET_REQUEST_TIMEOUT_MS`): the browser clock starts when the
+ * timer. The timer is deliberately LONGER than the server's Proton Mail send
+ * timeout (`PROTON_SEND_TIMEOUT_MS`): the browser clock starts when the
  * fetch is issued and therefore also covers browser→function latency and
  * server processing (guarded by the same unit test that guards the checkout
  * timers). A token is never returned to the browser — the verification link

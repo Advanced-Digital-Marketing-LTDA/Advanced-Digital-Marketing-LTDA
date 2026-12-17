@@ -18,8 +18,8 @@ export const CHECKOUT_REQUEST_TIMEOUT_MS = 30_000
 /**
  * Browser-side bound for the `/api/contact/submit` round-trip.
  *
- * Deliberately LONGER than the server's MailJet request timeout
- * (`MAILJET_REQUEST_TIMEOUT_MS`, 15s in `src/lib/server/mailjet.ts`), for the
+ * Deliberately LONGER than the server's Proton Mail send timeout
+ * (`PROTON_SEND_TIMEOUT_MS`, 15s in `src/lib/server/proton-mail.ts`), for the
  * same reason as the checkout timer above: the browser clock starts when the
  * fetch is issued, so an equal or shorter client timeout could abort right as
  * the server returns success. Guarded by `contact-timeouts.unit.test.ts`.
@@ -28,8 +28,8 @@ export const CONTACT_REQUEST_TIMEOUT_MS = 30_000
 
 // The site's public inboxes. Contact and quote CTAs no longer link to these
 // directly — they funnel into the opt-in contact form page — but the
-// addresses remain the visible fallback on the contact page and the MailJet
-// sender/owner-inbox defaults (see src/lib/server/mailjet.ts and contact.ts).
+// addresses remain the visible fallback on the contact page and the
+// owner-inbox default (see src/lib/server/contact.ts).
 export const EMAIL = 'contact@AdvancedDigitalMarketingLTDA.com'
 export const PORTUGUESE_EMAIL = 'contato@AdvancedDigitalMarketingLTDA.com'
 

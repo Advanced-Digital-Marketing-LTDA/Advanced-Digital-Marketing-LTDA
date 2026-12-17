@@ -4,7 +4,7 @@
  * redelivery dedupe, and ignored event types.
  */
 import { createHmac } from 'node:crypto'
-import type { MailjetMessageInput } from './mailjet'
+import type { ProtonMailMessageInput } from './proton-mail'
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { assertReplayContract } from '../test-utils/webhook-replay'
 import { processStripeWebhookEvent, resetWebhookDedupe } from './stripe-webhook'
@@ -36,7 +36,7 @@ describe('processStripeWebhookEvent', () => {
   afterEach(() => vi.unstubAllEnvs())
 
   it('notifies the owner when a session is completed and paid', async () => {
-    const sendEmail = vi.fn(async (_input: MailjetMessageInput) => ({ messageId: 'm1' }))
+    const sendEmail = vi.fn(async (_input: ProtonMailMessageInput) => ({ messageId: 'm1' }))
     const getSessionImpl = vi.fn(async () => ({
       id: 'cs_test_1',
       status: 'complete',
@@ -72,7 +72,7 @@ describe('processStripeWebhookEvent', () => {
   })
 
   it('dedupes redeliveries', async () => {
-    const sendEmail = vi.fn(async (_input: MailjetMessageInput) => ({ messageId: 'm1' }))
+    const sendEmail = vi.fn(async (_input: ProtonMailMessageInput) => ({ messageId: 'm1' }))
     const getSessionImpl = vi.fn(async () => ({
       id: 'cs_test_1',
       status: 'complete',
@@ -123,7 +123,7 @@ describe('processStripeWebhookEvent', () => {
   })
 
   it('does not consume the dedupe slot when the notification fails — a redelivery retries', async () => {
-    // A transient MailJet/Stripe-API failure must not lose the owner
+    // A transient Proton Mail/Stripe-API failure must not lose the owner
     // notification forever: the event is unmarked and returned as
     // processing_failed (the route answers 5xx, Stripe redelivers), and the
     // retry with a healthy notifier processes it exactly once.
@@ -137,7 +137,7 @@ describe('processStripeWebhookEvent', () => {
       clientReferenceId: 'seo-content',
     }))
     const failing = vi.fn(async () => {
-      throw new Error('mailjet down')
+      throw new Error('proton mail down')
     })
     const first = signedEvent(completedEvent())
     const failed = await processStripeWebhookEvent({
@@ -148,7 +148,7 @@ describe('processStripeWebhookEvent', () => {
     })
     expect(failed).toEqual({ handled: false, code: 'processing_failed' })
 
-    const healthy = vi.fn(async (_input: MailjetMessageInput) => ({ messageId: 'm2' }))
+    const healthy = vi.fn(async (_input: ProtonMailMessageInput) => ({ messageId: 'm2' }))
     const second = signedEvent(completedEvent())
     const retried = await processStripeWebhookEvent({
       payload: second.payload,

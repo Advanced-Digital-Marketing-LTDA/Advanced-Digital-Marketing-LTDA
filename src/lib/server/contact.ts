@@ -5,14 +5,14 @@
  *      optional mobile number with separate SMS marketing / transactional
  *      consents.
  *   2. The server signs a stateless token (see contact-token.ts) and sends a
- *      verification email through MailJet (see mailjet.ts) with a link back to
+ *      verification email through Proton Mail (see proton-mail.ts) with a link back to
  *      the localized verify page.
  *   3. Clicking the link verifies the token; the verified contact becomes a
  *      Frappe CRM lead with its consent record as a note (see frappe-crm.ts),
  *      and is emailed to the owner so the lead also lands in the same inbox
  *      the site's mailto/WhatsApp channels used before.
  *
- * There is no local database: the token is the only state, and MailJet is the
+ * There is no local database: the token is the only state, and Proton Mail is the
  * mail system of record — matching how Stripe owns all checkout state.
  *
  * Failure philosophy (AGENTS.md): every misconfiguration fails loud on the
@@ -33,7 +33,7 @@ import {
   type ContactTokenResult,
 } from './contact-token.ts'
 import { addFrappeLeadNote, createFrappeLead, FrappeCrmError } from './frappe-crm.ts'
-import { MailjetError, sendMailjetMessage } from './mailjet.ts'
+import { ProtonMailError, sendProtonMailMessage } from './proton-mail.ts'
 import { publicSiteOrigin } from './site-url.ts'
 
 /**
@@ -221,7 +221,7 @@ SMS transactional messages: ${consent(sms.transactional)}`
 /**
  * Validates nothing itself — the endpoint validates before calling — but
  * signs the token and sends the verification email. Throws `ContactTokenError`
- * or `MailjetError`; callers map codes to HTTP statuses.
+ * or `ProtonMailError`; callers map codes to HTTP statuses.
  */
 export async function submitContactRequest(input: ContactSubmitInput): Promise<ContactSubmitResult> {
   const { token } = createContactToken({
@@ -232,7 +232,7 @@ export async function submitContactRequest(input: ContactSubmitInput): Promise<C
     ...(input.sms ? { sms: input.sms } : {}),
   })
   const url = contactVerificationUrl(token, input.locale)
-  await sendMailjetMessage({
+  await sendProtonMailMessage({
     toEmail: input.email,
     toName: input.name,
     subject: verificationSubject(input.locale),
@@ -296,7 +296,7 @@ export function processedVerificationCount(): number {
  * In-flight owner notifications keyed by token hash.
  *
  * Two requests for the same token can overlap: the first marks the token and
- * waits for MailJet while the second would otherwise see the marker and return
+ * waits for Proton Mail while the second would otherwise see the marker and return
  * `verified` immediately — even if the first send then fails. Concurrent
  * requests therefore await the SAME in-flight send result instead of treating
  * an in-progress marker as a successful delivery. Entries are removed as soon
@@ -317,7 +317,7 @@ type VerifiedContact = {
 
 /**
  * Delivery steps already done per token hash, kept while another step fails
- * so the retry click redoes only what failed. A step Frappe or MailJet
+ * so the retry click redoes only what failed. A step Frappe or Proton Mail
  * confirmed is never repeated; a lead Frappe saved but did not confirm (a
  * timeout or an unreadable response) is created again on retry. Removed once
  * every step succeeds; size-capped like the processed set.
@@ -353,7 +353,7 @@ async function deliverToCrm(progress: DeliveryProgress, input: VerifiedContact):
 /** Emails the owner the verified contact, unless an earlier attempt already did. */
 async function deliverOwnerEmail(progress: DeliveryProgress, input: VerifiedContact): Promise<void> {
   if (progress.emailed) return
-  await sendMailjetMessage({
+  await sendProtonMailMessage({
     toEmail: contactOwnerEmail(),
     toName: 'Advanced Digital Marketing',
     subject: ownerNotificationSubject(input.name, input.email, input.locale),
@@ -370,7 +370,7 @@ function logDeliveryFailure(error: unknown): void {
   if (error instanceof FrappeCrmError) {
     const next = error.code === 'missing_config' ? 'every click fails until the setting is fixed' : 'will retry on next click'
     console.error(`[contact] Frappe CRM delivery (lead or consent note) failed after verification; ${next}: ${error.code}: ${error.message}`)
-  } else if (error instanceof MailjetError) {
+  } else if (error instanceof ProtonMailError) {
     console.error(`[contact] owner notification failed after verification; will retry on next click: ${error.code}`)
   } else {
     console.error('[contact] owner notification failed after verification; will retry on next click', error)
