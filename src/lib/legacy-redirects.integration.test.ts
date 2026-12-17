@@ -28,6 +28,15 @@ describe('legacy legal-page redirects', () => {
     expect(resolve).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['/privacy-policy/?token=synthetic.token', 'no-referrer'],
+    ['/privacy-policy/?utm_source=sms', null],
+  ])('sets the referrer policy on the redirect from %s to %s', async (path, policy) => {
+    const response = await handle({ event: eventFor(path), resolve: vi.fn() })
+    expect(response.status).toBe(301)
+    expect(response.headers.get('Referrer-Policy')).toBe(policy)
+  })
+
   it.each(['/privacy/', '/terms/', '/pt-br/privacidade/', '/privacy-policy/extra/'])('leaves %s to the router', async (path) => {
     const response = await handle({ event: eventFor(path), resolve: async () => new Response('page') })
     expect(response.status).toBe(200)
