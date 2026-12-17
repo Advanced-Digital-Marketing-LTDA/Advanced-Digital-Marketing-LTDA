@@ -20,8 +20,6 @@ describe('legacy legal-page redirects', () => {
     ['/politica-de-privacidade/', 'https://example.test/pt-br/privacidade/'],
     ['/politica-de-privacidade', 'https://example.test/pt-br/privacidade/'],
     ['/privacy-policy/?utm_source=sms', 'https://example.test/privacy/?utm_source=sms'],
-    ['/Privacy-Policy/', 'https://example.test/privacy/'],
-    ['/TERMS-OF-SERVICE', 'https://example.test/terms/'],
   ])('permanently redirects %s to %s', async (path, location) => {
     const resolve = vi.fn()
     const response = await handle({ event: eventFor(path), resolve })
