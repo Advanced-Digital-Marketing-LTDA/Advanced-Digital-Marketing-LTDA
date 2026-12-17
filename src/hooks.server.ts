@@ -1,9 +1,12 @@
 import type { Handle } from '@sveltejs/kit'
 import { applyLocaleEdge, geoCountryFromHeaders } from '$lib/locale-edge'
 import { isSensitiveAnalyticsUrl, sensitiveDocumentReferrerPolicy } from '$lib/analytics-privacy'
+import { legacyRedirectResponse } from '$lib/legacy-redirects'
 
 export const handle: Handle = async ({ event, resolve }) => {
   const sensitive = isSensitiveAnalyticsUrl(event.url)
+  const legacy = legacyRedirectResponse(event.request.method, event.url, sensitive)
+  if (legacy) return legacy
   // Locale routing (port of the former Netlify edge function): redirect the
   // root to /pt-br/ when the language cookie says pt-BR, and set/clear the
   // geo_br suggestion flag from the CDN-forwarded country header.
