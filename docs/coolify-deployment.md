@@ -37,6 +37,9 @@ container.
      never leave it enabled here)
    - `CONTACT_FORM_TOKEN_SECRET` (`openssl rand -hex 32`),
      `CONTACT_FORM_OWNER_EMAIL`
+   - `FRAPPE_CRM_URL` (the https root of the CRM site), `FRAPPE_CRM_API_KEY`,
+     `FRAPPE_CRM_API_SECRET` (verified contacts become CRM leads; see
+     docs/contact-form.md)
    - `PUBLIC_SITE_URL=https://advanceddigitalmarketingltda.com`
    - Recommended: `ORIGIN=https://advanceddigitalmarketingltda.com` so
      SvelteKit generates absolute URLs from the canonical origin.

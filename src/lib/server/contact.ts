@@ -7,9 +7,10 @@
  *   2. The server signs a stateless token (see contact-token.ts) and sends a
  *      verification email through MailJet (see mailjet.ts) with a link back to
  *      the localized verify page.
- *   3. Clicking the link verifies the token; the verified contact (name, email,
- *      consent timestamp) is then emailed to the owner so the lead lands in the
- *      same inbox the site's mailto/WhatsApp channels used before.
+ *   3. Clicking the link verifies the token; the verified contact becomes a
+ *      Frappe CRM lead with its consent record as a note (see frappe-crm.ts),
+ *      and is emailed to the owner so the lead also lands in the same inbox
+ *      the site's mailto/WhatsApp channels used before.
  *
  * There is no local database: the token is the only state, and MailJet is the
  * mail system of record — matching how Stripe owns all checkout state.
@@ -31,6 +32,7 @@ import {
   type ContactSmsOptIn,
   type ContactTokenResult,
 } from './contact-token.ts'
+import { addFrappeLeadNote, createFrappeLead, FrappeCrmError } from './frappe-crm.ts'
 import { MailjetError, sendMailjetMessage } from './mailjet.ts'
 import { publicSiteOrigin } from './site-url.ts'
 
@@ -171,25 +173,38 @@ function ownerNotificationText(
   subject: string | undefined,
   sms: ContactSmsOptIn | undefined,
 ): string {
+  const next =
+    locale === 'pt-BR'
+      ? 'Responda a este contato pelo e-mail acima em até um dia útil.'
+      : 'Reply to this contact at the address above within one business day.'
+  return `Name: ${name}
+Email: ${email}
+${consentRecord(issuedAt, locale, subject, sms)}
+
+${next}
+
+— advanceddigitalmarketingltda.com/contact`
+}
+
+/** Subject, contact consent, SMS consents and locale: shared by the owner email and the CRM note. */
+function consentRecord(issuedAt: number, locale: Locale, subject: string | undefined, sms: ContactSmsOptIn | undefined): string {
   const when = new Date(issuedAt * 1000).toISOString()
   const consent =
     locale === 'pt-BR'
       ? 'consentimento explícito de contato registrado'
       : 'explicit contact consent recorded'
-  const next =
-    locale === 'pt-BR'
-      ? 'Responda a este contato pelo e-mail acima em até um dia útil.'
-      : 'Reply to this contact at the address above within one business day.'
   const subjectLine = subject ? `Subject: ${subject}\n` : ''
-  return `Name: ${name}
-Email: ${email}
-${subjectLine}${consent} at: ${when} (UTC)
+  return `${subjectLine}${consent} at: ${when} (UTC)
 ${smsConsentLines(sms, when)}
-Locale: ${locale}
+Locale: ${locale}`
+}
 
-${next}
-
-— advanceddigitalmarketingltda.com/contact`
+/** The consent record as HTML paragraphs for the Frappe CRM note (Text Editor field). */
+function crmNoteHtml(issuedAt: number, locale: Locale, subject: string | undefined, sms: ContactSmsOptIn | undefined): string {
+  return consentRecord(issuedAt, locale, subject, sms)
+    .split('\n')
+    .map((line) => `<p>${escapeHtml(line)}</p>`)
+    .join('')
 }
 
 /** SMS opt-in record for the owner notification: the number and each consent, timestamped. */
@@ -269,6 +284,7 @@ function unmarkProcessed(token: string): void {
 /** Test hook: clears processed-token state. Never called from production paths. */
 export function resetProcessedVerifications(): void {
   processedVerifications.clear()
+  deliveryProgress.clear()
 }
 
 /** Test hook: number of tracked tokens. Never called from production paths. */
@@ -289,11 +305,7 @@ export function processedVerificationCount(): number {
  */
 const inFlightNotifications = new Map<string, Promise<void>>()
 
-/**
- * Sends the owner notification, unmarking the token and rethrowing on failure
- * so every awaiter reports `notification_failed` and a later click retries.
- */
-async function deliverOwnerNotification(input: {
+type VerifiedContact = {
   token: string
   name: string
   email: string
@@ -301,30 +313,93 @@ async function deliverOwnerNotification(input: {
   issuedAt: number
   subject: string | undefined
   sms: ContactSmsOptIn | undefined
-}): Promise<void> {
-  try {
-    await sendMailjetMessage({
-      toEmail: contactOwnerEmail(),
-      toName: 'Advanced Digital Marketing',
-      subject: ownerNotificationSubject(input.name, input.email, input.locale),
-      textPart: ownerNotificationText(input.name, input.email, input.issuedAt, input.locale, input.subject, input.sms),
-      // The owner's normal Reply action must reach the verified lead, not
-      // bounce back to the site's own inbox (sender) address.
-      replyToEmail: input.email,
-    })
-  } catch (error) {
-    // The address is verified; only the notification failed. Fail loud on
-    // the server log AND tell the visitor (a silent 'verified' would claim
-    // the request reached the owner when it did not) — and unmark the token
-    // so a later click retries the notification instead of losing the lead.
-    unmarkProcessed(input.token)
-    if (error instanceof MailjetError) {
-      console.error(`[contact] owner notification failed after verification; will retry on next click: ${error.code}`)
-    } else {
-      console.error('[contact] owner notification failed after verification; will retry on next click', error)
+}
+
+/**
+ * Delivery steps already done per token hash, kept while another step fails
+ * so the retry click redoes only what failed. A step Frappe or MailJet
+ * confirmed is never repeated; a lead Frappe saved but did not confirm (a
+ * timeout or an unreadable response) is created again on retry. Removed once
+ * every step succeeds; size-capped like the processed set.
+ */
+type DeliveryProgress = { leadName?: string; noted: boolean; emailed: boolean }
+const deliveryProgress = new Map<string, DeliveryProgress>()
+
+function progressFor(hash: string): DeliveryProgress {
+  let progress = deliveryProgress.get(hash)
+  if (progress === undefined) {
+    if (deliveryProgress.size >= MAX_PROCESSED_VERIFICATIONS) {
+      const oldest = deliveryProgress.keys().next()
+      if (!oldest.done) deliveryProgress.delete(oldest.value)
     }
-    throw error
+    progress = { noted: false, emailed: false }
+    deliveryProgress.set(hash, progress)
   }
+  return progress
+}
+
+/** Creates the CRM lead, then its consent note, skipping whatever an earlier attempt already created. */
+async function deliverToCrm(progress: DeliveryProgress, input: VerifiedContact): Promise<void> {
+  progress.leadName ??= await createFrappeLead({ name: input.name, email: input.email, mobile: input.sms?.phone })
+  if (progress.noted) return
+  await addFrappeLeadNote({
+    leadName: progress.leadName,
+    title: 'Website contact form consent',
+    contentHtml: crmNoteHtml(input.issuedAt, input.locale, input.subject, input.sms),
+  })
+  progress.noted = true
+}
+
+/** Emails the owner the verified contact, unless an earlier attempt already did. */
+async function deliverOwnerEmail(progress: DeliveryProgress, input: VerifiedContact): Promise<void> {
+  if (progress.emailed) return
+  await sendMailjetMessage({
+    toEmail: contactOwnerEmail(),
+    toName: 'Advanced Digital Marketing',
+    subject: ownerNotificationSubject(input.name, input.email, input.locale),
+    textPart: ownerNotificationText(input.name, input.email, input.issuedAt, input.locale, input.subject, input.sms),
+    // The owner's normal Reply action must reach the verified lead, not
+    // bounce back to the site's own inbox (sender) address.
+    replyToEmail: input.email,
+  })
+  progress.emailed = true
+}
+
+/** One loud server-log line per failed delivery step. */
+function logDeliveryFailure(error: unknown): void {
+  if (error instanceof FrappeCrmError) {
+    const next = error.code === 'missing_config' ? 'every click fails until the setting is fixed' : 'will retry on next click'
+    console.error(`[contact] Frappe CRM delivery (lead or consent note) failed after verification; ${next}: ${error.code}: ${error.message}`)
+  } else if (error instanceof MailjetError) {
+    console.error(`[contact] owner notification failed after verification; will retry on next click: ${error.code}`)
+  } else {
+    console.error('[contact] owner notification failed after verification; will retry on next click', error)
+  }
+}
+
+/**
+ * Sends the verified contact to Frappe CRM and emails the owner. The two run
+ * independently, so one failing never stops the other. If either fails, every
+ * failure is logged, the token is unmarked and the first error rethrown: each
+ * awaiter reports `notification_failed` and a later click retries the step
+ * that failed.
+ */
+async function deliverOwnerNotification(input: VerifiedContact): Promise<void> {
+  const hash = createHash('sha256').update(input.token).digest('hex')
+  const progress = progressFor(hash)
+  const outcomes = await Promise.allSettled([deliverToCrm(progress, input), deliverOwnerEmail(progress, input)])
+  const failures = outcomes.filter((outcome) => outcome.status === 'rejected').map((outcome) => outcome.reason as unknown)
+  if (failures.length === 0) {
+    deliveryProgress.delete(hash)
+    return
+  }
+  // The address is verified; only delivery failed. Fail loud on the server
+  // log AND tell the visitor (a silent 'verified' would claim the request
+  // reached us when it did not), and unmark the token so a later click
+  // retries instead of losing the lead.
+  unmarkProcessed(input.token)
+  failures.forEach(logDeliveryFailure)
+  throw failures[0]
 }
 
 /**
