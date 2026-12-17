@@ -37,13 +37,24 @@ describe('legacy legal-page redirects', () => {
     expect(response.headers.get('Referrer-Policy')).toBe(policy)
   })
 
-  it.each(['/privacy/', '/terms/', '/pt-br/privacidade/', '/privacy-policy/extra/'])('leaves %s to the router', async (path) => {
-    const response = await handle({ event: eventFor(path), resolve: async () => new Response('page') })
-    expect(response.status).toBe(200)
+  it('redirects a HEAD request too', async () => {
+    const response = await handle({ event: eventFor('/privacy-policy/', 'HEAD'), resolve: vi.fn() })
+    expect(response.status).toBe(301)
+    expect(response.headers.get('Location')).toBe('https://example.test/privacy/')
   })
 
-  it('does not redirect a POST to an old URL', async () => {
-    const response = await handle({ event: eventFor('/privacy-policy/', 'POST'), resolve: async () => new Response('not found', { status: 404 }) })
-    expect(response.status).toBe(404)
+  it.each([
+    ['/privacy/', 'GET'],
+    ['/terms/', 'GET'],
+    ['/pt-br/privacidade/', 'GET'],
+    ['/privacy-policy/extra/', 'GET'],
+    ['/privacy-policy/', 'POST'],
+  ])('passes %s (%s) to the router without redirecting', async (path, method) => {
+    const routed = new Response('page')
+    const resolve = vi.fn(async () => routed)
+    const response = await handle({ event: eventFor(path, method), resolve })
+    expect(resolve).toHaveBeenCalledOnce()
+    expect(response).toBe(routed)
+    expect(response.headers.get('Location')).toBeNull()
   })
 })
