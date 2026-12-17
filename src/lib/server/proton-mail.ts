@@ -68,25 +68,87 @@ export function protonSenderName(): string {
   return process.env.PROTON_SENDER_NAME?.trim() || 'Advanced Digital Marketing'
 }
 
-type SmtpFailure = { code?: unknown; responseCode?: unknown }
+type SmtpFields = { code?: string; responseCode?: number }
 
-/**
- * Maps a Nodemailer failure to a stable code. Only Nodemailer's `code` and the
- * SMTP `responseCode` are read: the free-text message can echo the recipient.
- */
+/** Reads only Nodemailer's `code` and the SMTP `responseCode`: the free-text message can echo the recipient. */
+function smtpFields(error: unknown): SmtpFields {
+  if (typeof error !== 'object' || error === null) return {}
+  const { code, responseCode } = error as { code?: unknown; responseCode?: unknown }
+  return {
+    code: typeof code === 'string' ? code : undefined,
+    responseCode: typeof responseCode === 'number' ? responseCode : undefined,
+  }
+}
+
+/** Maps a Nodemailer failure to a stable code. */
 export function classifySmtpFailure(error: unknown): ProtonMailErrorCode {
-  const { code, responseCode } = (typeof error === 'object' && error !== null ? error : {}) as SmtpFailure
+  const { code, responseCode = 0 } = smtpFields(error)
   if (code === 'EAUTH' || responseCode === 535) return 'unauthorized'
   if (code === 'ETIMEDOUT') return 'timeout'
-  if (code === 'EENVELOPE' || (typeof responseCode === 'number' && responseCode >= 500)) return 'message_rejected'
+  if (code === 'EENVELOPE' || responseCode >= 500) return 'message_rejected'
   return 'api_error'
 }
 
-function logFailure(error: unknown, classified: ProtonMailErrorCode): void {
-  const { code, responseCode } = (typeof error === 'object' && error !== null ? error : {}) as SmtpFailure
-  const smtpCode = typeof code === 'string' ? ` smtp_code=${code}` : ''
-  const smtpResponse = typeof responseCode === 'number' ? ` response=${responseCode}` : ''
+/** Logs a failed send by classification and SMTP code only. */
+function toProtonMailError(error: unknown): ProtonMailError {
+  const classified = classifySmtpFailure(error)
+  const { code, responseCode } = smtpFields(error)
+  const smtpCode = code === undefined ? '' : ` smtp_code=${code}`
+  const smtpResponse = responseCode === undefined ? '' : ` response=${responseCode}`
   console.error(`[proton-mail] send failed: ${classified}${smtpCode}${smtpResponse}`)
+  return new ProtonMailError(classified, `Proton Mail send failed: ${classified}`)
+}
+
+function openTransport({ username, token }: Credentials) {
+  return createTransport({
+    host: PROTON_SMTP_HOST,
+    port: PROTON_SMTP_PORT,
+    secure: false,
+    requireTLS: true,
+    auth: { user: username, pass: token },
+    connectionTimeout: PROTON_SEND_TIMEOUT_MS,
+    greetingTimeout: PROTON_SEND_TIMEOUT_MS,
+    socketTimeout: PROTON_SEND_TIMEOUT_MS,
+  })
+}
+
+function mailOptions(input: ProtonMailMessageInput, username: string) {
+  return {
+    from: { name: protonSenderName(), address: username },
+    to: { name: input.toName, address: input.toEmail },
+    subject: input.subject,
+    text: input.textPart,
+    ...(input.htmlPart ? { html: input.htmlPart } : {}),
+    ...(input.replyToEmail ? { replyTo: input.replyToEmail } : {}),
+  }
+}
+
+/** Races the send against the time budget; on expiry closes the connection and rejects with ETIMEDOUT. */
+async function withinBudget<T>(send: Promise<T>, close: () => void): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      close()
+      reject(Object.assign(new Error('Proton Mail send timed out'), { code: 'ETIMEDOUT' }))
+    }, PROTON_SEND_TIMEOUT_MS)
+  })
+  try {
+    return await Promise.race([send, deadline])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** Opens a connection, sends within the time budget and always closes it. */
+async function deliver(credentials: Credentials, input: ProtonMailMessageInput) {
+  const transport = openTransport(credentials)
+  try {
+    return await withinBudget(transport.sendMail(mailOptions(input, credentials.username)), () => transport.close())
+  } catch (error) {
+    throw toProtonMailError(error)
+  } finally {
+    transport.close()
+  }
 }
 
 /**
@@ -97,48 +159,10 @@ function logFailure(error: unknown, classified: ProtonMailErrorCode): void {
  * server refused.
  */
 export async function sendProtonMailMessage(input: ProtonMailMessageInput): Promise<ProtonMailMessageResult> {
-  const { username, token } = readCredentials()
-  const transport = createTransport({
-    host: PROTON_SMTP_HOST,
-    port: PROTON_SMTP_PORT,
-    secure: false,
-    requireTLS: true,
-    auth: { user: username, pass: token },
-    connectionTimeout: PROTON_SEND_TIMEOUT_MS,
-    greetingTimeout: PROTON_SEND_TIMEOUT_MS,
-    socketTimeout: PROTON_SEND_TIMEOUT_MS,
-  })
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      transport.close()
-      reject(Object.assign(new Error('Proton Mail send timed out'), { code: 'ETIMEDOUT' }))
-    }, PROTON_SEND_TIMEOUT_MS)
-  })
-  try {
-    const info = await Promise.race([
-      transport.sendMail({
-        from: { name: protonSenderName(), address: username },
-        to: { name: input.toName, address: input.toEmail },
-        subject: input.subject,
-        text: input.textPart,
-        ...(input.htmlPart ? { html: input.htmlPart } : {}),
-        ...(input.replyToEmail ? { replyTo: input.replyToEmail } : {}),
-      }),
-      deadline,
-    ])
-    if (info.rejected.length > 0) {
-      console.error('[proton-mail] send failed: message_rejected (recipient refused)')
-      throw new ProtonMailError('message_rejected', 'Proton Mail refused the recipient')
-    }
-    return { messageId: info.messageId || undefined }
-  } catch (error) {
-    if (error instanceof ProtonMailError) throw error
-    const classified = classifySmtpFailure(error)
-    logFailure(error, classified)
-    throw new ProtonMailError(classified, `Proton Mail send failed: ${classified}`)
-  } finally {
-    clearTimeout(timer)
-    transport.close()
+  const info = await deliver(readCredentials(), input)
+  if (info.rejected.length > 0) {
+    console.error('[proton-mail] send failed: message_rejected (recipient refused)')
+    throw new ProtonMailError('message_rejected', 'Proton Mail refused the recipient')
   }
+  return { messageId: info.messageId || undefined }
 }
