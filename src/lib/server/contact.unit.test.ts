@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { createContactToken } from './contact-token'
-import { sendMailjetMessage } from './mailjet'
+import { sendProtonMailMessage } from './proton-mail'
 import {
   contactOwnerEmail,
   contactVerificationUrl,
@@ -10,12 +10,12 @@ import {
   verifyContactRequest,
 } from './contact'
 
-vi.mock('./mailjet', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./mailjet')>()
-  return { ...actual, sendMailjetMessage: vi.fn() }
+vi.mock('./proton-mail', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./proton-mail')>()
+  return { ...actual, sendProtonMailMessage: vi.fn() }
 })
 
-const mockSend = vi.mocked(sendMailjetMessage)
+const mockSend = vi.mocked(sendProtonMailMessage)
 
 const SECRET = 'unit-test-secret-that-is-long-enough-32-bytes'
 const NOW = 1_700_000_000_000
@@ -25,7 +25,6 @@ const validSubmission = { name: 'Ada Lovelace', email: 'ada@example.com', locale
 describe('submitContactRequest', () => {
   beforeEach(() => {
     vi.stubEnv('CONTACT_FORM_TOKEN_SECRET', SECRET)
-    vi.stubEnv('MAILJET_SENDER_EMAIL', 'sender@advanceddigitalmarketingltda.com')
     vi.stubEnv('CONTACT_FORM_OWNER_EMAIL', 'owner@advanceddigitalmarketingltda.com')
     vi.stubEnv('PUBLIC_SITE_URL', 'https://example.com')
     mockSend.mockReset()
@@ -133,16 +132,15 @@ async function failThenRetry() {
   return errorSpy
 }
 
-/** Makes the next owner email fail with a MailJet outage. */
+/** Makes the next owner email fail with a Proton Mail outage. */
 async function failOwnerEmailOnce(): Promise<void> {
-  const { MailjetError } = await import('./mailjet')
-  mockSend.mockRejectedValueOnce(new MailjetError('api_error', 'MailJet down'))
+  const { ProtonMailError } = await import('./proton-mail')
+  mockSend.mockRejectedValueOnce(new ProtonMailError('api_error', 'Proton Mail down'))
 }
 
 describe('verifyContactRequest', () => {
   beforeEach(() => {
     vi.stubEnv('CONTACT_FORM_TOKEN_SECRET', SECRET)
-    vi.stubEnv('MAILJET_SENDER_EMAIL', 'sender@advanceddigitalmarketingltda.com')
     vi.stubEnv('CONTACT_FORM_OWNER_EMAIL', 'owner@advanceddigitalmarketingltda.com')
     vi.stubEnv('PUBLIC_SITE_URL', 'https://example.com')
     vi.stubEnv('FRAPPE_CRM_URL', CRM_URL)
@@ -214,8 +212,8 @@ describe('verifyContactRequest', () => {
     // AGENTS.md: "show to the user". A silent 'verified' would claim the
     // request reached the owner when it did not — the visitor must see that
     // the notification failed and that re-opening the link retries it.
-    const { MailjetError } = await import('./mailjet')
-    mockSend.mockRejectedValueOnce(new MailjetError('api_error', 'MailJet down'))
+    const { ProtonMailError } = await import('./proton-mail')
+    mockSend.mockRejectedValueOnce(new ProtonMailError('api_error', 'Proton Mail down'))
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     try {
       const { token } = createContactToken(validSubmission, NOW, SECRET)
@@ -235,8 +233,8 @@ describe('verifyContactRequest', () => {
     // markProcessed must not permanently suppress the notification: when the
     // first send fails, the token is unmarked so the next verification click
     // retries instead of losing the verified lead on this instance.
-    const { MailjetError } = await import('./mailjet')
-    mockSend.mockRejectedValueOnce(new MailjetError('api_error', 'MailJet down'))
+    const { ProtonMailError } = await import('./proton-mail')
+    mockSend.mockRejectedValueOnce(new ProtonMailError('api_error', 'Proton Mail down'))
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     try {
       const { token } = createContactToken(validSubmission, NOW, SECRET)

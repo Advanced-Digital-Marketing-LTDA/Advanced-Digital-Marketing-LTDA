@@ -72,12 +72,10 @@
       case 'server_misconfigured':
       case 'missing_credentials':
       case 'unauthorized':
-      case 'sender_not_authorized':
       case 'message_rejected':
       case 'api_error':
       case 'timeout':
       case 'invalid_response':
-      case 'sandbox_in_production':
       case 'client_address_unavailable':
         return content.serverMisconfigured
       default:

@@ -54,8 +54,8 @@ npm run mutate           # run configured Stryker mutation tests
 The public site requires no environment variables. Server-side secrets are
 read from the environment at runtime (never committed, never baked into the
 image — `.env` is dockerignored): Stripe
-(`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`), MailJet
-(`MAILJET_API_KEY`, `MAILJET_API_SECRET`, `MAILJET_SENDER_EMAIL`), the contact
+(`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`), Proton Mail
+(`PROTON_SMTP_USERNAME`, `PROTON_SMTP_TOKEN`), the contact
 form (`CONTACT_FORM_TOKEN_SECRET`, `CONTACT_FORM_OWNER_EMAIL`), and
 `PUBLIC_SITE_URL` for back-links. adapter-node rate limiting requires
 `ADDRESS_HEADER=X-Forwarded-For` and `XFF_DEPTH=1` behind the Coolify proxy.

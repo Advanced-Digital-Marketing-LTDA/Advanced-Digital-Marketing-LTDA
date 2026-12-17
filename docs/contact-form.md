@@ -1,4 +1,4 @@
-# Opt-in Contact Form (double opt-in via MailJet)
+# Opt-in Contact Form (double opt-in via Proton Mail)
 
 The contact form at `/contact/` (EN) and `/pt-br/contato/` (PT-BR) collects
 **name + email** with an **explicit opt-in checkbox** and verifies the email
@@ -16,7 +16,7 @@ Server validates (name, email, consent === true, locale, optional subject)
     ↓
 Server signs a stateless HMAC token (72h, versioned payload incl. subject)
     and sends a verification email
-    ↓  POST https://api.mailjet.com/v3.1/send
+    ↓  SMTP smtp.protonmail.ch:587 (STARTTLS)
 Visitor clicks the link in their inbox
     ↓  GET /contact/verify/?token=…  (or /pt-br/contato/verificar/?token=…)
 Server verifies the token signature + expiry
@@ -34,10 +34,10 @@ Design principle (same as the Stripe checkout):
 
 ```text
 Our website:   name + email + explicit opt-in
-Our server:    validate + sign token + send via MailJet
-MailJet:       transactional delivery of the verification + owner emails
+Our server:    validate + sign token + send via Proton Mail
+Proton Mail:   delivery of the verification + owner emails
 No local DB:   the token is self-contained (signed payload), so nothing is
-               stored server-side; MailJet is the mail system of record
+               stored server-side; Proton Mail is the mail system of record
 ```
 
 ---
@@ -52,11 +52,10 @@ No local DB:   the token is self-contained (signed payload), so nothing is
   (email, name, locale, `iat`, `exp`) signed with HMAC-SHA256 using
   `CONTACT_FORM_TOKEN_SECRET`. Verified with a timing-safe compare; expires
   after **72 hours**. No storage, no database.
-- **MailJet client:** `src/lib/server/mailjet.ts` — all MailJet API access is
-  isolated here. Send API v3.1 (`POST /v3.1/send`) with HTTP Basic auth
-  (API key : API secret). Supports MailJet **sandbox mode** (root-level
-  `SandboxMode: true` — payload validation without delivery) via
-  `MAILJET_SANDBOX_MODE=true`.
+- **Proton Mail client:** `src/lib/server/proton-mail.ts` — all outbound
+  email goes through here. SMTP submission to `smtp.protonmail.ch:587` with
+  STARTTLS (Nodemailer), authenticated with a custom-domain address and its
+  SMTP token. One send has a 15-second budget.
 - **Flow:** `src/lib/server/contact.ts` — `submitContactRequest` issues the
   token and sends the localized verification email; `verifyContactRequest`
   validates the token, dedupes replays (in-memory, best-effort per server
@@ -68,17 +67,10 @@ No local DB:   the token is self-contained (signed payload), so nothing is
   `ContactPage.svelte`) and `ContactVerifyPage.svelte` (verified /
   notification_failed / invalid / expired / unconfigured states).
 
-### Why MailJet's Send API v3.1 and not templates
-
-The verification email is a single, well-defined transactional message, so it
-uses inline `TextPart` + `HTMLPart` — no MailJet template to create and
-version in the dashboard. `SandboxMode` is a **payload root property**
-(sibling of `Messages`), which the client sets from `MAILJET_SANDBOX_MODE`.
-
 ### Error contract
 
-The submit endpoint returns stable machine-readable codes; the raw MailJet
-body is only logged server-side (sanitized/truncated):
+The submit endpoint returns stable machine-readable codes; SMTP failures are
+logged server-side by code only (never the recipient address):
 
 | Code | HTTP | Meaning |
 |---|---|---|
@@ -91,12 +83,9 @@ body is only logged server-side (sanitized/truncated):
 | `rate_limited` | 429 | Per-IP window exhausted (10/min, same limiter as checkout) |
 | `client_address_unavailable` | 503 | No platform client IP; refuses loudly instead of pooling clients |
 | `server_misconfigured` | 503 | `CONTACT_FORM_TOKEN_SECRET` missing (the verify page shows a distinct "temporary problem" state, never a misleading invalid-link message) |
-| `missing_credentials` | 503 | MailJet API key/secret missing |
-| `timeout` | 503 | MailJet did not answer in 15s |
-| `unauthorized` / `sender_not_authorized` / `message_rejected` / `api_error` / `invalid_response` | 502 | MailJet auth, unvalidated sender, rejected payload, upstream errors |
-
-`sender_not_authorized` (MailJet HTTP 403 `send-0008`) means the From address
-is not a **validated sender** in the MailJet account — see setup below.
+| `missing_credentials` | 503 | `PROTON_SMTP_USERNAME` or `PROTON_SMTP_TOKEN` missing (the log names which) |
+| `timeout` | 503 | Proton Mail did not finish the send in 15s |
+| `unauthorized` / `message_rejected` / `api_error` | 502 | SMTP token refused, message or recipient refused, other SMTP or connection errors |
 
 ---
 
@@ -110,35 +99,32 @@ sees the error codes above). Add them to Coolify (Application → Environment
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `MAILJET_API_KEY` | yes (to send) | MailJet API key (public) |
-| `MAILJET_API_SECRET` | yes (to send) | MailJet secret key (private) — Basic auth pair |
-| `MAILJET_SENDER_EMAIL` | recommended | From address; **must be validated in MailJet** (Settings → Sender domains & addresses, or API). Falls back to the site's public contact address with a loud server log if unset |
-| `MAILJET_SENDER_NAME` | no | From display name (default `Advanced Digital Marketing`) |
+| `PROTON_SMTP_USERNAME` | yes | The custom-domain Proton Mail address the emails are sent from (also the SMTP username) |
+| `PROTON_SMTP_TOKEN` | yes | The SMTP token generated for that address in Proton Mail settings |
+| `PROTON_SENDER_NAME` | no | From display name (default `Advanced Digital Marketing`) |
 | `CONTACT_FORM_TOKEN_SECRET` | yes | HMAC secret for verification tokens — use a long random string (e.g. `openssl rand -hex 32`). Without it the endpoint refuses with 503 `server_misconfigured` |
 | `CONTACT_FORM_OWNER_EMAIL` | recommended | Inbox that receives verified contacts. Falls back to the site's public contact address with a loud server log if unset |
 | `FRAPPE_CRM_URL` | yes | Frappe CRM site root URL, HTTPS only, no path (`https://adm.crm.advanceddigitalmarketingltda.com`) |
 | `FRAPPE_CRM_API_KEY` | yes | API key of the Frappe user that creates leads (User → Settings → API Access) |
 | `FRAPPE_CRM_API_SECRET` | yes | That user's API secret. Without all three CRM settings every verification reports `notification_failed` and logs `missing_config`; the owner email is still sent. The CRM and owner-email steps run independently, and a retry click redoes only the step that failed. A lead Frappe saved without confirming it (a 15-second timeout or an unreadable response) is created again on retry. Which steps are done is kept in memory per server instance, like the replay dedupe: a retry after a restart, or on another instance, redoes every step |
-| `MAILJET_SANDBOX_MODE` | no | `true` validates payloads without delivering (MailJet root `SandboxMode`) — great for local testing |
 | `PUBLIC_SITE_URL` | no | Public HTTPS origin used for the verification link. Falls back to the canonical domain with a loud server log (shared helper `publicSiteOrigin()` in `src/lib/server/site-url.ts`) |
 
-### MailJet sender setup (one-time)
+### Proton Mail SMTP setup (one-time)
 
-1. Sign in at [app.mailjet.com](https://app.mailjet.com).
-2. **Account settings → Sender domains & addresses** — add and validate the
-   sender domain (DNS records) and/or the sender address you put in
-   `MAILJET_SENDER_EMAIL`.
-3. Create an API key (Settings → API key management) with *Email sending*
-   permission; copy the API key and secret key into the env vars above.
-4. Until the sender is validated, submits return 502
-   `sender_not_authorized` (MailJet `send-0008`).
+SMTP submission needs a Proton business plan and a custom-domain address
+([Proton support](https://proton.me/support/smtp-submission)).
+
+1. In Proton Mail settings, generate an SMTP token
+   for the sending address.
+2. Put the address in `PROTON_SMTP_USERNAME` and the token in
+   `PROTON_SMTP_TOKEN`.
+3. Deleting the token in Proton stops the site from sending immediately;
+   sends then fail with `unauthorized`.
 
 ### Local testing without sending real mail
 
-`MAILJET_SANDBOX_MODE=true` makes MailJet validate the payload and return
-`Status: "success"` **without delivering** — so the verification email never
-reaches an inbox. The submit endpoint also never returns the token to the
-browser (by design), and `publicSiteOrigin()` refuses local/loopback
+Every send goes to a real inbox. The submit endpoint never returns the token
+to the browser (by design), and `publicSiteOrigin()` refuses local/loopback
 `PUBLIC_SITE_URL` values and falls back to the canonical production origin,
 so a locally generated verification link would point at the production site.
 
@@ -148,10 +134,10 @@ environment: use a **Coolify preview deployment** (or a tunnel such as `ngrok` /
 
 For local verification logic without any mail, run the service-level tests
 instead (they cover token signing/verification, the verify flow, the
-owner-notification retry and the MailJet payload handling):
+owner-notification retry and the Proton Mail send handling):
 
 ```bash
-npx vitest run src/lib/server/contact.unit.test.ts src/lib/server/contact-token.unit.test.ts src/lib/server/mailjet.unit.test.ts
+npx vitest run src/lib/server/contact.unit.test.ts src/lib/server/contact-token.unit.test.ts src/lib/server/proton-mail.unit.test.ts
 ```
 
 ---
@@ -163,7 +149,7 @@ npx vitest run src/lib/server/contact.unit.test.ts src/lib/server/contact-token.
   records the consent timestamp.
 - Tokens are signed, expiring (72h), and compared timing-safely. The verify
   pages are `noindex`.
-- Submission is rate-limited per client IP before any paid MailJet call.
+- Submission is rate-limited per client IP before any email is sent.
 - Name input is capped at 100 chars and stripped of control characters before
   it can reach email copy or logs.
 - Verification links use `publicSiteOrigin()` so a misconfigured

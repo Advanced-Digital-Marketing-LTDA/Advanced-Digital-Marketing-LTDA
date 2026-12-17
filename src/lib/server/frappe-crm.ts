@@ -13,7 +13,7 @@
  * `FrappeCrmError` with a stable code; credentials never leave this module.
  */
 
-import { isTimeoutError } from './mailjet.ts'
+import { isTimeoutError } from './timeout-error.ts'
 
 export const FRAPPE_CRM_REQUEST_TIMEOUT_MS = 15_000
 

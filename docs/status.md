@@ -154,7 +154,7 @@ See `docs/coolify-deployment.md` for full detail.
 - [ ] **Coolify** — create a **Dockerfile** application pointing at `main`.
 - [ ] Set environment variables on the app:
       `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
-      `MAILJET_API_KEY`, `MAILJET_API_SECRET`, `MAILJET_SENDER_EMAIL`,
+      `PROTON_SMTP_USERNAME`, `PROTON_SMTP_TOKEN`,
       `CONTACT_FORM_TOKEN_SECRET` (`openssl rand -hex 32`),
       `CONTACT_FORM_OWNER_EMAIL`, `PUBLIC_SITE_URL`,
       `FRAPPE_CRM_URL`, `FRAPPE_CRM_API_KEY`, `FRAPPE_CRM_API_SECRET`,
