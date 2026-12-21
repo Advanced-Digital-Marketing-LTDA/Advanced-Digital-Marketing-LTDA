@@ -188,6 +188,7 @@ const PORTUGUESE_BLOG_SLUG_FOR: Readonly<Record<string, string>> = {
   'traffic-without-qualified-leads': 'visitas-sem-leads-qualificados',
   'search-console-priorities': 'prioridades-search-console',
   'measure-seo-leads-revenue': 'medir-seo-leads-receita',
+  'original-evidence-search-visibility': 'evidencias-originais-visibilidade',
 }
 
 /**
@@ -199,6 +200,7 @@ const PORTUGUESE_BLOG_SLUG_FOR: Readonly<Record<string, string>> = {
 export const BLOG_PAIR_LIVE_FROM: Readonly<Record<string, string>> = {
   'search-console-priorities': '2026-12-20',
   'measure-seo-leads-revenue': '2026-12-22',
+  'original-evidence-search-visibility': '2026-12-24',
 }
 
 export const TRANSLATED_BLOG_SLUGS: readonly string[] = Object.keys(PORTUGUESE_BLOG_SLUG_FOR)

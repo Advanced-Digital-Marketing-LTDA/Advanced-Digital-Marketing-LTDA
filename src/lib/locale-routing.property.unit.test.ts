@@ -5,7 +5,7 @@ import { SERVICE_ROUTES } from './services'
 import { sitemapXml } from './server/publishing'
 
 // A day after every article's publishing date, so the sitemap lists them all and every pair links.
-const ALL_LIVE = new Date('2026-12-23T12:00:00Z')
+const ALL_LIVE = new Date('2026-12-25T12:00:00Z')
 const sitemap = sitemapXml(ALL_LIVE)
 const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].slice(SITE_ORIGIN.length))
 
