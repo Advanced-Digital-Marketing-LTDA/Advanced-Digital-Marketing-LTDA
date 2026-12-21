@@ -8,7 +8,7 @@ import { sitemapXml } from './server/publishing'
 
 const read = (file: string) => readFileSync(new URL(`../../static/${file}`, import.meta.url), 'utf8')
 // A day after every article's publishing date, so the sitemap lists them all.
-const sitemapLocs = [...sitemapXml(new Date('2026-12-23T12:00:00Z')).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
+const sitemapLocs = [...sitemapXml(new Date('2026-12-25T12:00:00Z')).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
 const sitemapPaths = sitemapLocs.map((loc) => loc.slice(SITE_ORIGIN.length))
 
 // Routes that must never be in the sitemap. Only /api/ is blocked in robots.txt: the HTML ones

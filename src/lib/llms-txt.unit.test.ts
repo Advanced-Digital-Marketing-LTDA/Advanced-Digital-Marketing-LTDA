@@ -3,7 +3,7 @@ import { PORTUGUESE_ONLY_BLOG_SLUGS, SITE_ORIGIN, localizedPath } from './locale
 import { llmsTxt, sitemapXml } from './server/publishing'
 
 // A day after every article's publishing date, so both files list them all.
-const ALL_LIVE = new Date('2026-12-23T12:00:00Z')
+const ALL_LIVE = new Date('2026-12-25T12:00:00Z')
 const sitemapUrls = new Set([...sitemapXml(ALL_LIVE).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]))
 const llms = llmsTxt(ALL_LIVE)
 const linkTargets = (text: string) => [...text.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1])
