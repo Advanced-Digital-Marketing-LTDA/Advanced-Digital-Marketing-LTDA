@@ -224,6 +224,11 @@ export const PORTUGUESE_ONLY_BLOG_SLUGS: readonly string[] = [
   'informacoes-verificaveis-marca',
 ]
 
+/** English articles without a Portuguese version: each one moves to TRANSLATED_BLOG_SLUGS once it gets one. */
+export const ENGLISH_ONLY_BLOG_SLUGS: readonly string[] = [
+  'when-to-merge-seo-pages',
+]
+
 /** A blog URL split into its path and its slug; the slug is empty for the blog index. */
 type BlogRoute = { path: string; slug: string }
 
