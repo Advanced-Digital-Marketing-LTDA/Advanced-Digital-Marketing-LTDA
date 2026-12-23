@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { LOCALE_ROUTES, LOCALES, PORTUGUESE_ONLY_BLOG_SLUGS, SERVICES_INDEX_ROUTES, SITE_ORIGIN, BLOG_PAIR_LIVE_FROM, TRANSLATED_BLOG_SLUGS, languageSwitcherPath, portugueseBlogSlug, localeForPath, localizedPath, type Locale } from './locale'
+import { ENGLISH_ONLY_BLOG_SLUGS, LOCALE_ROUTES, LOCALES, PORTUGUESE_ONLY_BLOG_SLUGS, SERVICES_INDEX_ROUTES, SITE_ORIGIN, BLOG_PAIR_LIVE_FROM, TRANSLATED_BLOG_SLUGS, languageSwitcherPath, portugueseBlogSlug, localeForPath, localizedPath, type Locale } from './locale'
 import { SERVICE_ROUTES } from './services'
 import { sitemapXml } from './server/publishing'
 
 // A day after every article's publishing date, so the sitemap lists them all and every pair links.
-const ALL_LIVE = new Date('2026-12-25T12:00:00Z')
+const ALL_LIVE = new Date('2026-12-28T12:00:00Z')
 const sitemap = sitemapXml(ALL_LIVE)
 const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].slice(SITE_ORIGIN.length))
 
-// Untranslated articles: each one listed here must lose its entry when it gets a pt-BR version.
-const englishOnlyArticles: string[] = []
+const englishOnlyArticles = ENGLISH_ONLY_BLOG_SLUGS.map((slug) => `/blog/${slug}/`)
 const portugueseOnlyArticles = PORTUGUESE_ONLY_BLOG_SLUGS.map((slug) => `/pt-br/blog/${slug}/`)
 
 const otherLocale = (locale: Locale): Locale => LOCALES.find((candidate) => candidate !== locale)!
