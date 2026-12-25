@@ -7,7 +7,7 @@
  * when it carries a checkout URL (AGENTS.md: no silent fallbacks).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CHECKOUT_ENDPOINT, fetchCheckoutUrl } from './checkout'
+import { CHECKOUT_ENDPOINT, checkoutServerError, createIdempotencyKeys, fetchCheckoutUrl } from './checkout'
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
@@ -53,5 +53,29 @@ describe('fetchCheckoutUrl', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network down')))
     await expect(fetchCheckoutUrl({})).resolves.toEqual({ ok: false })
     expect(errorSpy).toHaveBeenCalled()
+  })
+})
+
+describe('createIdempotencyKeys', () => {
+  it('reuses the key for a retry and regenerates it when the payload changes', () => {
+    const keyFor = createIdempotencyKeys()
+    const first = keyFor('plan:website:pages:annual')
+    expect(keyFor('plan:website:pages:annual')).toBe(first)
+    const second = keyFor('plan:website:pages:monthly')
+    expect(second).not.toBe(first)
+    expect(keyFor('plan:website:pages:monthly')).toBe(second)
+    expect(keyFor('plan:website:pages:annual')).not.toBe(first)
+  })
+})
+
+describe('checkoutServerError', () => {
+  it('maps every shared server error in both locales and leaves form-specific codes to the form', () => {
+    for (const locale of ['en-US', 'pt-BR'] as const) {
+      const messages = ['missing_credentials', 'client_address_unavailable', 'rate_limited'].map((code) => checkoutServerError(code, locale))
+      expect(messages.every(Boolean)).toBe(true)
+      expect(new Set(messages).size).toBe(3)
+      expect(checkoutServerError('invalid_plan', locale)).toBeUndefined()
+      expect(checkoutServerError(undefined, locale)).toBeUndefined()
+    }
   })
 })

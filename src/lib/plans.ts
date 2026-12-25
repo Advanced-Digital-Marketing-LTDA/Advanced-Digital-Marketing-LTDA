@@ -30,7 +30,12 @@ export type CheckoutCurrency = 'usd' | 'brl'
 
 /** The currency plans are charged in: reais on pt-BR, dollars on en-US. */
 export function planCurrency(locale: Locale): CheckoutCurrency {
-  return locale === 'pt-BR' ? 'brl' : 'usd'
+  switch (locale) {
+    case 'en-US':
+      return 'usd'
+    case 'pt-BR':
+      return 'brl'
+  }
 }
 
 /** Monthly website price per locale on the 1-year term (before the term multiplier). */

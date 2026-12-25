@@ -87,6 +87,8 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
       plan:app:maintenance:annual 150 usd
       plan:nextjs-app:maintenance:annual 250 usd
       website-build:website:new 750 usd
+      website-build:website:migration 1500 usd
+      website-build:ecommerce:new 1500 usd
       website-build:ecommerce:migration 3000 usd
       hosting 60 usd
       seo-content+hosting 460 usd

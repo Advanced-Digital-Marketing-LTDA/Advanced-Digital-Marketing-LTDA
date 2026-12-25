@@ -27,7 +27,7 @@
   import type { Locale } from '$lib/locale'
   import { C, L, resolveCopy, type CopySource } from '$lib/localized-copy'
   import { words } from '$lib/text'
-  import { fetchCheckoutUrl } from '$lib/client/checkout'
+  import { checkoutServerError, createIdempotencyKeys, fetchCheckoutUrl } from '$lib/client/checkout'
 
   /** What a section sells. An app is then built in one of the FRAMEWORKS. */
   type Offer = 'website' | 'app'
@@ -47,8 +47,6 @@
     | 'cta'
     | 'submitting'
     | 'genericError'
-    | 'missingCredentials'
-    | 'rateLimited'
     | 'invalidPlan',
     string
   >
@@ -122,8 +120,6 @@
     cta: L('Subscribe with Stripe', 'Assinar com Stripe'),
     submitting: L('Opening Stripe...', 'Abrindo o Stripe...'),
     genericError: L('Could not start the Stripe payment. Please try again.', 'Não foi possível iniciar o pagamento pelo Stripe. Tente novamente.'),
-    missingCredentials: L('Payments are not configured yet. Please try again later.', 'O pagamento ainda não está configurado. Tente novamente mais tarde.'),
-    rateLimited: L('Too many attempts. Please try again in a few minutes.', 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'),
     invalidPlan: L('Invalid plan selection. Refresh the page.', 'Seleção inválida. Atualize a página.'),
   }
 
@@ -135,24 +131,11 @@
   let nextjsExtra = $derived(planPrice(locale, 'nextjs-app', 'maintenance', term) - planPrice(locale, 'app', 'maintenance', term))
   let submitting = $state<PlanTier | undefined>(undefined)
   let errorMessage = $state<string | undefined>(undefined)
-  // One idempotency key per selection (product:tier:term), reused across retries: if
-  // the server created the checkout but the response was lost, retrying the
-  // SAME plan must reuse the key so Stripe dedupes instead of creating a
-  // second payable checkout. A new selection generates a new key.
-  let idempotencyKey = ''
-  let keySelection = ''
+  const idempotencyKeyFor = createIdempotencyKeys()
 
   function errorMessageFor(code: string | undefined): string {
-    switch (code) {
-      case 'invalid_plan':
-        return text.invalidPlan
-      case 'missing_credentials':
-        return text.missingCredentials
-      case 'rate_limited':
-        return text.rateLimited
-      default:
-        return text.genericError
-    }
+    if (code === 'invalid_plan') return text.invalidPlan
+    return checkoutServerError(code, locale) ?? text.genericError
   }
 
   async function subscribe(tier: PlanTier) {
@@ -161,11 +144,7 @@
     submitting = tier
     try {
       const selection = planExternalReference(selected, tier, term)
-      if (selection !== keySelection) {
-        idempotencyKey = crypto.randomUUID()
-        keySelection = selection
-      }
-      const result = await fetchCheckoutUrl({ flow: 'plan', plan: selection, idempotencyKey, locale })
+      const result = await fetchCheckoutUrl({ flow: 'plan', plan: selection, idempotencyKey: idempotencyKeyFor(selection), locale })
       if (!result.ok) {
         errorMessage = errorMessageFor(result.errorCode)
         return
