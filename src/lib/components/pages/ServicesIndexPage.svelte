@@ -10,7 +10,7 @@
     SERVICE_SUBSCRIPTIONS,
     type ServiceId,
   } from '$lib/services'
-  import { PLAN_TIERS, PLAN_NAMES, formatPlanPrice, planPrice } from '$lib/plans'
+  import { PLAN_TIERS, formatPlanPrice, planName, planPrice } from '$lib/plans'
   import type { Locale } from '$lib/locale'
   import { words } from '$lib/text'
   import SubscribeSection from './SubscribeSection.svelte'
@@ -60,7 +60,7 @@
   function subscriptionDisplays(id: ServiceId): SubscriptionDisplay[] {
     if (id === 'web-development') {
       return PLAN_TIERS.map((plan) => ({
-        name: PLAN_NAMES[locale].website[plan],
+        name: planName(locale, 'website', plan),
         detail: `${formatPlanPrice(locale, planPrice(locale, 'website', plan, 'annual'))}/${text.perMonth}`,
       }))
     }

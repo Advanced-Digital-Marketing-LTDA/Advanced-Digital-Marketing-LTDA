@@ -13,6 +13,7 @@
  * table; a browser-supplied amount is never accepted.
  */
 import { LOCALES, type Locale } from '$lib/locale'
+import { C, L, resolveCopy, type CopySource } from '$lib/localized-copy'
 
 export const PLAN_PRODUCTS = ['website', 'app'] as const
 export type PlanProduct = (typeof PLAN_PRODUCTS)[number]
@@ -52,42 +53,59 @@ export function planPrice(locale: Locale, product: PlanProduct, tier: PlanTier, 
   return term === 'monthly' ? base * MONTH_TO_MONTH_MULTIPLIER : base
 }
 
-/** Plan names per locale (single source for UI and checkout titles). */
-export const PLAN_NAMES: Record<Locale, Record<PlanProduct, Record<PlanTier, string>>> = {
-  'en-US': {
-    website: { maintenance: 'Website', pages: 'Website + New Pages', design: 'Website + Design Changes' },
-    app: { maintenance: 'App', pages: 'App + New Screens', design: 'App + Design Changes' },
+type PlanText = {
+  names: Record<PlanProduct, Record<PlanTier, string>>
+  terms: Record<PlanTerm, { name: string; notice: string }>
+}
+
+/** Plan and term names (single source for UI and checkout titles), plus the
+ *  term spelled out for display next to the pay button. */
+const PLAN_TEXT: CopySource<PlanText> = {
+  names: {
+    website: {
+      maintenance: L('Website', 'Site'),
+      pages: L('Website + New Pages', 'Site + Novas Páginas'),
+      design: L('Website + Design Changes', 'Site + Mudanças de Design'),
+    },
+    app: {
+      maintenance: C('App'),
+      pages: L('App + New Screens', 'App + Novas Telas'),
+      design: L('App + Design Changes', 'App + Mudanças de Design'),
+    },
   },
-  'pt-BR': {
-    website: { maintenance: 'Site', pages: 'Site + Novas Páginas', design: 'Site + Mudanças de Design' },
-    app: { maintenance: 'App', pages: 'App + Novas Telas', design: 'App + Mudanças de Design' },
+  terms: {
+    annual: {
+      name: L('1-year term', 'Contrato de 1 ano'),
+      notice: L(
+        'This plan has a minimum term of 1 year, billed monthly.',
+        'Este plano tem prazo mínimo de 1 ano, com cobrança mensal.',
+      ),
+    },
+    monthly: {
+      name: L('Month to month', 'Mês a mês'),
+      notice: L('This plan is month to month, billed monthly.', 'Este plano é mês a mês, com cobrança mensal.'),
+    },
   },
 }
 
-export const PLAN_TERM_NAMES: Record<Locale, Record<PlanTerm, string>> = {
-  'en-US': { annual: '1-year term', monthly: 'Month to month' },
-  'pt-BR': { annual: 'Contrato de 1 ano', monthly: 'Mês a mês' },
+const planText = (locale: Locale): PlanText => resolveCopy<PlanText>(PLAN_TEXT, locale)
+
+export function planName(locale: Locale, product: PlanProduct, tier: PlanTier): string {
+  return planText(locale).names[product][tier]
+}
+
+export function planTermName(locale: Locale, term: PlanTerm): string {
+  return planText(locale).terms[term].name
 }
 
 /** Checkout item title, e.g. "Website + New Pages (1-year term)". */
 export function planTitle(locale: Locale, product: PlanProduct, tier: PlanTier, term: PlanTerm): string {
-  return `${PLAN_NAMES[locale][product][tier]} (${PLAN_TERM_NAMES[locale][term]})`
-}
-
-const TERM_NOTICE: Record<Locale, Record<PlanTerm, string>> = {
-  'en-US': {
-    annual: 'This plan has a minimum term of 1 year, billed monthly.',
-    monthly: 'This plan is month to month, billed monthly.',
-  },
-  'pt-BR': {
-    annual: 'Este plano tem prazo mínimo de 1 ano, com cobrança mensal.',
-    monthly: 'Este plano é mês a mês, com cobrança mensal.',
-  },
+  return `${planName(locale, product, tier)} (${planTermName(locale, term)})`
 }
 
 /** The term, spelled out next to the pay button on the site and in Stripe. */
 export function planTermNotice(locale: Locale, term: PlanTerm): string {
-  return TERM_NOTICE[locale][term]
+  return planText(locale).terms[term].notice
 }
 
 /** Deterministic checkout reference (Stripe `client_reference_id`), e.g. "plan:website:pages:annual". */

@@ -1319,11 +1319,11 @@ img { display: block; max-width: 100%; }
 .build-panel + .subscribe-panel { padding-top: 0; }
 .service-page .build-panel { padding-bottom: 64px; }
 .build-flips { display: flex; flex-wrap: wrap; gap: 16px 32px; margin-top: 18px; }
-.plan-off { margin-left: 8px; white-space: nowrap; color: var(--index-verm); }
+.plan-off { margin-left: 8px; white-space: nowrap; color: var(--index-verm-deep); }
 .flip button[aria-pressed='true'] .plan-off { color: var(--index-verm-on-ink); }
 .plan-was { margin-right: 8px; color: var(--index-ink60); font-size: 0.55em; }
 .build-panel .sub-error { margin-top: 24px; }
-.plan-save { margin-top: 10px; color: var(--index-verm); font-family: 'ADM Semi', sans-serif; font-size: 13px; }
+.plan-save { margin-top: 10px; color: var(--index-verm-deep); font-family: 'ADM Semi', sans-serif; font-size: 13px; }
 .flip button:disabled { cursor: not-allowed; opacity: 0.55; }
 .flip button:disabled:hover { color: var(--index-ink60); }
 .flip button:disabled[aria-pressed='true'] { background: var(--index-ink); color: var(--index-paper); }
