@@ -249,6 +249,9 @@ img { display: block; max-width: 100%; }
 }
 
 .editorial-nav__actions { display: flex; align-items: center; gap: 1rem; }
+@media (max-width: 1080px) {
+  .editorial-nav__inner, .editorial-nav__links { gap: 1.25rem; }
+}
 
 .language-switcher {
   display: inline-flex;
