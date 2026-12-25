@@ -110,12 +110,13 @@ export const SERVICE_ROUTES: Record<ServiceId, Record<Locale, string>> = {
  * Maps each site service page to the subscription-catalog services that belong
  * to it. Used to pre-select the right services when the mix-and-match
  * configurator is embedded in a service page or the gateway. Empty arrays mean
- * the service has no monthly subscription offering (quote-only or one-time).
+ * the service has nothing in the configurator (quote-only, or sold as a website
+ * or app plan — see plans.ts).
  */
 export const SERVICE_SUBSCRIPTIONS: Record<ServiceId, CatalogServiceId[]> = {
   'technical-seo': ['seo-content', 'backlinks'],
   geo: [],
-  'web-development': ['hosting'],
+  'web-development': [],
   'paid-search': ['paid-search'],
   'meta-ads': ['meta-ads'],
   'ai-automation': [],
@@ -432,13 +433,12 @@ const WEB_AUDIT: CopySource<ServiceOption> = {
   cta: L('Start with the build audit', 'Começar com a auditoria de build'),
   subject: C('Build audit request'),
   // One-time diagnostic — there is no pricing section for it in the
-  // website-build checkout below, so it must not inherit '#builds'.
+  // website-plan checkout below, so it must not inherit '#builds'.
   pricingAnchor: null,
 }
 
-// The R$2,900 build retainer has no catalog entry — the #subscribe
-// configurator only knows the R$300/mo hosting product, so sending this CTA
-// there would let the visitor buy hosting instead. The builder routes the
+// The R$2,900 build retainer has no catalog entry, so the #subscribe
+// configurator cannot sell it. The builder routes the
 // fixed-price retainer to the contact form with its subject.
 const WEB_RETAINER: CopySource<ServiceOption> = retainerOption(
   L('Build Retainer', 'Mensal de Build'),

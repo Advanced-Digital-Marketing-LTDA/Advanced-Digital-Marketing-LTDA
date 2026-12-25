@@ -56,7 +56,7 @@ The supplied Andrew portrait (`src/lib/assets/andrew.png`) is committed with the
 ## Structure
 
 - `src/routes/` — home, `about/`, `contact/`, `services/` + `services/[slug]/` (and `pt-br/` variants), the `checkout/complete/` and `pt-br/checkout/complete/` Stripe return pages, and the API routes under `api/` (`checkout/stripe`, `contact/submit`, `webhooks/stripe`, `health`)
-- `src/lib/components/pages/` — Home, About, Contact, ServicesIndex, Service, SubscribeSection, WebsiteBuildPricing page components
+- `src/lib/components/pages/` — Home, About, Contact, ServicesIndex, Service, SubscribeSection, PlanPricing page components
 - `src/lib/components/cyber/` — boot blinds, CRT overlay, terminal typing, hover scramble, glitch word, scroll reveals
 - `src/lib/components/chrome/` — nav, footer, LocalizedHead, curtain, language suggestion
 - `src/app.css` — design tokens, chamfer clips, glitch/CRT/ledger styles, reduced-motion rules

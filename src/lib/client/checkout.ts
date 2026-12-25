@@ -17,7 +17,7 @@ import { CHECKOUT_REQUEST_TIMEOUT_MS } from '$lib/constants'
 
 export type CheckoutFetchResult = { ok: true; checkoutUrl: string } | { ok: false; errorCode?: string }
 
-/** The one checkout endpoint: every locale pays through Stripe in USD. */
+/** The one checkout endpoint: every locale pays through Stripe. */
 export const CHECKOUT_ENDPOINT = '/api/checkout/stripe'
 
 export async function fetchCheckoutUrl(body: unknown): Promise<CheckoutFetchResult> {

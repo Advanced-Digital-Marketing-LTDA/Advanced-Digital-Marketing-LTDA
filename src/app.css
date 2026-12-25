@@ -1191,7 +1191,7 @@ img { display: block; max-width: 100%; }
 }
 
 /* Service pages: the live implementation is src/lib/components/pages/
-   ServicePage.svelte (+ WebsiteBuildPricing.svelte). Service pages share the
+   ServicePage.svelte (+ PlanPricing.svelte). Service pages share the
    index-home design scope (hero, sections, steps, contact) and add the
    options grid below. */
 .service-page .hero { padding-top: clamp(148px, 22vh, 220px); }
@@ -1310,24 +1310,20 @@ img { display: block; max-width: 100%; }
   .sub-spend { grid-column: 1 / -1; width: min(100%, 460px); margin-left: 32px; }
 }
 
-/* ─── One-time website builds (WebsiteBuildPricing) ───────────────────── */
+/* ─── Website and app plans (PlanPricing) ─────────────────────────────── */
 .build-panel .sec-lead { max-width: 46em; }
 
-/* The one-time website build panel and the monthly subscription panel are one
-   pricing block (web-development page + services index): tighten the default
-   128px section rhythm so both sets of options read together. */
+/* The website, app and monthly subscription panels are one pricing block: tighten the default 128px section rhythm so
+   the sets of options read together. */
+.build-panel + .build-panel,
 .build-panel + .subscribe-panel { padding-top: 0; }
 .service-page .build-panel { padding-bottom: 64px; }
-.build-row { margin-top: 32px; }
-.build-info { min-width: 0; }
-.build-name { display: block; font-family: 'ADM Display', sans-serif; font-size: 1.15rem; letter-spacing: -0.01em; text-transform: uppercase; }
 .build-flips { display: flex; flex-wrap: wrap; gap: 16px 32px; margin-top: 18px; }
-
-/* One-time website build purchase (WebsiteBuildPricing) */
-.build-cta { display: grid; gap: 14px; margin-top: 28px; max-width: 460px; }
-.build-cta .btn { width: 100%; }
-.build-note { max-width: 46em; color: var(--index-ink60); font-size: 13px; }
-.build-row .build-cta { grid-column: 1 / -1; }
+.plan-off { margin-left: 8px; white-space: nowrap; color: var(--index-verm); }
+.flip button[aria-pressed='true'] .plan-off { color: var(--index-verm-on-ink); }
+.plan-was { margin-right: 8px; color: var(--index-ink60); font-size: 0.55em; }
+.build-panel .sub-error { margin-top: 24px; }
+.plan-save { margin-top: 10px; color: var(--index-verm); font-family: 'ADM Semi', sans-serif; font-size: 13px; }
 .flip button:disabled { cursor: not-allowed; opacity: 0.55; }
 .flip button:disabled:hover { color: var(--index-ink60); }
 .flip button:disabled[aria-pressed='true'] { background: var(--index-ink); color: var(--index-paper); }

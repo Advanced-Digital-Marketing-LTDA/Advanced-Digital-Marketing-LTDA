@@ -7,7 +7,7 @@
   import { resolveServicePreselect, SERVICE_CONTENT, SERVICE_SUBSCRIPTIONS, type ServiceId } from '$lib/services'
   import ServiceOptions from './ServiceOptions.svelte'
   import SubscribeSection from './SubscribeSection.svelte'
-  import WebsiteBuildPricing from './WebsiteBuildPricing.svelte'
+  import PlanPricing from './PlanPricing.svelte'
   import GeoServiceDetail from './GeoServiceDetail.svelte'
   import { LOCALE_ROUTES, type Locale } from '$lib/locale'
   import { words } from '$lib/text'
@@ -56,7 +56,8 @@
   {/if}
 
   {#if service === 'web-development'}
-    <WebsiteBuildPricing {locale} />
+    <PlanPricing {locale} product="website" />
+    <PlanPricing {locale} product="app" />
   {/if}
 
   {#if SERVICE_SUBSCRIPTIONS[service].length > 0}

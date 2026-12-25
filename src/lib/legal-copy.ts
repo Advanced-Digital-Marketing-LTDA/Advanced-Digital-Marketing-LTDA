@@ -21,8 +21,8 @@ export type LegalCopy = {
   sections: LegalSection[]
 }
 
-/** Last revision of both documents (ISO date shown on the page). */
-export const LEGAL_UPDATED = '2026-12-16'
+/** Last revision of each document (ISO date shown on the page). */
+export const LEGAL_UPDATED: Record<LegalPageId, string> = { terms: '2026-12-25', privacy: '2026-12-16' }
 
 /** Support inbox named in the HELP instructions, per locale. */
 export const SMS_SUPPORT_EMAIL: Record<Locale, string> = {
@@ -30,7 +30,8 @@ export const SMS_SUPPORT_EMAIL: Record<Locale, string> = {
   'pt-BR': PORTUGUESE_EMAIL,
 }
 
-const UPDATED = L(`Last updated ${LEGAL_UPDATED}`, `Última atualização em ${LEGAL_UPDATED}`)
+const updatedLine = (page: LegalPageId) =>
+  L(`Last updated ${LEGAL_UPDATED[page]}`, `Última atualização em ${LEGAL_UPDATED[page]}`)
 
 const SMS_PROGRAM_SECTION: CopySource<LegalSection> = {
   heading: L('SMS Terms', 'Termos de SMS'),
@@ -74,7 +75,7 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
   terms: {
     label: L('Legal', 'Jurídico'),
     title: L('Terms of Service', 'Termos de Serviço'),
-    updated: UPDATED,
+    updated: updatedLine('terms'),
     intro: L(
       'These terms apply to advanceddigitalmarketingltda.com, its contact form and the SMS messages you can choose to receive from Advanced Digital Marketing LTDA. By using the site or the form you agree to them. Advanced Digital Marketing LTDA is the brand name we registered for our SMS messages.',
       'Estes termos se aplicam ao site advanceddigitalmarketingltda.com, ao seu formulário de contato e às mensagens SMS que você pode optar por receber da Advanced Digital Marketing LTDA. Ao usar o site ou o formulário, você concorda com eles. Advanced Digital Marketing LTDA é o nome de marca que registramos para nossas mensagens SMS.',
@@ -90,6 +91,23 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
           L(
             'Do not use the contact form to send unlawful content, to submit someone else’s details, or to send automated or bulk requests.',
             'Não use o formulário de contato para enviar conteúdo ilícito, informar dados de outra pessoa ou fazer envios automatizados ou em massa.',
+          ),
+        ],
+      },
+      {
+        heading: L('How we build websites', 'Como construímos sites'),
+        paragraphs: [
+          L(
+            'Every website we build runs on Astro, a web framework that sends mostly finished HTML to the browser and loads JavaScript only where a page needs it. We use it so pages load fast, reach near-perfect Core Web Vitals (Google’s measures of loading speed, responsiveness and visual stability) and are easy to use on phones and computers.',
+            'Todo site que construímos usa o Astro, um framework web que envia ao navegador HTML praticamente pronto e carrega JavaScript só onde a página precisa. Nós o usamos para que as páginas carreguem rápido, alcancem Core Web Vitals quase perfeitos (as métricas do Google para velocidade de carregamento, resposta e estabilidade visual) e sejam fáceis de usar no celular e no computador.',
+          ),
+          L(
+            'You manage your website in TinaCMS, the content management system behind it. It does the job WordPress does, with a simpler editor: you build pages by dragging and dropping sections, and you edit the text, images and pages of your site yourself. Every website plan includes this access.',
+            'Você administra seu site no TinaCMS, o sistema de gestão de conteúdo por trás dele. Ele faz o trabalho do WordPress com um editor mais simples: você monta páginas arrastando e soltando seções e edita os textos, as imagens e as páginas do seu site por conta própria. Todos os planos de site incluem esse acesso.',
+          ),
+          L(
+            'Apps are a separate product with their own plans.',
+            'Apps são um produto separado, com planos próprios.',
           ),
         ],
       },
@@ -125,7 +143,7 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
   privacy: {
     label: L('Legal', 'Jurídico'),
     title: L('Privacy Policy', 'Política de Privacidade'),
-    updated: UPDATED,
+    updated: updatedLine('privacy'),
     intro: L(
       'This policy explains what Advanced Digital Marketing LTDA collects through advanceddigitalmarketingltda.com and its contact form, how we use it and the choices you have. Advanced Digital Marketing LTDA is the brand name we registered for our SMS messages.',
       'Esta política explica o que a Advanced Digital Marketing LTDA coleta pelo site advanceddigitalmarketingltda.com e pelo formulário de contato, como usamos esses dados e quais escolhas você tem. Advanced Digital Marketing LTDA é o nome de marca que registramos para nossas mensagens SMS.',

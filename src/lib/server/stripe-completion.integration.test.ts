@@ -30,9 +30,9 @@ const paidSession = {
   status: 'complete',
   paymentStatus: 'paid',
   customerEmail: 'customer@example.com',
-  amountTotal: 460,
+  amountTotal: 900,
   currency: 'usd',
-  clientReferenceId: 'seo-content+hosting',
+  clientReferenceId: 'seo-content+conversion-tracking',
 }
 
 describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
@@ -61,24 +61,26 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
     expect(await load(loadArgs('?session_id=cs_test_1'))).toEqual({
       state: 'confirmed',
       sessionId: 'cs_test_1',
-      amountTotal: 460,
-      clientReferenceId: 'seo-content+hosting',
+      amountTotal: 900,
+      clientReferenceId: 'seo-content+conversion-tracking',
     })
   })
 
-  it('confirms every server-created catalog package and website-build combo', async () => {
+  it('confirms every server-created catalog package and plan', async () => {
     const combos = [
       { clientReferenceId: 'seo-content', amountTotal: 400 },
       { clientReferenceId: 'backlinks', amountTotal: 600 },
-      { clientReferenceId: 'hosting', amountTotal: 60 },
-      { clientReferenceId: 'website-build:website:new', amountTotal: 750 },
-      { clientReferenceId: 'website-build:website:migration', amountTotal: 1500 },
-      { clientReferenceId: 'website-build:ecommerce:new', amountTotal: 1500 },
-      { clientReferenceId: 'website-build:ecommerce:migration', amountTotal: 3000 },
+      { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 50 },
+      { clientReferenceId: 'plan:website:design:monthly', amountTotal: 300 },
+      { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 290, currency: 'brl' },
+      { clientReferenceId: 'plan:website:design:monthly', amountTotal: 1740, currency: 'brl' },
+      { clientReferenceId: 'plan:app:maintenance:annual', amountTotal: 150 },
+      { clientReferenceId: 'plan:app:maintenance:annual', amountTotal: 870, currency: 'brl' },
       { clientReferenceId: 'paid-search', amountTotal: 100 },
       { clientReferenceId: 'seo-content+meta-ads', amountTotal: 500 },
     ]
     for (const patch of combos) {
+      resetRateLimitBuckets()
       mockGetSession.mockResolvedValue({ ...paidSession, ...patch })
       expect(await load(loadArgs('?session_id=cs_test_1'))).toEqual({
         state: 'confirmed',
@@ -95,17 +97,20 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     try {
       const mismatches = [
-        { clientReferenceId: 'unrelated:product:1', amountTotal: 460, currency: 'usd' },
-        { clientReferenceId: 'seo-content+hosting', amountTotal: 459, currency: 'usd' },
-        { clientReferenceId: 'seo-content+hosting', amountTotal: 460, currency: 'brl' },
-        { clientReferenceId: null, amountTotal: 460, currency: 'usd' },
-        { clientReferenceId: 'website-build:website:new', amountTotal: 749, currency: 'usd' },
+        { clientReferenceId: 'unrelated:product:1', amountTotal: 900, currency: 'usd' },
+        { clientReferenceId: 'seo-content+conversion-tracking', amountTotal: 899, currency: 'usd' },
+        { clientReferenceId: 'seo-content+conversion-tracking', amountTotal: 900, currency: 'brl' },
+        { clientReferenceId: null, amountTotal: 900, currency: 'usd' },
+        { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 49, currency: 'usd' },
+        { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 50, currency: 'brl' },
+        { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 290, currency: 'usd' },
         { clientReferenceId: 'seo-content+seo-content', amountTotal: 800, currency: 'usd' },
         { clientReferenceId: 'backlinks+seo-content', amountTotal: 1000, currency: 'usd' },
         { clientReferenceId: 'paid-search', amountTotal: 99, currency: 'usd' },
-        { clientReferenceId: 'unknown-service', amountTotal: 460, currency: 'usd' },
+        { clientReferenceId: 'unknown-service', amountTotal: 900, currency: 'usd' },
       ]
       for (const patch of mismatches) {
+        resetRateLimitBuckets()
         mockGetSession.mockResolvedValue({ ...paidSession, ...patch })
         expect(await load(loadArgs('?session_id=cs_test_1'))).toEqual({ state: 'error' })
       }
@@ -131,13 +136,16 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     try {
       const mismatches = [
-        { clientReferenceId: 'unrelated:product:1', amountTotal: 460, currency: 'usd' },
-        { clientReferenceId: 'seo-content+hosting', amountTotal: 459, currency: 'usd' },
-        { clientReferenceId: 'seo-content+hosting', amountTotal: 460, currency: 'brl' },
-        { clientReferenceId: null, amountTotal: 460, currency: 'usd' },
-        { clientReferenceId: 'website-build:website:new', amountTotal: 749, currency: 'usd' },
+        { clientReferenceId: 'unrelated:product:1', amountTotal: 900, currency: 'usd' },
+        { clientReferenceId: 'seo-content+conversion-tracking', amountTotal: 899, currency: 'usd' },
+        { clientReferenceId: 'seo-content+conversion-tracking', amountTotal: 900, currency: 'brl' },
+        { clientReferenceId: null, amountTotal: 900, currency: 'usd' },
+        { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 49, currency: 'usd' },
+        { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 50, currency: 'brl' },
+        { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 290, currency: 'usd' },
       ]
       for (const patch of mismatches) {
+        resetRateLimitBuckets()
         mockGetSession.mockResolvedValue({ ...paidSession, status: 'open', paymentStatus: 'unpaid', ...patch })
         expect(await load(loadArgs('?session_id=cs_test_1'))).toEqual({ state: 'error' })
       }

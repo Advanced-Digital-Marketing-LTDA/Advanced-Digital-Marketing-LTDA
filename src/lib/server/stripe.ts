@@ -1,16 +1,18 @@
 /**
  * Stripe Checkout client for the site's checkout flows (both locales).
  *
- * The English and Portuguese pages get the same Stripe-hosted checkout,
- * billed in USD. This module isolates all Stripe API access (raw REST — no
+ * The English and Portuguese pages get the same Stripe-hosted checkout.
+ * Subscription packages are billed in USD on both; website and app plans are
+ * billed in
+ * the page's currency (USD or BRL). This module isolates all Stripe API access (raw REST — no
  * SDK dependency):
  * create a Checkout Session, retrieve one for return-page verification, and
  * verify webhook signatures. Server-only: reads `STRIPE_SECRET_KEY` and
  * `STRIPE_WEBHOOK_SECRET` from the environment.
  *
  * USD amounts are derived server-side from the catalog at the 5:1 reference
- * rate (see `BRL_USD_REFERENCE_RATE`) or from the explicit USD build prices —
- * a browser-supplied amount is never accepted.
+ * rate (see `BRL_USD_REFERENCE_RATE`); plan amounts come from their
+ * own per-currency table (`src/lib/plans.ts`) — a browser-supplied amount is never accepted.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import {
@@ -21,6 +23,7 @@ import {
   type CatalogServiceId,
 } from '$lib/catalog'
 import type { Locale } from '$lib/locale'
+import type { CheckoutCurrency } from '$lib/plans'
 import { PricingError, buildQuote, monthlyAdSpendOf } from './pricing.ts'
 
 export const STRIPE_API = 'https://api.stripe.com'
@@ -74,20 +77,21 @@ export function isAllowedCheckoutUrl(value: unknown): value is string {
 
 export type StripeLineItem = {
   name: string
-  /** One-time or monthly unit amount in USD (server-derived). */
-  unitAmountUSD: number
+  /** Monthly unit amount in the session currency (server-derived). */
+  unitAmount: number
   quantity: number
-  recurringMonthly: boolean
 }
 
 export type CreateCheckoutSessionInput = {
-  mode: 'subscription' | 'payment'
+  currency: CheckoutCurrency
   lineItems: StripeLineItem[]
   externalReference: string
   successUrl: string
   cancelUrl: string
   customerEmail: string
   idempotencyKey: string
+  /** Text Stripe shows next to the pay button, e.g. the contract term. */
+  submitMessage?: string
 }
 
 export type StripeSessionCreated = { id: string; checkoutUrl: string }
@@ -103,17 +107,15 @@ export type CheckoutSessionStatus = {
 }
 
 /** URL-encodes one nested `line_items[i][field]` entry into the form body. */
-function lineItemParams(items: StripeLineItem[]): URLSearchParams {
+function lineItemParams(items: StripeLineItem[], currency: CheckoutCurrency): URLSearchParams {
   const params = new URLSearchParams()
   items.forEach((item, index) => {
     const prefix = `line_items[${index}]`
     params.set(`${prefix}[quantity]`, String(item.quantity))
-    params.set(`${prefix}[price_data][currency]`, 'usd')
-    params.set(`${prefix}[price_data][unit_amount]`, String(Math.round(item.unitAmountUSD * 100)))
+    params.set(`${prefix}[price_data][currency]`, currency)
+    params.set(`${prefix}[price_data][unit_amount]`, String(Math.round(item.unitAmount * 100)))
     params.set(`${prefix}[price_data][product_data][name]`, item.name)
-    if (item.recurringMonthly) {
-      params.set(`${prefix}[price_data][recurring][interval]`, 'month')
-    }
+    params.set(`${prefix}[price_data][recurring][interval]`, 'month')
   })
   return params
 }
@@ -151,16 +153,16 @@ async function readStripeError(response: Response, code: StripeErrorCode): Promi
 }
 
 /**
- * Creates a hosted Checkout Session. `mode: 'subscription'` bills the line
- * items monthly (recurring price_data); `mode: 'payment'` bills them once.
+ * Creates a hosted Checkout Session that bills the line items monthly.
  */
 export async function createCheckoutSession(input: CreateCheckoutSessionInput): Promise<StripeSessionCreated> {
-  const params = lineItemParams(input.lineItems)
-  params.set('mode', input.mode)
+  const params = lineItemParams(input.lineItems, input.currency)
+  params.set('mode', 'subscription')
   params.set('success_url', input.successUrl)
   params.set('cancel_url', input.cancelUrl)
   params.set('client_reference_id', input.externalReference)
   if (input.customerEmail) params.set('customer_email', input.customerEmail)
+  if (input.submitMessage) params.set('custom_text[submit][message]', input.submitMessage)
 
   const response = await stripeRequest('/v1/checkout/sessions', {
     method: 'POST',

@@ -28,7 +28,7 @@ function renderState(data: StripeCompletionState) {
 describe('/pt-br/checkout/complete/ copy (Stripe)', () => {
   it.each([
     [
-      { state: 'confirmed', sessionId: 'cs_test_1', amountTotal: 460, clientReferenceId: 'seo-content+hosting' },
+      { state: 'confirmed', sessionId: 'cs_test_1', amountTotal: 900, clientReferenceId: 'seo-content+conversion-tracking' },
       'foi aprovado.',
       'O Stripe aprovou seu pagamento.',
     ],

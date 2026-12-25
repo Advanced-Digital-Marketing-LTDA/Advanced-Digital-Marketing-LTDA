@@ -18,7 +18,7 @@ describe('service subscription preselection', () => {
   it.each([
     { service: 'paid-search' as const, requested: 'meta-ads', expected: ['paid-search'] },
     { service: 'technical-seo' as const, requested: 'meta-ads', expected: ['seo-content', 'backlinks'] },
-    { service: 'web-development' as const, requested: 'seo-content', expected: ['hosting'] },
+    { service: 'web-development' as const, requested: 'seo-content', expected: [] },
   ])('rejects $requested on the $service page', ({ service, requested, expected }) => {
     expect(resolveServicePreselect(service, requested)).toEqual(expected)
   })
@@ -28,7 +28,6 @@ describe('service subscription preselection', () => {
     { service: 'technical-seo' as const, requested: 'backlinks' },
     { service: 'paid-search' as const, requested: 'paid-search' },
     { service: 'meta-ads' as const, requested: 'meta-ads' },
-    { service: 'web-development' as const, requested: 'hosting' },
   ])('accepts the $requested offer on the $service page', ({ service, requested }) => {
     expect(resolveServicePreselect(service, requested)).toEqual([requested])
   })
@@ -97,7 +96,7 @@ describe('service option CTA anchors', () => {
   it('keeps fixed-price retainer CTAs out of the recurring checkout configurator', () => {
     // The Build/Paid/Meta/Visibility retainers are fixed-price monthly
     // products the subscription catalog does not contain (the configurator
-    // prices the spend-based ads products or only hosting), so their CTAs
+    // prices the spend-based ads products), so their CTAs
     // must go to the contact form with the subject — never to #subscribe,
     // where the visitor would be quoted a different product.
     const retainerSubjects = [

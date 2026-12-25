@@ -10,10 +10,11 @@
     SERVICE_SUBSCRIPTIONS,
     type ServiceId,
   } from '$lib/services'
+  import { PLAN_TIERS, PLAN_NAMES, formatPlanPrice, planPrice } from '$lib/plans'
   import type { Locale } from '$lib/locale'
   import { words } from '$lib/text'
   import SubscribeSection from './SubscribeSection.svelte'
-  import WebsiteBuildPricing from './WebsiteBuildPricing.svelte'
+  import PlanPricing from './PlanPricing.svelte'
 
   let { locale }: { locale: Locale } = $props()
 
@@ -23,7 +24,9 @@
       heading: 'Every channel, one standard of work.',
       sub: 'Search visibility, paid media, web and AI automation. Subscribe monthly to the mix that fits, or engage per project — monthly subscriptions are billed securely through Stripe.',
       perMonth: 'per month',
+      from: 'From',
       monthly: 'Monthly subscription',
+      annualTerm: 'Monthly subscription · 1-year term',
       quoteOnly: 'Quote only',
       perProject: 'Per project',
       adsLine: '10% of ad spend ($100 min)',
@@ -34,7 +37,9 @@
       heading: 'Todo canal, um padrão de trabalho.',
       sub: 'Visibilidade em busca, mídia paga, web e automação com IA. Assine mensalmente a combinação que faz sentido para você, ou contrate por projeto — o Stripe cobra as assinaturas mensais com segurança.',
       perMonth: 'por mês',
+      from: 'A partir de',
       monthly: 'Assinatura mensal',
+      annualTerm: 'Assinatura mensal · contrato de 1 ano',
       quoteOnly: 'Sob consulta',
       perProject: 'Por projeto',
       adsLine: '10% do investimento (mín. R$ 500)',
@@ -53,6 +58,12 @@
   type SubscriptionDisplay = { name: string; detail: string }
 
   function subscriptionDisplays(id: ServiceId): SubscriptionDisplay[] {
+    if (id === 'web-development') {
+      return PLAN_TIERS.map((plan) => ({
+        name: PLAN_NAMES[locale].website[plan],
+        detail: `${formatPlanPrice(locale, planPrice(locale, 'website', plan, 'annual'))}/${text.perMonth}`,
+      }))
+    }
     return SERVICE_SUBSCRIPTIONS[id].map((sid: CatalogServiceId) => {
       const service = SERVICES[sid]
       const name = service.name[locale]
@@ -65,6 +76,9 @@
   }
 
   function packagePrice(id: ServiceId): string | undefined {
+    if (id === 'web-development') {
+      return `${text.from} ${formatPlanPrice(locale, planPrice(locale, 'website', 'maintenance', 'annual'))}/${text.perMonth}`
+    }
     const subs = SERVICE_SUBSCRIPTIONS[id]
     if (subs.length === 0) return undefined
     if (subs.some((sid) => SERVICES[sid].pricing.kind === 'ads-spend')) return text.adsLine
@@ -116,7 +130,7 @@
             {:else if isQuoteOnly(id)}
               <p class="opt-price">{text.quoteOnly}</p>
             {/if}
-            <p class="opt-per">{displays.length > 0 ? text.monthly : (isQuoteOnly(id) ? text.quoteOnly : text.perProject)}</p>
+            <p class="opt-per">{id === 'web-development' ? text.annualTerm : displays.length > 0 ? text.monthly : (isQuoteOnly(id) ? text.quoteOnly : text.perProject)}</p>
             <p class="opt-desc">{content.sub}</p>
             {#if displays.length > 0}
               <ul class="opt-list">
@@ -132,7 +146,9 @@
     </div>
   </section>
 
-  <WebsiteBuildPricing {locale} />
+  <PlanPricing {locale} product="website" />
+
+  <PlanPricing {locale} product="app" />
 
   <SubscribeSection locale={locale} />
 </div>
