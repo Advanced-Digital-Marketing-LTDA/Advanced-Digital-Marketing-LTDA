@@ -8,8 +8,9 @@ import { StripeError, getCheckoutSession, type CheckoutSessionStatus } from './s
 import { ClientAddressError, clientIpAddress } from './client-ip.ts'
 import { checkRateLimit, rateLimitKey } from './rate-limit.ts'
 import { authoritativeSubscriptionTotalUSD } from './pricing.ts'
+import { retiredCheckoutTotalUSD } from './retired-checkouts.ts'
 import { getService } from '$lib/catalog'
-import { WEBSITE_BUILD_KINDS, WEBSITE_BUILD_TYPES, websiteBuildExternalReference, websiteBuildPriceUSD } from '$lib/website-builds'
+import { planPriceForReference } from '$lib/plans'
 
 export type StripeCompletionState =
   | { state: 'missing' }
@@ -30,8 +31,8 @@ export type StripeCompletionEvent = {
 
 /**
  * Shared load for the Stripe return pages (/checkout/complete/ and
- * /pt-br/checkout/complete/): both locales bill USD through the same Stripe
- * checkout, so the verification and binding rules are identical — only the
+ * /pt-br/checkout/complete/): both locales use the same Stripe checkout,
+ * so the verification and binding rules are identical — only the
  * page copy differs.
  */
 export async function loadStripeCompletion({ url, getClientAddress, setHeaders }: StripeCompletionEvent): Promise<StripeCompletionState> {
@@ -133,36 +134,26 @@ function claimIfBound(session: CheckoutSessionStatus, kind: string, claim: strin
 
 /**
  * True only when a session is bound to a checkout this server created:
- * the client_reference_id must be a deterministic website-build reference with
- * the exact server-derived USD amount, or a valid catalog subscription package
+ * the client_reference_id must be a website or app plan reference with the exact
+ * server-derived amount in USD or BRL, or a valid catalog subscription package
  * (fixed-price amounts must match exactly; ads-spend amounts must sit at or
  * above the US$ 100 floor) in USD. A paid session for anything else never
  * shows the success claim.
  */
 function isSiteStripeSession(session: CheckoutSessionStatus): boolean {
-  if (session.currency !== 'usd' || session.clientReferenceId === null || session.amountTotal === null) return false
+  if (session.clientReferenceId === null || session.amountTotal === null) return false
   const reference = session.clientReferenceId
 
-  const buildPrice = websiteBuildPriceForReference(reference)
-  if (buildPrice !== null) return session.amountTotal === buildPrice
+  const planPrice = planPriceForReference(reference, session.currency)
+  if (planPrice !== null) return session.amountTotal === planPrice
 
-  return subscriptionAmountMatches(reference, session.amountTotal)
+  return session.currency === 'usd' && subscriptionAmountMatches(reference, session.amountTotal)
 }
 
 /** Fixed-price packages must match exactly; packages with ads spend must sit at or above the floor. */
 function subscriptionAmountMatches(reference: string, amountTotal: number): boolean {
-  const floor = authoritativeSubscriptionTotalUSD(reference)
+  const floor = authoritativeSubscriptionTotalUSD(reference) ?? retiredCheckoutTotalUSD(reference)
   if (floor === null) return false
   const hasAdsSpend = reference.split('+').some((id) => getService(id)?.pricing.kind === 'ads-spend')
   return hasAdsSpend ? amountTotal >= floor : amountTotal === floor
-}
-
-/** The server-derived USD price for a website-build reference, or null when the reference is not one. */
-function websiteBuildPriceForReference(reference: string): number | null {
-  for (const type of WEBSITE_BUILD_TYPES) {
-    for (const kind of WEBSITE_BUILD_KINDS) {
-      if (reference === websiteBuildExternalReference(type, kind)) return websiteBuildPriceUSD(type, kind)
-    }
-  }
-  return null
 }

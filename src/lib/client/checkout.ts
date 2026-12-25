@@ -14,11 +14,48 @@
  * logged loudly client-side; each caller maps codes to its own user copy.
  */
 import { CHECKOUT_REQUEST_TIMEOUT_MS } from '$lib/constants'
+import type { Locale } from '$lib/locale'
+import { L, resolveCopy, type CopySource } from '$lib/localized-copy'
 
 export type CheckoutFetchResult = { ok: true; checkoutUrl: string } | { ok: false; errorCode?: string }
 
-/** The one checkout endpoint: every locale pays through Stripe in USD. */
+/** The one checkout endpoint: every locale pays through Stripe. */
 export const CHECKOUT_ENDPOINT = '/api/checkout/stripe'
+
+/**
+ * One idempotency key per payload. A retry of the SAME payload reuses the key,
+ * so Stripe dedupes it instead of creating a second payable checkout when the
+ * response was lost. A changed payload gets a new key.
+ */
+export function createIdempotencyKeys(): (fingerprint: string) => string {
+  let current: { fingerprint: string; key: string } | undefined
+  return (fingerprint) => {
+    if (current?.fingerprint !== fingerprint) current = { fingerprint, key: crypto.randomUUID() }
+    return current.key
+  }
+}
+
+type ServerErrorCopy = Record<'missingCredentials' | 'clientAddressUnavailable' | 'rateLimited', string>
+const SERVER_ERROR_COPY: CopySource<ServerErrorCopy> = {
+  missingCredentials: L('Payments are not configured yet. Please try again later.', 'O pagamento ainda não está configurado. Tente novamente mais tarde.'),
+  clientAddressUnavailable: L('Could not identify your connection. Please try again later.', 'Não foi possível identificar sua conexão. Tente novamente mais tarde.'),
+  rateLimited: L('Too many attempts. Please try again in a few minutes.', 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'),
+}
+
+/** User copy for the errors any checkout form can get, or undefined for the form's own codes. */
+export function checkoutServerError(code: string | undefined, locale: Locale): string | undefined {
+  const text = resolveCopy<ServerErrorCopy>(SERVER_ERROR_COPY, locale)
+  switch (code) {
+    case 'missing_credentials':
+      return text.missingCredentials
+    case 'client_address_unavailable':
+      return text.clientAddressUnavailable
+    case 'rate_limited':
+      return text.rateLimited
+    default:
+      return undefined
+  }
+}
 
 export async function fetchCheckoutUrl(body: unknown): Promise<CheckoutFetchResult> {
   const endpoint = CHECKOUT_ENDPOINT

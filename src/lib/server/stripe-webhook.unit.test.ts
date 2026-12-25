@@ -42,16 +42,17 @@ describe('processStripeWebhookEvent', () => {
       status: 'complete',
       paymentStatus: 'paid',
       customerEmail: 'customer@example.com',
-      amountTotal: 460,
-      currency: 'usd',
-      clientReferenceId: 'seo-content+hosting',
+      amountTotal: 580,
+      currency: 'brl',
+      clientReferenceId: 'plan:website:pages:annual',
     }))
     const { payload, signatureHeader } = signedEvent(completedEvent())
     const outcome = await processStripeWebhookEvent({ payload, signatureHeader, getSessionImpl, sendEmail })
     expect(outcome).toEqual({ handled: true, action: 'checkout.session.completed' })
     expect(sendEmail).toHaveBeenCalledTimes(1)
     expect(sendEmail.mock.calls[0][0].subject).toContain('Stripe payment completed')
-    expect(sendEmail.mock.calls[0][0].textPart).toContain('seo-content+hosting')
+    expect(sendEmail.mock.calls[0][0].textPart).toContain('plan:website:pages:annual')
+    expect(sendEmail.mock.calls[0][0].textPart).toContain('Amount: BRL 580')
   })
 
   it('does not notify when the session is not paid', async () => {
@@ -61,8 +62,8 @@ describe('processStripeWebhookEvent', () => {
       status: 'open',
       paymentStatus: 'unpaid',
       customerEmail: null,
-      amountTotal: 460,
-      currency: 'usd',
+      amountTotal: 580,
+      currency: 'brl',
       clientReferenceId: 'x',
     }))
     const { payload, signatureHeader } = signedEvent(completedEvent())
@@ -79,7 +80,7 @@ describe('processStripeWebhookEvent', () => {
       paymentStatus: 'paid',
       customerEmail: null,
       amountTotal: 100,
-      currency: 'usd',
+      currency: 'brl',
       clientReferenceId: 'x',
     }))
     const first = signedEvent(completedEvent())
@@ -133,7 +134,7 @@ describe('processStripeWebhookEvent', () => {
       paymentStatus: 'paid',
       customerEmail: null,
       amountTotal: 100,
-      currency: 'usd',
+      currency: 'brl',
       clientReferenceId: 'seo-content',
     }))
     const failing = vi.fn(async () => {
@@ -167,7 +168,7 @@ describe('processStripeWebhookEvent', () => {
       return processStripeWebhookEvent({
         payload,
         signatureHeader,
-        getSessionImpl: async () => ({ id: sessionId, status: 'complete', paymentStatus: 'paid', customerEmail: null, amountTotal: 100, currency: 'usd', clientReferenceId: null }),
+        getSessionImpl: async () => ({ id: sessionId, status: 'complete', paymentStatus: 'paid', customerEmail: null, amountTotal: 100, currency: 'brl', clientReferenceId: null }),
         sendEmail,
       })
     }, resetWebhookDedupe)

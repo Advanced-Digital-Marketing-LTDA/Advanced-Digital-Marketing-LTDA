@@ -26,10 +26,10 @@ const sessionResponse = (overrides: Record<string, unknown> = {}) =>
 
 describe('computeUsdMonthlyQuote', () => {
   it('derives USD amounts from the stored USD references', () => {
-    const quote = computeUsdMonthlyQuote(['seo-content', 'hosting'], {}, 'en-US')
-    expect(quote.totalUSD).toBe(460)
-    expect(quote.externalReference).toBe('seo-content+hosting')
-    expect(quote.reason).toBe('SEO Content + Hosting')
+    const quote = computeUsdMonthlyQuote(['seo-content', 'conversion-tracking'], {}, 'en-US')
+    expect(quote.totalUSD).toBe(900)
+    expect(quote.externalReference).toBe('seo-content+conversion-tracking')
+    expect(quote.reason).toBe('SEO Content + Conversion Tracking')
   })
 
   it('applies the USD ad-spend rule with the $100 minimum', () => {
@@ -75,12 +75,12 @@ describe('computeUsdMonthlyQuote', () => {
 
 describe('createCheckoutSession', () => {
   const input = {
-    mode: 'subscription' as const,
+    currency: 'usd' as const,
     lineItems: [
-      { name: 'SEO Content', unitAmountUSD: 400, quantity: 1, recurringMonthly: true },
-      { name: 'Hosting', unitAmountUSD: 60, quantity: 1, recurringMonthly: true },
+      { name: 'SEO Content', unitAmount: 400, quantity: 1 },
+      { name: 'Conversion Tracking', unitAmount: 500, quantity: 1 },
     ],
-    externalReference: 'seo-content+hosting',
+    externalReference: 'seo-content+conversion-tracking',
     successUrl: 'https://advanceddigitalmarketingltda.com/checkout/complete/',
     cancelUrl: 'https://advanceddigitalmarketingltda.com/services/',
     customerEmail: 'customer@example.com',
@@ -107,26 +107,27 @@ describe('createCheckoutSession', () => {
     const body = new URLSearchParams(String(init.body))
     expect(body.get('mode')).toBe('subscription')
     expect(body.get('success_url')).toBe(input.successUrl)
-    expect(body.get('client_reference_id')).toBe('seo-content+hosting')
+    expect(body.get('client_reference_id')).toBe('seo-content+conversion-tracking')
     expect(body.get('customer_email')).toBe('customer@example.com')
     expect(body.get('line_items[0][price_data][currency]')).toBe('usd')
     expect(body.get('line_items[0][price_data][unit_amount]')).toBe('40000')
     expect(body.get('line_items[0][price_data][recurring][interval]')).toBe('month')
-    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('6000')
+    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('50000')
   })
 
-  it('builds a one-time payment session without recurring data', async () => {
+  it('charges the session currency and shows the submit message', async () => {
     const fetchImpl = vi.fn(async () => new Response(sessionResponse(), { status: 200 }))
     vi.stubGlobal('fetch', fetchImpl)
     await createCheckoutSession({
       ...input,
-      mode: 'payment',
-      lineItems: [{ name: 'Website Development', unitAmountUSD: 750, quantity: 1, recurringMonthly: false }],
+      currency: 'brl',
+      lineItems: [{ name: 'Site', unitAmount: 290, quantity: 1 }],
+      submitMessage: 'Prazo mínimo de 1 ano.',
     })
     const body = new URLSearchParams(String((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body))
-    expect(body.get('mode')).toBe('payment')
-    expect(body.get('line_items[0][price_data][recurring][interval]')).toBeNull()
-    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('75000')
+    expect(body.get('line_items[0][price_data][currency]')).toBe('brl')
+    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('29000')
+    expect(body.get('custom_text[submit][message]')).toBe('Prazo mínimo de 1 ano.')
   })
 
   it('fails loudly with missing_credentials when STRIPE_SECRET_KEY is unset', async () => {
@@ -186,9 +187,9 @@ describe('getCheckoutSession', () => {
             status: 'complete',
             payment_status: 'paid',
             customer_email: 'customer@example.com',
-            amount_total: 46000,
+            amount_total: 90000,
             currency: 'usd',
-            client_reference_id: 'seo-content+hosting',
+            client_reference_id: 'seo-content+conversion-tracking',
             metadata: { secret: 'x' },
           }),
           { status: 200 },
@@ -201,9 +202,9 @@ describe('getCheckoutSession', () => {
       status: 'complete',
       paymentStatus: 'paid',
       customerEmail: 'customer@example.com',
-      amountTotal: 460,
+      amountTotal: 900,
       currency: 'usd',
-      clientReferenceId: 'seo-content+hosting',
+      clientReferenceId: 'seo-content+conversion-tracking',
     })
   })
 

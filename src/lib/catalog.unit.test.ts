@@ -38,7 +38,7 @@ describe('isServiceId', () => {
   })
 
   it('rejects unknown, empty and non-string values', () => {
-    for (const value of ['seo', 'google_ads', 'hosting-extra', '', 42, null, undefined, {}, ['seo-content']]) {
+    for (const value of ['seo', 'google_ads', 'hosting', 'hosting-extra', '', 42, null, undefined, {}, ['seo-content']]) {
       expect(isServiceId(value)).toBe(false)
     }
   })
@@ -48,7 +48,6 @@ describe('catalog pricing (user-defined)', () => {
   it('stores the agreed BRL prices with USD display references', () => {
     expect(SERVICES['seo-content'].pricing).toEqual({ kind: 'fixed', monthlyBRL: 2000, monthlyUSD: 400 })
     expect(SERVICES.backlinks.pricing).toEqual({ kind: 'fixed', monthlyBRL: 3000, monthlyUSD: 600 })
-    expect(SERVICES.hosting.pricing).toEqual({ kind: 'fixed', monthlyBRL: 300, monthlyUSD: 60 })
     expect(SERVICES['conversion-tracking'].pricing).toEqual({ kind: 'fixed', monthlyBRL: 2500, monthlyUSD: 500 })
   })
 
@@ -98,7 +97,7 @@ describe('isSubscribable', () => {
   })
 
   it('blocks inactive services', () => {
-    expect(isSubscribable({ ...SERVICES.hosting, active: false })).toBe(false)
+    expect(isSubscribable({ ...SERVICES.backlinks, active: false })).toBe(false)
   })
 })
 
@@ -168,7 +167,7 @@ describe('option-card pricing stays in sync with the catalog', () => {
 
 describe('getService', () => {
   it('returns the service for a known id and undefined otherwise', () => {
-    expect(getService('hosting')).toBe(SERVICES.hosting)
+    expect(getService('backlinks')).toBe(SERVICES.backlinks)
     expect(getService('nope')).toBeUndefined()
   })
 

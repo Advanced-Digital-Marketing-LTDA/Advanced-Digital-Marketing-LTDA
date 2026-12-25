@@ -39,7 +39,9 @@ function ownerEmail(): string {
 function sessionNotificationText(session: CheckoutSessionStatus): string {
   const reference = session.clientReferenceId ?? '(no reference)'
   const amount =
-    session.amountTotal === null ? '(unknown)' : `USD ${session.amountTotal}`
+    session.amountTotal === null || session.currency === null
+      ? '(unknown)'
+      : `${session.currency.toUpperCase()} ${session.amountTotal}`
   return [
     'A new Stripe checkout session was completed and paid.',
     '',

@@ -2,16 +2,23 @@ import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 import { LOCALES, type Locale } from '$lib/locale'
 import { PricingError } from '$lib/server/pricing'
-import { StripeError, computeUsdMonthlyQuote, createCheckoutSession } from '$lib/server/stripe'
+import { StripeError, computeUsdMonthlyQuote, createCheckoutSession, type CreateCheckoutSessionInput } from '$lib/server/stripe'
 import { isValidEmail, stripeCheckoutUrls } from '$lib/server/checkout'
 import { parseJsonBody, resolveClientAddress, rateLimitOrError, upstreamErrorResponse } from '$lib/server/api-route'
-import { isWebsiteBuildKind, isWebsiteBuildType, websiteBuildExternalReference, websiteBuildPriceUSD, websiteBuildTitle } from '$lib/website-builds'
+import {
+  planCurrency,
+  planExternalReference,
+  planForReference,
+  planPrice,
+  planTermNotice,
+  planTitle,
+} from '$lib/plans'
 
-// USD checkout via Stripe Checkout for both locales: the English and the
-// Portuguese pages post here and are billed in USD (the locale only picks the
-// line-item names and the success/cancel URLs). All amounts are derived
-// server-side from the catalog at the 5:1 reference rate (or the explicit USD
-// build prices) — a browser-supplied amount is never accepted.
+// Monthly Stripe Checkout for both locales. Subscription packages are billed in
+// USD on both (the locale only picks the line-item names and the
+// success/cancel URLs); website and app plans are billed in the locale's currency (USD
+// or BRL). All amounts are derived server-side — a browser-supplied amount is
+// never accepted.
 export const prerender = false
 export const trailingSlash = 'ignore'
 
@@ -19,7 +26,7 @@ const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9
 
 type ValidPayload =
   | { flow: 'subscription'; email: string; serviceIds: unknown; config: unknown; idempotencyKey: string; locale: Locale }
-  | { flow: 'build'; type: unknown; kind: unknown; idempotencyKey: string; locale: Locale }
+  | { flow: 'plan'; plan: unknown; idempotencyKey: string; locale: Locale }
 
 type ValidationOutcome = { payload: ValidPayload } | { error: string }
 
@@ -33,8 +40,8 @@ function validatePayload(body: Record<string, unknown>): ValidationOutcome {
   const idempotencyKey = typeof body.idempotencyKey === 'string' ? body.idempotencyKey.trim() : ''
   if (!UUID_V4_RE.test(idempotencyKey)) return { error: 'invalid_idempotency_key' }
 
-  if (body.flow === 'build') {
-    return { payload: { flow: 'build', type: body.type, kind: body.kind, idempotencyKey, locale } }
+  if (body.flow === 'plan') {
+    return { payload: { flow: 'plan', plan: body.plan, idempotencyKey, locale } }
   }
   if (body.flow === 'subscription') {
     const email = typeof body.email === 'string' ? body.email.trim() : ''
@@ -50,39 +57,36 @@ function validatePayload(body: Record<string, unknown>): ValidationOutcome {
       },
     }
   }
-  return { error: 'invalid_build' }
+  return { error: 'invalid_plan' }
 }
 
-/** USD line items for the Stripe Checkout session. */
-function subscriptionLineItems(flow: Extract<ValidPayload, { flow: 'subscription' }>) {
+type CheckoutDetails = Pick<
+  CreateCheckoutSessionInput,
+  'currency' | 'externalReference' | 'lineItems' | 'customerEmail' | 'submitMessage'
+>
+
+function subscriptionCheckout(flow: Extract<ValidPayload, { flow: 'subscription' }>): CheckoutDetails {
   const quote = computeUsdMonthlyQuote(flow.serviceIds, flow.config, flow.locale)
   return {
+    currency: 'usd',
     externalReference: quote.externalReference,
-    items: quote.items.map((item) => ({
-      name: item.name,
-      unitAmountUSD: item.monthlyUSD,
-      quantity: 1,
-      recurringMonthly: true,
-    })),
+    lineItems: quote.items.map((item) => ({ name: item.name, unitAmount: item.monthlyUSD, quantity: 1 })),
+    customerEmail: flow.email,
   }
 }
 
-function buildLineItems(flow: Extract<ValidPayload, { flow: 'build' }>) {
-  const type = flow.type
-  const kind = flow.kind
-  if (!isWebsiteBuildType(type) || !isWebsiteBuildKind(kind)) {
-    throw new PricingError('invalid_build', 'Invalid build selection')
-  }
+function planCheckout(flow: Extract<ValidPayload, { flow: 'plan' }>): CheckoutDetails {
+  const { locale } = flow
+  // The browser names the plan by its checkout reference.
+  const plan = planForReference(flow.plan)
+  if (!plan) throw new PricingError('invalid_plan', 'Invalid plan selection')
+  const { product, tier, term } = plan
   return {
-    externalReference: websiteBuildExternalReference(type, kind),
-    items: [
-      {
-        name: websiteBuildTitle(flow.locale, type, kind),
-        unitAmountUSD: websiteBuildPriceUSD(type, kind),
-        quantity: 1,
-        recurringMonthly: false,
-      },
-    ],
+    currency: planCurrency(locale),
+    externalReference: planExternalReference(product, tier, term),
+    lineItems: [{ name: planTitle(locale, product, tier, term), unitAmount: planPrice(locale, product, tier, term), quantity: 1 }],
+    customerEmail: '',
+    submitMessage: planTermNotice(locale, term),
   }
 }
 
@@ -99,18 +103,10 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
   const rateLimited = rateLimitOrError('stripeCreate', resolved.address, 'checkout-stripe', 'Stripe checkout creation')
   if ('response' in rateLimited) return rateLimited.response
 
-  let externalReference: string
-  let lineItems: { name: string; unitAmountUSD: number; quantity: number; recurringMonthly: boolean }[]
+  const { payload } = validated
+  let details: CheckoutDetails
   try {
-    if (validated.payload.flow === 'subscription') {
-      const { externalReference: ref, items } = subscriptionLineItems(validated.payload)
-      externalReference = ref
-      lineItems = items
-    } else {
-      const { externalReference: ref, items } = buildLineItems(validated.payload)
-      externalReference = ref
-      lineItems = items
-    }
+    details = payload.flow === 'subscription' ? subscriptionCheckout(payload) : planCheckout(payload)
   } catch (error) {
     if (error instanceof PricingError) {
       return json({ error: error.code }, { status: 400 })
@@ -118,16 +114,13 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
     throw error
   }
 
-  const { successUrl, cancelUrl } = stripeCheckoutUrls(validated.payload.locale)
+  const { successUrl, cancelUrl } = stripeCheckoutUrls(payload.locale)
   try {
     const session = await createCheckoutSession({
-      mode: validated.payload.flow === 'subscription' ? 'subscription' : 'payment',
-      lineItems,
-      externalReference,
+      ...details,
       successUrl,
       cancelUrl,
-      customerEmail: validated.payload.flow === 'subscription' ? validated.payload.email : '',
-      idempotencyKey: validated.payload.idempotencyKey,
+      idempotencyKey: payload.idempotencyKey,
     })
     return json({ checkoutUrl: session.checkoutUrl })
   } catch (error) {

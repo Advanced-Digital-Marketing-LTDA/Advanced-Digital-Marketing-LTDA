@@ -21,7 +21,7 @@
   } from '$lib/catalog'
   import { BRL_USD_REFERENCE_RATE } from '$lib/catalog'
   import { parseUSDInput } from '$lib/usd'
-  import { fetchCheckoutUrl } from '$lib/client/checkout'
+  import { checkoutServerError, createIdempotencyKeys, fetchCheckoutUrl } from '$lib/client/checkout'
   import type { Locale } from '$lib/locale'
 
   let {
@@ -39,10 +39,7 @@
   let email = $state('')
   let submitting = $state(false)
   let errorMessage = $state<string | undefined>(undefined)
-  // Stable per checkout session: reused across retries so Stripe's
-  // Idempotency-Key dedupes a double-submit or a retry after a network drop.
-  let idempotencyKey = $state<string | undefined>(undefined)
-  let payloadFingerprint = $state('')
+  let idempotencyKeyFor = createIdempotencyKeys()
 
   const copy = {
     'en-US': {
@@ -98,11 +95,11 @@
         selected = next
         // Drop ad-spend inputs from the previous service page — they describe
         // a package the visitor no longer has selected, and reusing them would
-        // quote a stale amount. A fresh payload also needs a fresh idempotency
-        // key (payloadFingerprint mismatch regenerates it on submit).
+        // quote a stale amount. A fresh package also needs a fresh idempotency
+        // key.
         spends = {}
         errorMessage = undefined
-        payloadFingerprint = ''
+        idempotencyKeyFor = createIdempotencyKeys()
       }
     })
   })
@@ -172,20 +169,8 @@
           : 'One of the selected services is no longer available. Refresh the page.'
       case 'no_services_selected':
         return text.selectOne
-      case 'missing_credentials':
-        return locale === 'pt-BR'
-          ? 'O pagamento ainda não está configurado. Tente novamente mais tarde.'
-          : 'Payments are not configured yet. Please try again later.'
-      case 'client_address_unavailable':
-        return locale === 'pt-BR'
-          ? 'Não foi possível identificar sua conexão. Tente novamente mais tarde.'
-          : 'Could not identify your connection. Please try again later.'
-      case 'rate_limited':
-        return locale === 'pt-BR'
-          ? 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'
-          : 'Too many attempts. Please try again in a few minutes.'
       default:
-        return genericError
+        return checkoutServerError(code, locale) ?? genericError
     }
   }
 
@@ -221,10 +206,6 @@
       // package, while retrying the SAME payload reuses the key so Stripe's
       // Idempotency-Key dedupes it.
       const fingerprint = `${email.trim()}|${serviceIds.join(',')}|${JSON.stringify(config)}`
-      if (fingerprint !== payloadFingerprint) {
-        idempotencyKey = crypto.randomUUID()
-        payloadFingerprint = fingerprint
-      }
 
       // Both locales bill USD through the same Stripe checkout.
       const result = await fetchCheckoutUrl({
@@ -232,7 +213,7 @@
         email: email.trim(),
         serviceIds,
         config,
-        idempotencyKey,
+        idempotencyKey: idempotencyKeyFor(fingerprint),
         locale,
       })
       if (!result.ok) {

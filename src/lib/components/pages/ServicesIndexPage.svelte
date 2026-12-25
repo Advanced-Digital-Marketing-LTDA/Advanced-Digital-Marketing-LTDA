@@ -10,10 +10,12 @@
     SERVICE_SUBSCRIPTIONS,
     type ServiceId,
   } from '$lib/services'
+  import { PLAN_TIERS, formatPlanPrice, planName, planPrice } from '$lib/plans'
   import type { Locale } from '$lib/locale'
+  import { L, resolveCopy, type CopySource } from '$lib/localized-copy'
   import { words } from '$lib/text'
   import SubscribeSection from './SubscribeSection.svelte'
-  import WebsiteBuildPricing from './WebsiteBuildPricing.svelte'
+  import PlanPricing from './PlanPricing.svelte'
 
   let { locale }: { locale: Locale } = $props()
 
@@ -42,7 +44,14 @@
     },
   } as const
 
+  type PlanSummaryCopy = Record<'from' | 'annualTerm', string>
+  const planSummaryCopy: CopySource<PlanSummaryCopy> = {
+    from: L('From', 'A partir de'),
+    annualTerm: L('Monthly subscription · 1-year term', 'Assinatura mensal · contrato de 1 ano'),
+  }
+
   let text = $derived(copy[locale])
+  let planSummary = $derived(resolveCopy<PlanSummaryCopy>(planSummaryCopy, locale))
   const motion = getContext<SiteMotion>(SITE_MOTION)
 
   onMount(() => {
@@ -53,6 +62,12 @@
   type SubscriptionDisplay = { name: string; detail: string }
 
   function subscriptionDisplays(id: ServiceId): SubscriptionDisplay[] {
+    if (id === 'web-development') {
+      return PLAN_TIERS.map((plan) => ({
+        name: planName(locale, 'website', plan),
+        detail: `${formatPlanPrice(locale, planPrice(locale, 'website', plan, 'annual'))}/${text.perMonth}`,
+      }))
+    }
     return SERVICE_SUBSCRIPTIONS[id].map((sid: CatalogServiceId) => {
       const service = SERVICES[sid]
       const name = service.name[locale]
@@ -65,6 +80,9 @@
   }
 
   function packagePrice(id: ServiceId): string | undefined {
+    if (id === 'web-development') {
+      return `${planSummary.from} ${formatPlanPrice(locale, planPrice(locale, 'website', 'maintenance', 'annual'))}/${text.perMonth}`
+    }
     const subs = SERVICE_SUBSCRIPTIONS[id]
     if (subs.length === 0) return undefined
     if (subs.some((sid) => SERVICES[sid].pricing.kind === 'ads-spend')) return text.adsLine
@@ -116,7 +134,7 @@
             {:else if isQuoteOnly(id)}
               <p class="opt-price">{text.quoteOnly}</p>
             {/if}
-            <p class="opt-per">{displays.length > 0 ? text.monthly : (isQuoteOnly(id) ? text.quoteOnly : text.perProject)}</p>
+            <p class="opt-per">{id === 'web-development' ? planSummary.annualTerm : displays.length > 0 ? text.monthly : (isQuoteOnly(id) ? text.quoteOnly : text.perProject)}</p>
             <p class="opt-desc">{content.sub}</p>
             {#if displays.length > 0}
               <ul class="opt-list">
@@ -132,7 +150,9 @@
     </div>
   </section>
 
-  <WebsiteBuildPricing {locale} />
+  <PlanPricing {locale} product="website" />
+
+  <PlanPricing {locale} product="app" />
 
   <SubscribeSection locale={locale} />
 </div>

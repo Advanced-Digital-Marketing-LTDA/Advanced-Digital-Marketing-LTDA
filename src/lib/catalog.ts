@@ -16,7 +16,6 @@ import type { Locale } from '$lib/locale'
 export const CATALOG_SERVICE_IDS = [
   'seo-content',
   'backlinks',
-  'hosting',
   'conversion-tracking',
   'paid-search',
   'meta-ads',
@@ -86,16 +85,6 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
         'Autoridade conquistada em sites relevantes, com a fonte e a justificativa reportadas para cada inserção.',
     },
     pricing: { kind: 'fixed', monthlyBRL: 3000, monthlyUSD: 600 },
-    active: true,
-  },
-  hosting: {
-    id: 'hosting',
-    name: { 'en-US': 'Hosting', 'pt-BR': 'Hospedagem' },
-    description: {
-      'en-US': 'Hosting with maintenance and site changes included, every month.',
-      'pt-BR': 'Hospedagem com manutenção e alterações no site incluídas, todo mês.',
-    },
-    pricing: { kind: 'fixed', monthlyBRL: 300, monthlyUSD: 60 },
     active: true,
   },
   'conversion-tracking': {

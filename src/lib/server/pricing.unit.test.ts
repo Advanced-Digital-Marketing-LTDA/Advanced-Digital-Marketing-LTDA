@@ -28,19 +28,19 @@ describe('computeUsdMonthlyQuote — totals', () => {
   })
 
   it('sums multiple fixed services', () => {
-    const quote = computeUsdMonthlyQuote(['seo-content', 'backlinks', 'hosting'], {}, 'pt-BR')
-    expect(quote.totalUSD).toBe(400 + 600 + 60)
-    expect(quote.items.map((item) => item.id)).toEqual(['seo-content', 'backlinks', 'hosting'])
+    const quote = computeUsdMonthlyQuote(['seo-content', 'backlinks', 'conversion-tracking'], {}, 'pt-BR')
+    expect(quote.totalUSD).toBe(400 + 600 + 500)
+    expect(quote.items.map((item) => item.id)).toEqual(['seo-content', 'backlinks', 'conversion-tracking'])
   })
 
   it('applies the ad-spend rule and sums everything (all services)', () => {
     const quote = computeUsdMonthlyQuote(
-      ['seo-content', 'backlinks', 'hosting', 'paid-search', 'meta-ads'],
+      ['seo-content', 'backlinks', 'conversion-tracking', 'paid-search', 'meta-ads'],
       ADS_SPEND,
       'pt-BR',
     )
-    // 400 + 600 + 60 + max(10%×10000, 100) + max(10%×3000, 100)
-    expect(quote.totalUSD).toBe(400 + 600 + 60 + 1000 + 300)
+    // 400 + 600 + 500 + max(10%×10000, 100) + max(10%×3000, 100)
+    expect(quote.totalUSD).toBe(400 + 600 + 500 + 1000 + 300)
   })
 
   it('charges the US$ 100 minimum for a low ad spend', () => {
@@ -66,11 +66,11 @@ describe('computeUsdMonthlyQuote — totals', () => {
 describe('computeUsdMonthlyQuote — reason and external_reference', () => {
   it('builds a localized, human-readable reason', () => {
     const quote = computeUsdMonthlyQuote(
-      ['hosting', 'seo-content'],
+      ['conversion-tracking', 'seo-content'],
       {},
       'pt-BR',
     )
-    expect(quote.reason).toBe('Conteúdo SEO + Hospedagem')
+    expect(quote.reason).toBe('Conteúdo SEO + Rastreamento de Conversões')
   })
 
   it('uses English names for the en-US locale', () => {
@@ -80,13 +80,13 @@ describe('computeUsdMonthlyQuote — reason and external_reference', () => {
 
   it('builds a deterministic id-based external reference in catalog order', () => {
     const scrambled = computeUsdMonthlyQuote(
-      ['meta-ads', 'seo-content', 'paid-search', 'hosting', 'backlinks'],
+      ['meta-ads', 'seo-content', 'paid-search', 'conversion-tracking', 'backlinks'],
       ADS_SPEND,
       'pt-BR',
     )
-    expect(scrambled.externalReference).toBe('seo-content+backlinks+hosting+paid-search+meta-ads')
+    expect(scrambled.externalReference).toBe('seo-content+backlinks+conversion-tracking+paid-search+meta-ads')
     expect(scrambled.reason).toBe(
-      'Conteúdo SEO + Backlinks + Hospedagem + Gestão de Google Ads + Gestão de Meta Ads',
+      'Conteúdo SEO + Backlinks + Rastreamento de Conversões + Gestão de Google Ads + Gestão de Meta Ads',
     )
   })
 })
@@ -105,7 +105,7 @@ describe('computeUsdMonthlyQuote — validation', () => {
   })
 
   it('rejects unknown service ids', () => {
-    for (const bad of [['nope'], ['seo-content', 'hosting-evil'], ['seo-content', 42]]) {
+    for (const bad of [['nope'], ['seo-content', 'backlinks-evil'], ['seo-content', 42]]) {
       expect(() => computeUsdMonthlyQuote(bad, {}, 'pt-BR')).toThrowError(
         expect.objectContaining({ code: 'invalid_service' }),
       )
@@ -123,8 +123,8 @@ describe('computeUsdMonthlyQuote — validation', () => {
   })
 
   it('rejects inactive services', () => {
-    const inactiveCatalog = catalogWithInactive('hosting')
-    expect(() => computeUsdMonthlyQuote(['hosting'], {}, 'pt-BR', inactiveCatalog)).toThrowError(
+    const inactiveCatalog = catalogWithInactive('conversion-tracking')
+    expect(() => computeUsdMonthlyQuote(['conversion-tracking'], {}, 'pt-BR', inactiveCatalog)).toThrowError(
       expect.objectContaining({ code: 'service_unavailable' }),
     )
   })
@@ -182,7 +182,7 @@ describe('authoritativeSubscriptionTotalUSD — checkout binding', () => {
   it('returns the exact monthly total for fixed-price packages', () => {
     expect(authoritativeSubscriptionTotalUSD('seo-content')).toBe(400)
     expect(authoritativeSubscriptionTotalUSD('seo-content+backlinks')).toBe(1000)
-    expect(authoritativeSubscriptionTotalUSD('seo-content+backlinks+hosting')).toBe(1060)
+    expect(authoritativeSubscriptionTotalUSD('seo-content+backlinks+conversion-tracking')).toBe(1500)
   })
 
   it('returns the ad-spend floor for ads-spend packages', () => {
