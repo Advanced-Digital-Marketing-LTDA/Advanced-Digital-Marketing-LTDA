@@ -8,6 +8,7 @@ import { StripeError, getCheckoutSession, type CheckoutSessionStatus } from './s
 import { ClientAddressError, clientIpAddress } from './client-ip.ts'
 import { checkRateLimit, rateLimitKey } from './rate-limit.ts'
 import { authoritativeSubscriptionTotalUSD } from './pricing.ts'
+import { retiredCheckoutTotalUSD } from './retired-checkouts.ts'
 import { getService } from '$lib/catalog'
 import { planPriceForReference } from '$lib/plans'
 
@@ -151,7 +152,7 @@ function isSiteStripeSession(session: CheckoutSessionStatus): boolean {
 
 /** Fixed-price packages must match exactly; packages with ads spend must sit at or above the floor. */
 function subscriptionAmountMatches(reference: string, amountTotal: number): boolean {
-  const floor = authoritativeSubscriptionTotalUSD(reference)
+  const floor = authoritativeSubscriptionTotalUSD(reference) ?? retiredCheckoutTotalUSD(reference)
   if (floor === null) return false
   const hasAdsSpend = reference.split('+').some((id) => getService(id)?.pricing.kind === 'ads-spend')
   return hasAdsSpend ? amountTotal >= floor : amountTotal === floor
