@@ -17,7 +17,7 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 - [All services](https://advanceddigitalmarketingltda.com/services/): SEO, GEO, paid media, web development and AI automation, as a monthly subscription to the mix you need or per project.
 - [Technical SEO](https://advanceddigitalmarketingltda.com/services/technical-seo/): Scoped fixes for crawl, rendering, indexing, template and content-planning issues, from diagnosis to implementation and validation.
 - [GEO](https://advanceddigitalmarketingltda.com/services/geo/): Visibility in AI answers through entity mapping, answer-first content and citation tracking for ChatGPT, Perplexity and Google AI Overviews.
-- [Web development](https://advanceddigitalmarketingltda.com/services/web-development/): Next.js and Astro sites with performance budgets, semantic HTML and structured data from the first commit.
+- [Web development](https://advanceddigitalmarketingltda.com/services/web-development/): Svelte and Astro sites with performance budgets, semantic HTML and structured data from the first commit.
 - [Paid search](https://advanceddigitalmarketingltda.com/services/paid-search/): Google Ads campaigns managed on the same keyword map as the organic strategy.
 - [Meta Ads](https://advanceddigitalmarketingltda.com/services/meta-ads/): Facebook and Instagram campaigns managed on the same keyword and conversion data as the organic strategy.
 - [AI automation](https://advanceddigitalmarketingltda.com/services/ai-automation/): Agents, integrations and internal tools that cut repetitive operations work, scoped and quoted per project.
@@ -41,7 +41,7 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 - [Serviços](https://advanceddigitalmarketingltda.com/pt-br/servicos/): SEO, GEO, mídia paga, sites e automação com IA, por assinatura mensal ou por projeto.
 - [SEO técnico e local](https://advanceddigitalmarketingltda.com/pt-br/servicos/technical-seo/): Rastreamento, renderização, indexação e URLs canônicas, com escopo definido, responsáveis e validação de cada mudança.
 - [GEO e visibilidade em IA](https://advanceddigitalmarketingltda.com/pt-br/servicos/geo/): Mapeamento de entidades, conteúdo com a resposta logo no início e monitoramento de citações no ChatGPT, no Perplexity e nos AI Overviews do Google.
-- [Sites e landing pages](https://advanceddigitalmarketingltda.com/pt-br/servicos/web-development/): Sites em Next.js e Astro com orçamento de performance, HTML semântico e dados estruturados desde o primeiro commit.
+- [Sites e landing pages](https://advanceddigitalmarketingltda.com/pt-br/servicos/web-development/): Sites em Svelte e Astro com orçamento de performance, HTML semântico e dados estruturados desde o primeiro commit.
 - [Google Ads](https://advanceddigitalmarketingltda.com/pt-br/servicos/paid-search/): Campanhas gerenciadas com o mesmo mapa de palavras-chave da estratégia orgânica.
 - [Meta Ads](https://advanceddigitalmarketingltda.com/pt-br/servicos/meta-ads/): Campanhas no Facebook e no Instagram com os mesmos dados de palavras-chave e conversão da estratégia orgânica.
 - [Automação com IA](https://advanceddigitalmarketingltda.com/pt-br/servicos/ai-automation/): Agentes, integrações e ferramentas internas que tiram o trabalho repetitivo da operação, com orçamento sob consulta.

@@ -157,8 +157,8 @@ const SERVICE_META_SOURCE: CopySource<Record<ServiceId, ServiceMeta>> = {
   'web-development': {
     title: L('Advanced Digital Marketing LTDA | Web Development', 'Advanced Digital Marketing LTDA | Sites e landing pages'),
     description: L(
-      'Web development by Advanced Digital Marketing: Next.js and Astro builds where performance budgets, semantic HTML and structured data are built in from the first commit.',
-      'Desenvolvimento web pela Advanced Digital Marketing: builds em Next.js e Astro com orçamentos de performance, HTML semântico e dados estruturados embutidos desde o primeiro commit.',
+      'Web development by Advanced Digital Marketing: Svelte and Astro builds where performance budgets, semantic HTML and structured data are built in from the first commit.',
+      'Desenvolvimento web pela Advanced Digital Marketing: builds em Svelte e Astro com orçamentos de performance, HTML semântico e dados estruturados embutidos desde o primeiro commit.',
     ),
   },
   'paid-search': {
@@ -704,8 +704,8 @@ const WEB_DEVELOPMENT_ENTRY: CopySource<ServiceContent> = {
   promise: L('Sites built with search foundations from the first commit', 'Sites construídos com fundamentos de busca desde o primeiro commit'),
   hero: [L('Built to', 'Construído'), L('rank.', 'para ranquear.')],
   sub: L(
-    'Next.js and Astro builds where performance budgets, semantic HTML and structured data are requirements, not afterthoughts. Migrations planned around ranking risk — redirects, QA and monitoring built in.',
-    'Construções em Next.js e Astro onde orçamentos de performance, HTML semântico e dados estruturados são requisitos, não reflexões tardias. Migrações planejadas em torno do risco de ranking — redirecionamentos, QA e monitoramento incluídos.',
+    'Svelte and Astro builds where performance budgets, semantic HTML and structured data are requirements, not afterthoughts. Migrations planned around ranking risk — redirects, QA and monitoring built in.',
+    'Construções em Svelte e Astro onde orçamentos de performance, HTML semântico e dados estruturados são requisitos, não reflexões tardias. Migrações planejadas em torno do risco de ranking — redirecionamentos, QA e monitoramento incluídos.',
   ),
   optionsLabel: SHARED.optionsLabel,
   optionsHeading: L('Build it right, with search foundations from day one.', 'Construa certo, com fundamentos de busca desde o dia um.'),

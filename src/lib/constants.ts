@@ -222,7 +222,7 @@ const WEB_DEVELOPMENT_SERVICES_CARD: CopySource<HomeService> = {
   title: L('Web Development', 'Sites e landing pages'),
   line: L('Sites built with search foundations from the first commit.', 'Caminhos claros para WhatsApp e orçamento.'),
   detail: L(
-    'Next.js and Astro builds where performance budgets, semantic HTML and structured data are requirements, not afterthoughts. Migrations planned around ranking risk — redirects, QA and monitoring built in.',
+    'Svelte and Astro builds where performance budgets, semantic HTML and structured data are requirements, not afterthoughts. Migrations planned around ranking risk — redirects, QA and monitoring built in.',
     'Páginas rápidas, mobile-first e com mensagem clara, construídas para transformar busca em conversa e pedido de orçamento.',
   ),
   tags: [L('Design and build', 'Mobile-first'), L('Headless CMS', 'Landing pages'), L('Safe migrations', 'Performance'), L('CRO iteration', 'Conversão')],

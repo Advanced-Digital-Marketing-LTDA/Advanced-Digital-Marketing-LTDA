@@ -3,7 +3,8 @@
  *
  * The website or app itself is free with any plan; the plan is a monthly
  * subscription. Three choices drive the price:
- *  - product: `website` (base) or `app` (base + a flat surcharge per tier)
+ *  - product: `website` (base), `app` (built in Svelte) or `nextjs-app` (built in
+ *    Next.js); each app adds a flat surcharge to every tier
  *  - tier: `maintenance`, `pages` (adds new pages) or `design` (adds design changes)
  *  - term: `annual` (1-year minimum term, base price) or `monthly` (no
  *    commitment, base × 2). Both are billed monthly.
@@ -15,7 +16,7 @@
 import { LOCALES, type Locale } from '$lib/locale'
 import { C, L, resolveCopy, type CopySource } from '$lib/localized-copy'
 
-export const PLAN_PRODUCTS = ['website', 'app'] as const
+export const PLAN_PRODUCTS = ['website', 'app', 'nextjs-app'] as const
 export type PlanProduct = (typeof PLAN_PRODUCTS)[number]
 
 export const PLAN_TIERS = ['maintenance', 'pages', 'design'] as const
@@ -38,8 +39,11 @@ export const PLAN_BASE_PRICE: Record<Locale, Record<PlanTier, number>> = {
   'pt-BR': { maintenance: 290, pages: 580, design: 870 },
 }
 
-/** What an app costs on top of the same website tier, on the 1-year term. */
-export const APP_SURCHARGE: Record<Locale, number> = { 'en-US': 100, 'pt-BR': 580 }
+/** What each product costs on top of the same website tier, on the 1-year term. */
+export const PRODUCT_SURCHARGE: Record<Locale, Record<PlanProduct, number>> = {
+  'en-US': { website: 0, app: 100, 'nextjs-app': 200 },
+  'pt-BR': { website: 0, app: 580, 'nextjs-app': 1160 },
+}
 
 /** Month-to-month costs 2× the 1-year-term price. */
 export const MONTH_TO_MONTH_MULTIPLIER = 2
@@ -49,7 +53,7 @@ export const ANNUAL_DISCOUNT_PERCENT = Math.round((1 - 1 / MONTH_TO_MONTH_MULTIP
 
 /** AUTHORITATIVE monthly price in the locale's currency: displayed and charged. */
 export function planPrice(locale: Locale, product: PlanProduct, tier: PlanTier, term: PlanTerm): number {
-  const base = PLAN_BASE_PRICE[locale][tier] + (product === 'app' ? APP_SURCHARGE[locale] : 0)
+  const base = PLAN_BASE_PRICE[locale][tier] + PRODUCT_SURCHARGE[locale][product]
   return term === 'monthly' ? base * MONTH_TO_MONTH_MULTIPLIER : base
 }
 
@@ -71,6 +75,11 @@ const PLAN_TEXT: CopySource<PlanText> = {
       maintenance: C('App'),
       pages: L('App + New Screens', 'App + Novas Telas'),
       design: L('App + Design Changes', 'App + Mudanças de Design'),
+    },
+    'nextjs-app': {
+      maintenance: L('Next.js App', 'App em Next.js'),
+      pages: L('Next.js App + New Screens', 'App em Next.js + Novas Telas'),
+      design: L('Next.js App + Design Changes', 'App em Next.js + Mudanças de Design'),
     },
   },
   terms: {

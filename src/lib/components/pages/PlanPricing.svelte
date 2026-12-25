@@ -3,7 +3,8 @@
    * Website or app subscription plans (user-defined spec); `product` picks which.
    *
    * One switch picks the term: 1-year (default, shown as a discount against the
-   * month-to-month price) or month to month at 2×. Each plan card
+   * month-to-month price) or month to month at 2×. Apps get a second switch for
+   * the framework: Svelte (default) or Next.js at a surcharge. Each plan card
    * starts a monthly Stripe Checkout subscription, server-priced in the page's
    * currency (dollars on en-US, reais on pt-BR). Activated by
    * STRIPE_SECRET_KEY — see docs/stripe-checkout.md.
@@ -28,12 +29,19 @@
   import { words } from '$lib/text'
   import { fetchCheckoutUrl } from '$lib/client/checkout'
 
-  let { locale, product }: { locale: Locale; product: PlanProduct } = $props()
+  /** What a section sells. An app is then built in one of the FRAMEWORKS. */
+  type Offer = 'website' | 'app'
+  const FRAMEWORKS = ['app', 'nextjs-app'] as const satisfies readonly PlanProduct[]
+  type Framework = (typeof FRAMEWORKS)[number]
+  const FRAMEWORK_NAMES: Record<Framework, string> = { app: 'Svelte', 'nextjs-app': 'Next.js' }
+
+  let { locale, product }: { locale: Locale; product: Offer } = $props()
 
   type TierCopy = { desc: string; items: string[] }
   type OfferCopy = { kicker: string; heading: string; lead: string; plans: Record<PlanTier, TierCopy> }
-  type PlanCopy = { products: Record<PlanProduct, OfferCopy> } & Record<
+  type PlanCopy = { products: Record<Offer, OfferCopy> } & Record<
     | 'termLabel'
+    | 'frameworkLabel'
     | 'discountBasis'
     | 'perMonth'
     | 'cta'
@@ -80,7 +88,7 @@
       app: {
         kicker: C('Apps'),
         heading: L('Your app is free with a monthly plan.', 'Seu app é grátis com um plano mensal.'),
-        lead: L('We build your app and keep it running. App plans are separate from website plans.', 'Criamos seu app e o mantemos funcionando. Os planos de app são separados dos planos de site.'),
+        lead: L('We build your app in Svelte and keep it running. Next.js costs more because it is more complex. App plans are separate from website plans.', 'Criamos seu app em Svelte e o mantemos funcionando. Next.js custa mais porque é mais complexo. Os planos de app são separados dos planos de site.'),
         plans: {
           maintenance: {
             desc: L('A free app, plus the maintenance that keeps it running.', 'Um app grátis, com a manutenção que o mantém funcionando.'),
@@ -108,6 +116,7 @@
       },
     },
     termLabel: L('Term', 'Prazo'),
+    frameworkLabel: C('Framework'),
     discountBasis: L('vs month to month', 'em relação ao mês a mês'),
     perMonth: L('Per month', 'Por mês'),
     cta: L('Subscribe with Stripe', 'Assinar com Stripe'),
@@ -121,9 +130,12 @@
   let text = $derived(resolveCopy<PlanCopy>(copy, locale))
   let offer = $derived(text.products[product])
   let term = $state<PlanTerm>('annual')
+  let framework = $state<Framework>('app')
+  let selected = $derived<PlanProduct>(product === 'app' ? framework : product)
+  let nextjsExtra = $derived(planPrice(locale, 'nextjs-app', 'maintenance', term) - planPrice(locale, 'app', 'maintenance', term))
   let submitting = $state<PlanTier | undefined>(undefined)
   let errorMessage = $state<string | undefined>(undefined)
-  // One idempotency key per selection (tier:term), reused across retries: if
+  // One idempotency key per selection (product:tier:term), reused across retries: if
   // the server created the checkout but the response was lost, retrying the
   // SAME plan must reuse the key so Stripe dedupes instead of creating a
   // second payable checkout. A new selection generates a new key.
@@ -148,7 +160,7 @@
     errorMessage = undefined
     submitting = tier
     try {
-      const selection = planExternalReference(product, tier, term)
+      const selection = planExternalReference(selected, tier, term)
       if (selection !== keySelection) {
         idempotencyKey = crypto.randomUUID()
         keySelection = selection
@@ -187,6 +199,16 @@
           {/each}
         </div>
       </div>
+      {#if product === 'app'}
+        <div class="flip-group">
+          <span class="flip-label">{text.frameworkLabel}</span>
+          <div class="flip" role="group" aria-label={text.frameworkLabel}>
+            {#each FRAMEWORKS as f (f)}
+              <button type="button" aria-pressed={framework === f} onclick={() => (framework = f)} disabled={submitting !== undefined}>{FRAMEWORK_NAMES[f]}{#if f === 'nextjs-app'}<span class="plan-off">+{formatPlanPrice(locale, nextjsExtra)}</span>{/if}</button>
+            {/each}
+          </div>
+        </div>
+      {/if}
     </div>
 
     <div class="opt-grid">
@@ -195,8 +217,8 @@
         <article class="opt">
           <h3 class="opt-name">{planName(locale, product, tier)}</h3>
           <p class="opt-price">
-            {#if term === 'annual'}<s class="plan-was">{formatPlanPrice(locale, planPrice(locale, product, tier, 'monthly'))}</s>{/if}
-            {formatPlanPrice(locale, planPrice(locale, product, tier, term))}
+            {#if term === 'annual'}<s class="plan-was">{formatPlanPrice(locale, planPrice(locale, selected, tier, 'monthly'))}</s>{/if}
+            {formatPlanPrice(locale, planPrice(locale, selected, tier, term))}
           </p>
           <p class="opt-per">{text.perMonth} · {planTermName(locale, term)}</p>
           {#if term === 'annual'}<p class="plan-save">-{ANNUAL_DISCOUNT_PERCENT}% {text.discountBasis}</p>{/if}
@@ -204,7 +226,7 @@
           <ul class="opt-list">
             {#each offer.plans[tier].items as item (item)}<li>{item}</li>{/each}
           </ul>
-          <button class="btn btn-solid" type="button" aria-label={`${ctaText}: ${planTitle(locale, product, tier, term)}`} onclick={() => subscribe(tier)} disabled={submitting !== undefined}>
+          <button class="btn btn-solid" type="button" aria-label={`${ctaText}: ${planTitle(locale, selected, tier, term)}`} onclick={() => subscribe(tier)} disabled={submitting !== undefined}>
             {ctaText}
           </button>
         </article>

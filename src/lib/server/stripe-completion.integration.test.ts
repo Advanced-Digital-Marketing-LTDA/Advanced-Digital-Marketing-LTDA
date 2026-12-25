@@ -75,6 +75,7 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
       { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 290, currency: 'brl' },
       { clientReferenceId: 'plan:website:design:monthly', amountTotal: 1740, currency: 'brl' },
       { clientReferenceId: 'plan:app:maintenance:annual', amountTotal: 150 },
+      { clientReferenceId: 'plan:nextjs-app:maintenance:annual', amountTotal: 250 },
       // Opened before these products were retired, paid after.
       { clientReferenceId: 'website-build:website:new', amountTotal: 750 },
       { clientReferenceId: 'website-build:ecommerce:migration', amountTotal: 3000 },
@@ -108,6 +109,7 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
         { clientReferenceId: 'seo-content+conversion-tracking', amountTotal: 900, currency: 'brl' },
         { clientReferenceId: null, amountTotal: 900, currency: 'usd' },
         { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 49, currency: 'usd' },
+        { clientReferenceId: 'plan:nextjs-app:maintenance:annual', amountTotal: 150, currency: 'usd' },
         { clientReferenceId: 'website-build:website:new', amountTotal: 749, currency: 'usd' },
         { clientReferenceId: 'website-build:website:new', amountTotal: 750, currency: 'brl' },
         { clientReferenceId: 'hosting', amountTotal: 59, currency: 'usd' },
@@ -152,6 +154,7 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
         { clientReferenceId: 'seo-content+conversion-tracking', amountTotal: 900, currency: 'brl' },
         { clientReferenceId: null, amountTotal: 900, currency: 'usd' },
         { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 49, currency: 'usd' },
+        { clientReferenceId: 'plan:nextjs-app:maintenance:annual', amountTotal: 150, currency: 'usd' },
         { clientReferenceId: 'website-build:website:new', amountTotal: 749, currency: 'usd' },
         { clientReferenceId: 'website-build:website:new', amountTotal: 750, currency: 'brl' },
         { clientReferenceId: 'hosting', amountTotal: 59, currency: 'usd' },

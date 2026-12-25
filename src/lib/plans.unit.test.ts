@@ -24,6 +24,12 @@ describe('planPrice (user-defined)', () => {
     expect(PLAN_TIERS.map((tier) => planPrice('en-US', 'app', tier, 'monthly'))).toEqual([300, 400, 500])
   })
 
+  it('adds the same surcharge again for a Next.js app', () => {
+    expect(PLAN_TIERS.map((tier) => planPrice('en-US', 'nextjs-app', tier, 'annual'))).toEqual([250, 300, 350])
+    expect(PLAN_TIERS.map((tier) => planPrice('pt-BR', 'nextjs-app', tier, 'annual'))).toEqual([1450, 1740, 2030])
+    expect(PLAN_TIERS.map((tier) => planPrice('en-US', 'nextjs-app', tier, 'monthly'))).toEqual([500, 600, 700])
+  })
+
   it('doubles the price month to month, so the 1-year discount is 50%', () => {
     expect(PLAN_TIERS.map((tier) => planPrice('en-US', 'website', tier, 'monthly'))).toEqual([100, 200, 300])
     expect(PLAN_TIERS.map((tier) => planPrice('pt-BR', 'website', tier, 'monthly'))).toEqual([580, 1160, 1740])
