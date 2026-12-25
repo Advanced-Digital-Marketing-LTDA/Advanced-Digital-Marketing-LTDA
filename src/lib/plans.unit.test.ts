@@ -3,10 +3,10 @@ import { LOCALES } from './locale'
 import {
   ANNUAL_DISCOUNT_PERCENT,
   PLAN_TIERS,
-  PLAN_CURRENCY,
   PLAN_PRODUCTS,
   PLAN_TERMS,
   formatPlanPrice,
+  planCurrency,
   planExternalReference,
   planPrice,
   planPriceForReference,
@@ -40,7 +40,7 @@ describe('planPriceForReference', () => {
 
   it.each(combinations)('prices $product $tier $term in the $locale currency', ({ locale, product, tier, term }) => {
     const reference = planExternalReference(product, tier, term)
-    expect(planPriceForReference(reference, PLAN_CURRENCY[locale])).toBe(planPrice(locale, product, tier, term))
+    expect(planPriceForReference(reference, planCurrency(locale))).toBe(planPrice(locale, product, tier, term))
   })
 
   it('rejects references and currencies this server never creates', () => {

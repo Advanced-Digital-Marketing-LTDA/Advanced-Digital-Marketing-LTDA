@@ -6,7 +6,7 @@ import { StripeError, computeUsdMonthlyQuote, createCheckoutSession, type Create
 import { isValidEmail, stripeCheckoutUrls } from '$lib/server/checkout'
 import { parseJsonBody, resolveClientAddress, rateLimitOrError, upstreamErrorResponse } from '$lib/server/api-route'
 import {
-  PLAN_CURRENCY,
+  planCurrency,
   planExternalReference,
   planForReference,
   planPrice,
@@ -82,7 +82,7 @@ function planCheckout(flow: Extract<ValidPayload, { flow: 'plan' }>): CheckoutDe
   if (!plan) throw new PricingError('invalid_plan', 'Invalid plan selection')
   const { product, tier, term } = plan
   return {
-    currency: PLAN_CURRENCY[locale],
+    currency: planCurrency(locale),
     externalReference: planExternalReference(product, tier, term),
     lineItems: [{ name: planTitle(locale, product, tier, term), unitAmount: planPrice(locale, product, tier, term), quantity: 1 }],
     customerEmail: '',

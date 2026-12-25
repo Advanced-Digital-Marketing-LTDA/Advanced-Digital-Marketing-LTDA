@@ -26,9 +26,9 @@ export type PlanTerm = (typeof PLAN_TERMS)[number]
 /** Lowercase ISO codes, as the Stripe API takes and returns them. */
 export type CheckoutCurrency = 'usd' | 'brl'
 
-export const PLAN_CURRENCY: Record<Locale, CheckoutCurrency> = {
-  'en-US': 'usd',
-  'pt-BR': 'brl',
+/** The currency plans are charged in: reais on pt-BR, dollars on en-US. */
+export function planCurrency(locale: Locale): CheckoutCurrency {
+  return locale === 'pt-BR' ? 'brl' : 'usd'
 }
 
 /** Monthly website price per locale on the 1-year term (before the term multiplier). */
@@ -117,7 +117,7 @@ export function planForReference(reference: unknown): PlanSelection | undefined 
  */
 export function planPriceForReference(reference: string, currency: string | null): number | null {
   const plan = planForReference(reference)
-  const locale = LOCALES.find((candidate) => PLAN_CURRENCY[candidate] === currency)
+  const locale = LOCALES.find((candidate) => planCurrency(candidate) === currency)
   return plan && locale ? planPrice(locale, plan.product, plan.tier, plan.term) : null
 }
 

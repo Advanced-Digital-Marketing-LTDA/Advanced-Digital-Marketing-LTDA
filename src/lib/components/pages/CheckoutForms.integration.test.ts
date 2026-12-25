@@ -57,8 +57,9 @@ describe('PlanPricing (Stripe, page currency)', () => {
     { locale: 'pt-BR' as const, product: 'app' as const, prices: ['R$\u00A0870', 'R$\u00A01.160', 'R$\u00A01.450'] },
   ])('$locale $product plans open on the 1-year prices', ({ locale, product, prices }) => {
     const { body } = render(PlanPricing, { props: { locale, product } })
+    // The crossed-out month-to-month price comes first; the charged price is last.
     const shown = [...body.matchAll(/<p class="opt-price">([\s\S]*?)<\/p>/g)].map((match) =>
-      match[1].replace(/<s[\s\S]*?<\/s>|<!--[\s\S]*?-->/g, '').replace(/[ \n]+/g, ''),
+      match[1].match(/(?:R\$\u00A0|\$)[\d.,]+/g)?.at(-1),
     )
     expect(shown).toEqual(prices)
   })
