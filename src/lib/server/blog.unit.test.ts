@@ -8,6 +8,15 @@ describe('blog rendering', () => {
     expect(['A', 'A', 'A-2'].map((heading) => uniqueHeadingId(heading, used))).toEqual(['a', 'a-2', 'a-2-2'])
   })
 
+  // The blog index features the first article as the newest one.
+  it.each([
+    ['English', BLOG_ARTICLES],
+    ['Portuguese', PT_BLOG_ARTICLES],
+  ])('puts the newest %s article first', (_label, articles) => {
+    const newest = articles.map((article) => article.published).sort((a, b) => b.localeCompare(a))[0]
+    expect(articles[0].published).toBe(newest)
+  })
+
   it('provides heading navigation and reading time', () => {
     for (const article of [...PT_BLOG_ARTICLES, ...BLOG_ARTICLES]) {
       expect(article.readingMinutes).toBeGreaterThan(0)

@@ -10,8 +10,11 @@
   let open = $state(false)
   let hidden = $state(false)
   let svcOpen = $state(false)
+  let atTop = $state(false)
   let pathname = $derived(normalizePath(page.url.pathname))
   let locale = $derived(localeForPath(page.url.pathname))
+  // Blog pages open on a paper background, so the nav is never transparent there.
+  let clear = $derived(atTop && !pathname.split('/').includes('blog'))
   let copy = $derived(CHROME_COPY[locale])
   let localeEmail = $derived(locale === 'pt-BR' ? PORTUGUESE_EMAIL : EMAIL)
   // Keep one canonical page-level navigation on every route. Homepage section
@@ -94,11 +97,13 @@
     document.documentElement.classList.add('nav-enhanced')
     let lastY = window.scrollY
     let frame = 0
+    atTop = lastY <= 24
     const onScroll = () => {
       if (frame) return
       frame = requestAnimationFrame(() => {
         const y = window.scrollY
         const delta = y - lastY
+        atTop = y <= 24
         hidden = y > 140 && delta > 4
         if (delta < -4 || y <= 140) hidden = false
         lastY = y
@@ -124,7 +129,7 @@
 
 <a class="skip-link" href="#main-content">{copy.skipToContent}</a>
 
-<header class="editorial-nav" class:editorial-nav--hidden={hidden && !open}>
+<header class="editorial-nav" class:editorial-nav--hidden={hidden && !open} class:editorial-nav--clear={clear}>
   <div class="editorial-nav__inner">
     <a class="editorial-brand" href={LOCALE_ROUTES.home[locale]} aria-label={`Advanced Digital Marketing LTDA ${copy.navigation.home}`}>
       <span class="editorial-brand__seal font-jp" aria-hidden="true">{JP.seal}</span><span>ADM</span>
@@ -146,6 +151,7 @@
 
     <div class="editorial-nav__actions">
       <LanguageSwitcher />
+      <a class="editorial-nav__cta" href={LOCALE_ROUTES.contact[locale]}>{copy.bookCall}</a>
     </div>
 
     <button type="button" class="editorial-menu-button" aria-expanded={open} aria-controls="mobile-city-menu" bind:this={menuButton} onclick={() => (open = !open)}>
