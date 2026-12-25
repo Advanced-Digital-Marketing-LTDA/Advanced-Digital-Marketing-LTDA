@@ -12,6 +12,7 @@
   } from '$lib/services'
   import { PLAN_TIERS, formatPlanPrice, planName, planPrice } from '$lib/plans'
   import type { Locale } from '$lib/locale'
+  import { L, resolveCopy, type CopySource } from '$lib/localized-copy'
   import { words } from '$lib/text'
   import SubscribeSection from './SubscribeSection.svelte'
   import PlanPricing from './PlanPricing.svelte'
@@ -24,9 +25,7 @@
       heading: 'Every channel, one standard of work.',
       sub: 'Search visibility, paid media, web and AI automation. Subscribe monthly to the mix that fits, or engage per project — monthly subscriptions are billed securely through Stripe.',
       perMonth: 'per month',
-      from: 'From',
       monthly: 'Monthly subscription',
-      annualTerm: 'Monthly subscription · 1-year term',
       quoteOnly: 'Quote only',
       perProject: 'Per project',
       adsLine: '10% of ad spend ($100 min)',
@@ -37,9 +36,7 @@
       heading: 'Todo canal, um padrão de trabalho.',
       sub: 'Visibilidade em busca, mídia paga, web e automação com IA. Assine mensalmente a combinação que faz sentido para você, ou contrate por projeto — o Stripe cobra as assinaturas mensais com segurança.',
       perMonth: 'por mês',
-      from: 'A partir de',
       monthly: 'Assinatura mensal',
-      annualTerm: 'Assinatura mensal · contrato de 1 ano',
       quoteOnly: 'Sob consulta',
       perProject: 'Por projeto',
       adsLine: '10% do investimento (mín. R$ 500)',
@@ -47,7 +44,14 @@
     },
   } as const
 
+  type PlanSummaryCopy = Record<'from' | 'annualTerm', string>
+  const planSummaryCopy: CopySource<PlanSummaryCopy> = {
+    from: L('From', 'A partir de'),
+    annualTerm: L('Monthly subscription · 1-year term', 'Assinatura mensal · contrato de 1 ano'),
+  }
+
   let text = $derived(copy[locale])
+  let planSummary = $derived(resolveCopy<PlanSummaryCopy>(planSummaryCopy, locale))
   const motion = getContext<SiteMotion>(SITE_MOTION)
 
   onMount(() => {
@@ -77,7 +81,7 @@
 
   function packagePrice(id: ServiceId): string | undefined {
     if (id === 'web-development') {
-      return `${text.from} ${formatPlanPrice(locale, planPrice(locale, 'website', 'maintenance', 'annual'))}/${text.perMonth}`
+      return `${planSummary.from} ${formatPlanPrice(locale, planPrice(locale, 'website', 'maintenance', 'annual'))}/${text.perMonth}`
     }
     const subs = SERVICE_SUBSCRIPTIONS[id]
     if (subs.length === 0) return undefined
@@ -130,7 +134,7 @@
             {:else if isQuoteOnly(id)}
               <p class="opt-price">{text.quoteOnly}</p>
             {/if}
-            <p class="opt-per">{id === 'web-development' ? text.annualTerm : displays.length > 0 ? text.monthly : (isQuoteOnly(id) ? text.quoteOnly : text.perProject)}</p>
+            <p class="opt-per">{id === 'web-development' ? planSummary.annualTerm : displays.length > 0 ? text.monthly : (isQuoteOnly(id) ? text.quoteOnly : text.perProject)}</p>
             <p class="opt-desc">{content.sub}</p>
             {#if displays.length > 0}
               <ul class="opt-list">

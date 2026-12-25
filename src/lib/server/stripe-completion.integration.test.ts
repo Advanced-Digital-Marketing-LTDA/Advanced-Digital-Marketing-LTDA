@@ -35,6 +35,14 @@ const paidSession = {
   clientReferenceId: 'seo-content+conversion-tracking',
 }
 
+/** One session per line: "<client_reference_id> <amount> <currency>". */
+function sessionPatches(table: string) {
+  return table.trim().split('\n').map((line) => {
+    const [clientReferenceId, amount, currency] = line.trim().split(' ')
+    return { clientReferenceId, amountTotal: Number(amount), currency }
+  })
+}
+
 describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
   const loadArgs = (query: string, ip = '203.0.113.9') => ({
     url: new URL(`https://example.com${path}${query}`),
@@ -67,25 +75,26 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
   })
 
   it('confirms every server-created catalog package and plan', async () => {
-    const combos = [
-      { clientReferenceId: 'seo-content', amountTotal: 400 },
-      { clientReferenceId: 'backlinks', amountTotal: 600 },
-      { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 50 },
-      { clientReferenceId: 'plan:website:design:monthly', amountTotal: 300 },
-      { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 290, currency: 'brl' },
-      { clientReferenceId: 'plan:website:design:monthly', amountTotal: 1740, currency: 'brl' },
-      { clientReferenceId: 'plan:app:maintenance:annual', amountTotal: 150 },
-      { clientReferenceId: 'plan:nextjs-app:maintenance:annual', amountTotal: 250 },
-      // Opened before these products were retired, paid after.
-      { clientReferenceId: 'website-build:website:new', amountTotal: 750 },
-      { clientReferenceId: 'website-build:ecommerce:migration', amountTotal: 3000 },
-      { clientReferenceId: 'hosting', amountTotal: 60 },
-      { clientReferenceId: 'seo-content+hosting', amountTotal: 460 },
-      { clientReferenceId: 'hosting+paid-search', amountTotal: 260 },
-      { clientReferenceId: 'plan:app:maintenance:annual', amountTotal: 870, currency: 'brl' },
-      { clientReferenceId: 'paid-search', amountTotal: 100 },
-      { clientReferenceId: 'seo-content+meta-ads', amountTotal: 500 },
-    ]
+    // The website-build and hosting rows were opened before those products were
+    // retired and paid after.
+    const combos = sessionPatches(`
+      seo-content 400 usd
+      backlinks 600 usd
+      plan:website:maintenance:annual 50 usd
+      plan:website:design:monthly 300 usd
+      plan:website:maintenance:annual 290 brl
+      plan:website:design:monthly 1740 brl
+      plan:app:maintenance:annual 150 usd
+      plan:nextjs-app:maintenance:annual 250 usd
+      website-build:website:new 750 usd
+      website-build:ecommerce:migration 3000 usd
+      hosting 60 usd
+      seo-content+hosting 460 usd
+      hosting+paid-search 260 usd
+      plan:app:maintenance:annual 870 brl
+      paid-search 100 usd
+      seo-content+meta-ads 500 usd
+    `)
     for (const patch of combos) {
       resetRateLimitBuckets()
       mockGetSession.mockResolvedValue({ ...paidSession, ...patch })
@@ -104,23 +113,25 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     try {
       const mismatches = [
-        { clientReferenceId: 'unrelated:product:1', amountTotal: 900, currency: 'usd' },
-        { clientReferenceId: 'seo-content+conversion-tracking', amountTotal: 899, currency: 'usd' },
-        { clientReferenceId: 'seo-content+conversion-tracking', amountTotal: 900, currency: 'brl' },
         { clientReferenceId: null, amountTotal: 900, currency: 'usd' },
-        { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 49, currency: 'usd' },
-        { clientReferenceId: 'plan:nextjs-app:maintenance:annual', amountTotal: 150, currency: 'usd' },
-        { clientReferenceId: 'website-build:website:new', amountTotal: 749, currency: 'usd' },
-        { clientReferenceId: 'website-build:website:new', amountTotal: 750, currency: 'brl' },
-        { clientReferenceId: 'hosting', amountTotal: 59, currency: 'usd' },
-        { clientReferenceId: 'hosting+hosting', amountTotal: 120, currency: 'usd' },
-        { clientReferenceId: 'hosting+nope', amountTotal: 60, currency: 'usd' },
-        { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 50, currency: 'brl' },
-        { clientReferenceId: 'plan:website:maintenance:annual', amountTotal: 290, currency: 'usd' },
-        { clientReferenceId: 'seo-content+seo-content', amountTotal: 800, currency: 'usd' },
-        { clientReferenceId: 'backlinks+seo-content', amountTotal: 1000, currency: 'usd' },
-        { clientReferenceId: 'paid-search', amountTotal: 99, currency: 'usd' },
-        { clientReferenceId: 'unknown-service', amountTotal: 900, currency: 'usd' },
+        ...sessionPatches(`
+          unrelated:product:1 900 usd
+          seo-content+conversion-tracking 899 usd
+          seo-content+conversion-tracking 900 brl
+          plan:website:maintenance:annual 49 usd
+          plan:nextjs-app:maintenance:annual 150 usd
+          website-build:website:new 749 usd
+          website-build:website:new 750 brl
+          hosting 59 usd
+          hosting+hosting 120 usd
+          hosting+nope 60 usd
+          plan:website:maintenance:annual 50 brl
+          plan:website:maintenance:annual 290 usd
+          seo-content+seo-content 800 usd
+          backlinks+seo-content 1000 usd
+          paid-search 99 usd
+          unknown-service 900 usd
+        `),
       ]
       for (const patch of mismatches) {
         resetRateLimitBuckets()
