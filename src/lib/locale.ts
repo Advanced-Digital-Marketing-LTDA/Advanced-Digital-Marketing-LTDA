@@ -190,6 +190,8 @@ const PORTUGUESE_BLOG_SLUG_FOR: Readonly<Record<string, string>> = {
   'measure-seo-leads-revenue': 'medir-seo-leads-receita',
   'original-evidence-search-visibility': 'evidencias-originais-visibilidade',
   'core-web-vitals-priorities': 'prioridades-core-web-vitals',
+  'when-to-merge-seo-pages': 'quando-consolidar-paginas-seo',
+  'seo-content-refresh-decisions': 'atualizar-conteudo-seo',
 }
 
 /**
@@ -203,6 +205,8 @@ export const BLOG_PAIR_LIVE_FROM: Readonly<Record<string, string>> = {
   'measure-seo-leads-revenue': '2026-12-22',
   'original-evidence-search-visibility': '2026-12-24',
   'core-web-vitals-priorities': '2026-12-26',
+  'when-to-merge-seo-pages': '2026-12-28',
+  'seo-content-refresh-decisions': '2026-12-30',
 }
 
 export const TRANSLATED_BLOG_SLUGS: readonly string[] = Object.keys(PORTUGUESE_BLOG_SLUG_FOR)
@@ -225,9 +229,7 @@ export const PORTUGUESE_ONLY_BLOG_SLUGS: readonly string[] = [
 ]
 
 /** English articles without a Portuguese version: each one moves to TRANSLATED_BLOG_SLUGS once it gets one. */
-export const ENGLISH_ONLY_BLOG_SLUGS: readonly string[] = [
-  'when-to-merge-seo-pages',
-]
+export const ENGLISH_ONLY_BLOG_SLUGS: readonly string[] = []
 
 /** A blog URL split into its path and its slug; the slug is empty for the blog index. */
 type BlogRoute = { path: string; slug: string }
