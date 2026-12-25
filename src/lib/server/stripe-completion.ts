@@ -140,7 +140,7 @@ function claimIfBound(session: CheckoutSessionStatus, kind: string, claim: strin
  * shows the success claim.
  */
 function isSiteStripeSession(session: CheckoutSessionStatus): boolean {
-  if (session.currency === null || session.clientReferenceId === null || session.amountTotal === null) return false
+  if (session.clientReferenceId === null || session.amountTotal === null) return false
   const reference = session.clientReferenceId
 
   const planPrice = planPriceForReference(reference, session.currency)

@@ -7,9 +7,6 @@ import {
   PLAN_PRODUCTS,
   PLAN_TERMS,
   formatPlanPrice,
-  isPlanProduct,
-  isPlanTier,
-  isPlanTerm,
   planExternalReference,
   planPrice,
   planPriceForReference,
@@ -35,22 +32,20 @@ describe('planPrice (user-defined)', () => {
 })
 
 describe('planPriceForReference', () => {
-  it('resolves every reference the server creates to the price it charges', () => {
-    for (const locale of LOCALES) {
-      for (const product of PLAN_PRODUCTS) {
-        for (const tier of PLAN_TIERS) {
-          for (const term of PLAN_TERMS) {
-            expect(planPriceForReference(planExternalReference(product, tier, term), PLAN_CURRENCY[locale])).toBe(
-              planPrice(locale, product, tier, term),
-            )
-          }
-        }
-      }
-    }
+  const combinations = LOCALES.flatMap((locale) =>
+    PLAN_PRODUCTS.flatMap((product) =>
+      PLAN_TIERS.flatMap((tier) => PLAN_TERMS.map((term) => ({ locale, product, tier, term }))),
+    ),
+  )
+
+  it.each(combinations)('prices $product $tier $term in the $locale currency', ({ locale, product, tier, term }) => {
+    const reference = planExternalReference(product, tier, term)
+    expect(planPriceForReference(reference, PLAN_CURRENCY[locale])).toBe(planPrice(locale, product, tier, term))
   })
 
   it('rejects references and currencies this server never creates', () => {
     expect(planPriceForReference('plan:website:pages:annual', 'eur')).toBeNull()
+    expect(planPriceForReference('plan:website:pages:annual', null)).toBeNull()
     for (const reference of [
       '',
       'plan',
@@ -66,18 +61,7 @@ describe('planPriceForReference', () => {
   })
 })
 
-describe('plan guards and formatting', () => {
-  it('accepts only known products, tiers and terms', () => {
-    for (const product of PLAN_PRODUCTS) expect(isPlanProduct(product)).toBe(true)
-    for (const tier of PLAN_TIERS) expect(isPlanTier(tier)).toBe(true)
-    for (const term of PLAN_TERMS) expect(isPlanTerm(term)).toBe(true)
-    for (const value of ['premium', '', 42, null, undefined]) {
-      expect(isPlanProduct(value)).toBe(false)
-      expect(isPlanTier(value)).toBe(false)
-      expect(isPlanTerm(value)).toBe(false)
-    }
-  })
-
+describe('formatPlanPrice', () => {
   it('formats whole prices in the locale currency', () => {
     expect(formatPlanPrice('en-US', 50)).toBe('$50')
     expect(formatPlanPrice('pt-BR', 1160)).toBe('R$\u00A01.160')

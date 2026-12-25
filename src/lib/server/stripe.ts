@@ -120,6 +120,18 @@ function lineItemParams(items: StripeLineItem[], currency: CheckoutCurrency): UR
   return params
 }
 
+/** The form body of a monthly subscription Checkout Session. */
+function sessionParams(input: CreateCheckoutSessionInput): URLSearchParams {
+  const params = lineItemParams(input.lineItems, input.currency)
+  params.set('mode', 'subscription')
+  params.set('success_url', input.successUrl)
+  params.set('cancel_url', input.cancelUrl)
+  params.set('client_reference_id', input.externalReference)
+  if (input.customerEmail) params.set('customer_email', input.customerEmail)
+  if (input.submitMessage) params.set('custom_text[submit][message]', input.submitMessage)
+  return params
+}
+
 async function stripeRequest(path: string, init: RequestInit): Promise<Response> {
   const { secretKey } = readCredentials()
   if (!secretKey) {
@@ -156,13 +168,7 @@ async function readStripeError(response: Response, code: StripeErrorCode): Promi
  * Creates a hosted Checkout Session that bills the line items monthly.
  */
 export async function createCheckoutSession(input: CreateCheckoutSessionInput): Promise<StripeSessionCreated> {
-  const params = lineItemParams(input.lineItems, input.currency)
-  params.set('mode', 'subscription')
-  params.set('success_url', input.successUrl)
-  params.set('cancel_url', input.cancelUrl)
-  params.set('client_reference_id', input.externalReference)
-  if (input.customerEmail) params.set('customer_email', input.customerEmail)
-  if (input.submitMessage) params.set('custom_text[submit][message]', input.submitMessage)
+  const params = sessionParams(input)
 
   const response = await stripeRequest('/v1/checkout/sessions', {
     method: 'POST',

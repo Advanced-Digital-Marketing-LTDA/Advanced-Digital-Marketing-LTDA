@@ -15,6 +15,7 @@
     PLAN_TERMS,
     PLAN_TERM_NAMES,
     formatPlanPrice,
+    planExternalReference,
     planPrice,
     planTermNotice,
     type PlanProduct,
@@ -162,12 +163,12 @@
     errorMessage = undefined
     submitting = tier
     try {
-      const selection = `${product}:${tier}:${term}`
+      const selection = planExternalReference(product, tier, term)
       if (selection !== keySelection) {
         idempotencyKey = crypto.randomUUID()
         keySelection = selection
       }
-      const result = await fetchCheckoutUrl({ flow: 'plan', product, tier, term, idempotencyKey, locale })
+      const result = await fetchCheckoutUrl({ flow: 'plan', plan: selection, idempotencyKey, locale })
       if (!result.ok) {
         errorMessage = errorMessageFor(result.errorCode)
         return

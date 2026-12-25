@@ -12,7 +12,7 @@
  * pt-BR, dollars on en-US. The server always derives the amount from this
  * table; a browser-supplied amount is never accepted.
  */
-import type { Locale } from '$lib/locale'
+import { LOCALES, type Locale } from '$lib/locale'
 
 export const PLAN_PRODUCTS = ['website', 'app'] as const
 export type PlanProduct = (typeof PLAN_PRODUCTS)[number]
@@ -50,18 +50,6 @@ export const ANNUAL_DISCOUNT_PERCENT = Math.round((1 - 1 / MONTH_TO_MONTH_MULTIP
 export function planPrice(locale: Locale, product: PlanProduct, tier: PlanTier, term: PlanTerm): number {
   const base = PLAN_BASE_PRICE[locale][tier] + (product === 'app' ? APP_SURCHARGE[locale] : 0)
   return term === 'monthly' ? base * MONTH_TO_MONTH_MULTIPLIER : base
-}
-
-export function isPlanProduct(value: unknown): value is PlanProduct {
-  return typeof value === 'string' && (PLAN_PRODUCTS as readonly string[]).includes(value)
-}
-
-export function isPlanTier(value: unknown): value is PlanTier {
-  return typeof value === 'string' && (PLAN_TIERS as readonly string[]).includes(value)
-}
-
-export function isPlanTerm(value: unknown): value is PlanTerm {
-  return typeof value === 'string' && (PLAN_TERMS as readonly string[]).includes(value)
 }
 
 /** Plan names per locale (single source for UI and checkout titles). */
@@ -107,17 +95,30 @@ export function planExternalReference(product: PlanProduct, tier: PlanTier, term
   return `plan:${product}:${tier}:${term}`
 }
 
+export type PlanSelection = { product: PlanProduct; tier: PlanTier; term: PlanTerm }
+
+/** Every plan on sale, keyed by its checkout reference. */
+const PLANS_BY_REFERENCE: ReadonlyMap<unknown, PlanSelection> = new Map(
+  PLAN_PRODUCTS.flatMap((product) =>
+    PLAN_TIERS.flatMap((tier) =>
+      PLAN_TERMS.map((term) => [planExternalReference(product, tier, term), { product, tier, term }] as const),
+    ),
+  ),
+)
+
+/** The plan a reference names, or undefined when this server never sells it. */
+export function planForReference(reference: unknown): PlanSelection | undefined {
+  return PLANS_BY_REFERENCE.get(reference)
+}
+
 /**
  * The monthly price a plan reference carries in a currency, or null
  * when this server never creates that combination.
  */
-export function planPriceForReference(reference: string, currency: string): number | null {
-  const [prefix, product, tier, term, ...rest] = reference.split(':')
-  if (prefix !== 'plan' || rest.length > 0) return null
-  if (!isPlanProduct(product) || !isPlanTier(tier) || !isPlanTerm(term)) return null
-  if (currency === PLAN_CURRENCY['en-US']) return planPrice('en-US', product, tier, term)
-  if (currency === PLAN_CURRENCY['pt-BR']) return planPrice('pt-BR', product, tier, term)
-  return null
+export function planPriceForReference(reference: string, currency: string | null): number | null {
+  const plan = planForReference(reference)
+  const locale = LOCALES.find((candidate) => PLAN_CURRENCY[candidate] === currency)
+  return plan && locale ? planPrice(locale, plan.product, plan.tier, plan.term) : null
 }
 
 const brlWholeFormatter = new Intl.NumberFormat('pt-BR', {

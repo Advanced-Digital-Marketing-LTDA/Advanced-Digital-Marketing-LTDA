@@ -7,10 +7,8 @@ import { isValidEmail, stripeCheckoutUrls } from '$lib/server/checkout'
 import { parseJsonBody, resolveClientAddress, rateLimitOrError, upstreamErrorResponse } from '$lib/server/api-route'
 import {
   PLAN_CURRENCY,
-  isPlanProduct,
-  isPlanTier,
-  isPlanTerm,
   planExternalReference,
+  planForReference,
   planPrice,
   planTermNotice,
   planTitle,
@@ -28,7 +26,7 @@ const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9
 
 type ValidPayload =
   | { flow: 'subscription'; email: string; serviceIds: unknown; config: unknown; idempotencyKey: string; locale: Locale }
-  | { flow: 'plan'; product: unknown; tier: unknown; term: unknown; idempotencyKey: string; locale: Locale }
+  | { flow: 'plan'; plan: unknown; idempotencyKey: string; locale: Locale }
 
 type ValidationOutcome = { payload: ValidPayload } | { error: string }
 
@@ -43,7 +41,7 @@ function validatePayload(body: Record<string, unknown>): ValidationOutcome {
   if (!UUID_V4_RE.test(idempotencyKey)) return { error: 'invalid_idempotency_key' }
 
   if (body.flow === 'plan') {
-    return { payload: { flow: 'plan', product: body.product, tier: body.tier, term: body.term, idempotencyKey, locale } }
+    return { payload: { flow: 'plan', plan: body.plan, idempotencyKey, locale } }
   }
   if (body.flow === 'subscription') {
     const email = typeof body.email === 'string' ? body.email.trim() : ''
@@ -78,10 +76,11 @@ function subscriptionCheckout(flow: Extract<ValidPayload, { flow: 'subscription'
 }
 
 function planCheckout(flow: Extract<ValidPayload, { flow: 'plan' }>): CheckoutDetails {
-  const { product, tier, term, locale } = flow
-  if (!isPlanProduct(product) || !isPlanTier(tier) || !isPlanTerm(term)) {
-    throw new PricingError('invalid_plan', 'Invalid plan selection')
-  }
+  const { locale } = flow
+  // The browser names the plan by its checkout reference.
+  const plan = planForReference(flow.plan)
+  if (!plan) throw new PricingError('invalid_plan', 'Invalid plan selection')
+  const { product, tier, term } = plan
   return {
     currency: PLAN_CURRENCY[locale],
     externalReference: planExternalReference(product, tier, term),

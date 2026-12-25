@@ -84,7 +84,7 @@ describe('POST /api/checkout/stripe', () => {
     { locale: 'pt-BR', product: 'app', tier: 'maintenance', term: 'monthly', currency: 'brl', cents: '174000' },
   ])('subscribes to $product $tier ($term) from $locale at $cents $currency cents a month', async ({ locale, product, tier, term, currency, cents }) => {
     // A browser-supplied amount must be ignored.
-    const response = await POST(requestEvent({ flow: 'plan', product, tier, term, idempotencyKey: UUID, locale, amount: 1 }))
+    const response = await POST(requestEvent({ flow: 'plan', plan: `plan:${product}:${tier}:${term}`, idempotencyKey: UUID, locale, amount: 1 }))
     expect(response.status).toBe(200)
     const body = sentBody()
     expect(body.get('mode')).toBe('subscription')
@@ -126,10 +126,10 @@ describe('POST /api/checkout/stripe', () => {
       [{ ...validSubscription, email: 'nope' }, 'invalid_email'],
       [{ ...validSubscription, idempotencyKey: 'not-a-uuid' }, 'invalid_idempotency_key'],
       [{ flow: 'subscription', email: 'a@b.com', serviceIds: [], config: {}, idempotencyKey: UUID, locale: 'en-US' }, 'no_services_selected'],
-      [{ flow: 'plan', product: 'website', tier: 'hovercraft', term: 'annual', idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
-      [{ flow: 'plan', product: 'website', tier: 'pages', term: 'weekly', idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
-      [{ flow: 'plan', product: 'website', tier: 'pages', idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
-      [{ flow: 'plan', product: 'hovercraft', tier: 'pages', term: 'annual', idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
+      [{ flow: 'plan', plan: 'plan:hovercraft:pages:annual', idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
+      [{ flow: 'plan', plan: 'plan:website:pages:weekly', idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
+      [{ flow: 'plan', plan: { toString: 1 }, idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
+      [{ flow: 'plan', idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
       [{ ...validSubscription, locale: 'fr-FR' }, 'invalid_locale'],
       [{ ...validSubscription, locale: 'pt-br' }, 'invalid_locale'],
       [{ ...validSubscription, locale: 'pt' }, 'invalid_locale'],
