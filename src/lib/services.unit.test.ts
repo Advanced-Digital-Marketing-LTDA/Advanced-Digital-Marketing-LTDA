@@ -49,7 +49,7 @@ describe('service page addresses', () => {
     expect(resolveServiceSlug('pt-BR', 'social-media-management')).toBeUndefined()
     expect(serviceForPath('/services/gestao-de-redes-sociais/')).toBeUndefined()
     expect(serviceForPath('/pt-br/servicos/social-media-management/')).toBeUndefined()
-    for (const slug of ['', 'nope', 'media-management']) expect(resolveServiceSlug('en-US', slug), slug).toBeUndefined()
+    for (const slug of ['', 'nope', 'media-management', 'services/geo']) expect(resolveServiceSlug('en-US', slug), slug).toBeUndefined()
   })
 })
 

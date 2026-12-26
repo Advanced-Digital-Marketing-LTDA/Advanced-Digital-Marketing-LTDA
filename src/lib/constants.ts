@@ -1,7 +1,7 @@
 import type { Locale } from './locale'
 import { C, L, resolveCopy, type CopySource } from './localized-copy'
 import { INQUIRY_CTA } from './common-copy'
-import { TECHNICAL_SEO_STEPS, type ServiceId } from './services'
+import { CRM_SUMMARY, TECHNICAL_SEO_STEPS, type ServiceId } from './services'
 
 /**
  * Browser-side bound for the `/api/checkout/stripe` round-trip.
@@ -277,10 +277,7 @@ const CRM_SERVICES_CARD: CopySource<HomeService> = {
   serviceId: C('crm-management'),
   title: L('CRM Management', 'Gestão de CRM'),
   line: L('Free Frappe CRM setup, unlimited changes.', 'Implantação grátis do Frappe CRM, alterações ilimitadas.'),
-  detail: L(
-    'We set up Frappe CRM for free, then manage it for you every month. Changes and configuration are unlimited, and hosting is included in the monthly price.',
-    'Implantamos o Frappe CRM de graça e depois fazemos a gestão todo mês. Alterações e configurações são ilimitadas, e a hospedagem está incluída no preço mensal.',
-  ),
+  detail: CRM_SUMMARY,
   tags: [L('Free setup', 'Implantação grátis'), L('Unlimited changes', 'Alterações ilimitadas'), L('Unlimited configuration', 'Configurações ilimitadas'), L('Hosting included', 'Hospedagem incluída')],
   product: C('crm-management'),
 }

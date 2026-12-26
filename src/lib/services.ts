@@ -692,6 +692,12 @@ const SOCIAL_MEDIA_STEPS: CopySource<ServiceStep[]> = subscriptionSteps(
 
 // ── crm-management ──────────────────────────────────────────────────────────
 
+// Exported: the homepage service card shows the same summary (constants.ts).
+export const CRM_SUMMARY = L(
+  'We set up Frappe CRM for free, then manage it for you every month. Changes and configuration are unlimited, and hosting is included in the monthly price.',
+  'Implantamos o Frappe CRM de graça e depois fazemos a gestão todo mês. Alterações e configurações são ilimitadas, e a hospedagem está incluída no preço mensal.',
+)
+
 const CRM_OPTIONS: CopySource<ServiceOption[]> = [
   {
     jp: C('管理'),
@@ -960,10 +966,7 @@ const CRM_ENTRY: CopySource<ServiceContent> = {
   kicker: L('Service · CRM Management', 'Serviço · Gestão de CRM'),
   promise: L('Free Frappe CRM setup, unlimited changes', 'Implantação grátis do Frappe CRM, alterações ilimitadas'),
   hero: [L('CRM', 'Gestão'), L('management.', 'de CRM.')],
-  sub: L(
-    'We set up Frappe CRM for free, then manage it for you every month. Changes and configuration are unlimited, and hosting is included in the monthly price.',
-    'Implantamos o Frappe CRM de graça e depois fazemos a gestão todo mês. Alterações e configurações são ilimitadas, e a hospedagem está incluída no preço mensal.',
-  ),
+  sub: CRM_SUMMARY,
   optionsHeading: L('Change it as often as you need.', 'Altere quantas vezes precisar.'),
   optionsLead: L(
     'Subscribe for a year or go month to month. We set up your CRM for free.',
@@ -1065,7 +1068,7 @@ export function serviceForPath(pathname: string): ServiceId | undefined {
  * this module — the [slug] loaders call it and raise 404 themselves.
  */
 export function resolveServiceSlug(locale: Locale, slug: string): ServiceId | undefined {
-  return SERVICE_IDS.find((id) => SERVICE_ROUTES[id][locale].endsWith(`/${slug}/`))
+  return SERVICE_IDS.find((id) => SERVICE_ROUTES[id][locale].split('/').at(-2) === slug)
 }
 
 export function serviceNavigation(locale: Locale) {

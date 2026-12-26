@@ -2,9 +2,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import { SITE_MOTION } from '$lib/client/site-motion'
+import { formatPrice } from '$lib/catalog'
 import { LOCALE_ROUTES, LOCALES, type Locale } from '$lib/locale'
 import { withEarlyCancel } from '$lib/plans'
 import { checkoutReturnPath } from '$lib/server/checkout'
+import { packageQuote } from '$lib/server/pricing'
 import { PACKAGE_PRESELECT, type PackagePageId } from '$lib/services'
 import PackageCta from './PackageCta.svelte'
 import PricingPage from './PricingPage.svelte'
@@ -39,6 +41,13 @@ describe.each(LOCALES)('Pricing on %s', (locale) => {
       const href = new URL(buttonHref(locale, service)!, 'https://example.test')
       expect(href.pathname).toBe(LOCALE_ROUTES.pricing[locale])
       expect(tickedAt(locale, href.search), service).toEqual([expected[service]])
+    }
+  })
+
+  it.each(['social-media-management', 'crm-management'] as const)('quotes what checkout charges for %s on each term', (service) => {
+    const { body } = render(PackageCta, { props: { locale, service } })
+    for (const term of ['annual', 'monthly'] as const) {
+      expect(body, term).toContain(formatPrice(locale, packageQuote([service], {}, term, locale).total))
     }
   })
 
