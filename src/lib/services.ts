@@ -630,6 +630,8 @@ const META_STEPS: CopySource<ServiceStep[]> = engagementSteps(
 
 // ── social-media-management ─────────────────────────────────────────────────
 
+const VIDEO_PRICE_CTA = L('Ask for a video price', 'Pedir preço de vídeo')
+
 const SOCIAL_MEDIA_OPTIONS: CopySource<ServiceOption[]> = [
   {
     jp: C('投稿'),
@@ -661,7 +663,7 @@ const SOCIAL_MEDIA_OPTIONS: CopySource<ServiceOption[]> = [
       L('An extra to the monthly price', 'Um extra ao preço mensal'),
       L('Priced on request', 'Preço sob consulta'),
     ],
-    cta: L('Ask for a video price', 'Pedir preço de vídeo'),
+    cta: VIDEO_PRICE_CTA,
     subject: C('Social media video request'),
     topic: L('Social media videos', 'Vídeos para redes sociais'),
     pricingAnchor: null,
@@ -943,7 +945,7 @@ const SOCIAL_MEDIA_ENTRY: CopySource<ServiceContent> = {
     'posts ilimitados e imagens estáticas fazem parte do preço mensal.',
   ),
   steps: SOCIAL_MEDIA_STEPS,
-  auditCta: L('Ask for a video price', 'Pedir preço de vídeo'),
+  auditCta: VIDEO_PRICE_CTA,
   contactHeading: L('Hand us your social media posts.', 'Deixe seus posts com a gente.'),
   contactSub: L(
     'Use the contact form to ask about the service or get a price for a video.',
