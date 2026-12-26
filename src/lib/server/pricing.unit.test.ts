@@ -18,9 +18,9 @@ const ADS_SPEND = {
 describe('packageQuote — totals', () => {
   it.each([
     { locale: 'en-US' as const, term: 'annual', total: 300 },
-    { locale: 'en-US' as const, term: 'monthly', total: 400 },
+    { locale: 'en-US' as const, term: 'monthly', total: 600 },
     { locale: 'pt-BR' as const, term: 'annual', total: 750 },
-    { locale: 'pt-BR' as const, term: 'monthly', total: 1000 },
+    { locale: 'pt-BR' as const, term: 'monthly', total: 1500 },
   ])('prices SEO Content, Backlinks and GEO on $locale ($term) at $total each', ({ locale, term, total }) => {
     for (const id of ['seo-content', 'backlinks', 'geo']) {
       expect(packageQuote([id], {}, term, locale)).toMatchObject({ total, items: [{ id, amount: total }] })
@@ -28,10 +28,19 @@ describe('packageQuote — totals', () => {
   })
 
   it.each([
-    // 300 × 3 + 500 + max(5% of 10000, 100) + max(5% of 3000, 100)
-    { locale: 'en-US' as const, total: 300 * 3 + 500 + 500 + 150 },
-    // 750 × 3 + 1250 + max(5% of 10000, 250) + max(5% of 3000, 250)
-    { locale: 'pt-BR' as const, total: 750 * 3 + 1250 + 500 + 250 },
+    { locale: 'en-US' as const, term: 'annual', total: 100 },
+    { locale: 'en-US' as const, term: 'monthly', total: 200 },
+    { locale: 'pt-BR' as const, term: 'annual', total: 250 },
+    { locale: 'pt-BR' as const, term: 'monthly', total: 500 },
+  ])('prices Conversion Tracking on $locale ($term) at $total', ({ locale, term, total }) => {
+    expect(packageQuote(['conversion-tracking'], {}, term, locale)).toMatchObject({ total, items: [{ amount: total }] })
+  })
+
+  it.each([
+    // 300 × 3 + 100 + max(5% of 10000, 100) + max(5% of 3000, 100)
+    { locale: 'en-US' as const, total: 300 * 3 + 100 + 500 + 150 },
+    // 750 × 3 + 250 + max(5% of 10000, 250) + max(5% of 3000, 250)
+    { locale: 'pt-BR' as const, total: 750 * 3 + 250 + 500 + 250 },
   ])('sums every service on $locale', ({ locale, total }) => {
     const quote = packageQuote(['seo-content', 'backlinks', 'geo', 'conversion-tracking', 'paid-search', 'meta-ads'], ADS_SPEND, 'annual', locale)
     expect(quote.total).toBe(total)
@@ -50,15 +59,16 @@ describe('packageQuote — reference and contract term', () => {
   })
 
   it('states the term only for the services sold on one', () => {
-    const { contract } = packageQuote(['backlinks', 'conversion-tracking'], {}, 'annual', 'en-US')
+    const { contract } = packageQuote(['backlinks', 'conversion-tracking', 'paid-search'], ADS_SPEND, 'annual', 'en-US')
     expect(contract?.term).toBe('annual')
     expect(contract?.notice).toContain('Backlinks')
-    expect(contract?.notice).not.toContain('Conversion Tracking')
+    expect(contract?.notice).toContain('Conversion Tracking')
+    expect(contract?.notice).not.toContain('Google Ads')
     // Only the 1-year term carries the early-cancellation rule to Stripe's page.
     const rule = withEarlyCancel('en-US', 'annual', '')
     expect(contract?.notice).toContain(rule)
     expect(packageQuote(['backlinks'], {}, 'monthly', 'en-US').contract?.notice).not.toContain(rule)
-    expect(packageQuote(['conversion-tracking'], {}, 'annual', 'en-US').contract).toBeUndefined()
+    expect(packageQuote(['paid-search'], ADS_SPEND, 'annual', 'en-US').contract).toBeUndefined()
   })
 
   it('rejects a term the site does not sell', () => {
@@ -192,7 +202,8 @@ describe('packageTotalForReference — checkout binding', () => {
     'seo-content:annual',
     'package:seo-content',
     'package:seo-content:weekly',
-    'package:conversion-tracking:annual',
+    'package:conversion-tracking',
+    'package:paid-search:annual',
     'package:seo-content:annual+backlinks:monthly',
     'package:seo-content:annual+seo-content:annual',
     'package:backlinks:annual+seo-content:annual',

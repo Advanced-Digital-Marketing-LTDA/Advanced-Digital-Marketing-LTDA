@@ -85,10 +85,10 @@ export type CatalogService = {
 /** Monthly price of the SEO and GEO services sold on a term. */
 export const SEO_TERM_PRICING = {
   kind: 'term',
-  monthly: { 'en-US': { annual: 300, monthly: 400 }, 'pt-BR': { annual: 750, monthly: 1000 } },
+  monthly: { 'en-US': { annual: 300, monthly: 600 }, 'pt-BR': { annual: 750, monthly: 1500 } },
 } as const satisfies ServicePricing
 
-/** What the 1-year term saves against month to month on those services, in whole percent. */
+/** What the 1-year term saves against month to month on every service sold on a term, in whole percent. */
 export function termDiscountPercent(locale: Locale): number {
   const { annual, monthly } = SEO_TERM_PRICING.monthly[locale]
   return Math.round((1 - annual / monthly) * 100)
@@ -140,7 +140,7 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
       'pt-BR':
         'Rastreamento de conversões implementado, testado e mantido: auditoria e dicionário de eventos no primeiro mês, depois checagem mensal dos dados, correções e um relatório.',
     },
-    pricing: { kind: 'fixed', monthly: { 'en-US': 500, 'pt-BR': 1250 } },
+    pricing: { kind: 'term', monthly: { 'en-US': { annual: 100, monthly: 200 }, 'pt-BR': { annual: 250, monthly: 500 } } },
     active: true,
   },
   'paid-search': {

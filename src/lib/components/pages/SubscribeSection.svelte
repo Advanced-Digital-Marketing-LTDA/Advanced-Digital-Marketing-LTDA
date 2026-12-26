@@ -54,7 +54,7 @@
 
   const copy = {
     'en-US': {
-      lead: 'Tick the services you want and watch the total change. SEO and GEO cost less on a 1-year contract.',
+      lead: 'Tick the services you want and watch the total change. SEO, GEO and conversion tracking cost less on a 1-year contract.',
       adSpendLabel: 'Monthly ad spend (US$)',
       adSpendHint: `${ADS_FEE['en-US'].rate} of spend, ${ADS_FEE['en-US'].minimum} minimum`,
       perMonth: '/mo',
@@ -66,7 +66,7 @@
       invalidSpend: 'Enter an amount in dollars, like 5000 or 5,000.',
     },
     'pt-BR': {
-      lead: 'Marque os serviços que você quer e veja o total mudar. SEO e GEO custam menos no contrato de 1 ano.',
+      lead: 'Marque os serviços que você quer e veja o total mudar. SEO, GEO e rastreamento de conversões custam menos no contrato de 1 ano.',
       adSpendLabel: 'Investimento mensal em anúncios (R$)',
       adSpendHint: `${ADS_FEE['pt-BR'].rate} do investimento, mínimo de ${ADS_FEE['pt-BR'].minimum}`,
       perMonth: '/mês',

@@ -42,7 +42,7 @@ const STRIPE_SUCCESS_PATHS: Record<Locale, string> = {
 const STRIPE_SESSION_QUERY = '?session_id={CHECKOUT_SESSION_ID}'
 
 /** The pages each checkout section is on. */
-const PLAN_PAGES = [SERVICES_INDEX_ROUTES, SERVICE_ROUTES['web-development']]
+const PLAN_PAGES = [LOCALE_ROUTES.pricing, SERVICES_INDEX_ROUTES, SERVICE_ROUTES['web-development']]
 const SECTION_PAGES: Record<CheckoutSection, readonly Record<Locale, string>[]> = {
   subscribe: [LOCALE_ROUTES.pricing],
   builds: PLAN_PAGES,

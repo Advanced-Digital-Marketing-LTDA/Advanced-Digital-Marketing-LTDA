@@ -79,10 +79,10 @@ describe('POST /api/checkout/stripe', () => {
     expect(url).toBe('https://api.stripe.com/v1/checkout/sessions')
     const body = new URLSearchParams(String(init.body))
     expect(body.get('mode')).toBe('subscription')
-    expect(body.get('client_reference_id')).toBe('package:seo-content:annual+conversion-tracking')
+    expect(body.get('client_reference_id')).toBe('package:seo-content:annual+conversion-tracking:annual')
     expect(body.get('locale')).toBe('en')
     expect(body.get('line_items[0][price_data][unit_amount]')).toBe('30000')
-    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('50000')
+    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('10000')
     expect(body.get('custom_text[submit][message]')).toBeTruthy()
     expect(body.get('line_items[0][price_data][recurring][interval]')).toBe('month')
   })
@@ -125,7 +125,7 @@ describe('POST /api/checkout/stripe', () => {
     expect(body.get('success_url')).toBe('https://advanceddigitalmarketingltda.com/checkout/complete/?session_id={CHECKOUT_SESSION_ID}')
     expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/pricing/#subscribe')
     expect(body.get('line_items[0][price_data][product_data][name]')).toBe('SEO Content (1-year term)')
-    expect(body.get('line_items[1][price_data][product_data][name]')).toBe('Conversion Tracking')
+    expect(body.get('line_items[1][price_data][product_data][name]')).toBe('Conversion Tracking (1-year term)')
   })
 
   it('charges the chosen term and the fee on the ad spend sent', async () => {
@@ -140,20 +140,21 @@ describe('POST /api/checkout/stripe', () => {
     expect(response.status).toBe(200)
     const body = sentBody()
     expect(body.get('client_reference_id')).toBe('package:seo-content:monthly+paid-search')
-    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('40000')
+    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('60000')
     expect(body.get('line_items[1][price_data][unit_amount]')).toBe('61728')
   })
 
   it('names the term on every contract service and saves it on the subscription', async () => {
     await POST(requestEvent({ ...validSubscription, serviceIds: ['geo', 'conversion-tracking'], term: 'monthly' }))
     const body = sentBody()
-    expect(body.get('client_reference_id')).toBe('package:geo:monthly+conversion-tracking')
+    expect(body.get('client_reference_id')).toBe('package:geo:monthly+conversion-tracking:monthly')
     expect(body.get('line_items[0][price_data][product_data][name]')).toBe('GEO (Month to month)')
+    expect(body.get('line_items[1][price_data][product_data][name]')).toBe('Conversion Tracking (Month to month)')
     expect(body.get('subscription_data[metadata][term]')).toBe('monthly')
   })
 
   it('saves no term on a package without a contract service', async () => {
-    await POST(requestEvent({ ...validSubscription, serviceIds: ['conversion-tracking'] }))
+    await POST(requestEvent({ ...validSubscription, serviceIds: ['paid-search'], config: { 'paid-search': { monthlyAdSpend: 0 } } }))
     expect(sentBody().has('subscription_data[metadata][term]')).toBe(false)
   })
 
@@ -163,15 +164,26 @@ describe('POST /api/checkout/stripe', () => {
     expect(await response.json()).toEqual({ checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_1' })
     const body = sentBody()
     expect(body.get('mode')).toBe('subscription')
-    expect(body.get('client_reference_id')).toBe('package:seo-content:annual+conversion-tracking')
+    expect(body.get('client_reference_id')).toBe('package:seo-content:annual+conversion-tracking:annual')
     expect(body.get('locale')).toBe('pt-BR')
     expect(body.get('success_url')).toBe('https://advanceddigitalmarketingltda.com/pt-br/checkout/complete/?session_id={CHECKOUT_SESSION_ID}')
     expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/pt-br/precos/#subscribe')
     expect(body.get('line_items[0][price_data][product_data][name]')).toBe('Conteúdo SEO (Contrato de 1 ano)')
-    expect(body.get('line_items[1][price_data][product_data][name]')).toBe('Rastreamento de Conversões')
+    expect(body.get('line_items[1][price_data][product_data][name]')).toBe('Rastreamento de Conversões (Contrato de 1 ano)')
     expect(body.get('line_items[0][price_data][currency]')).toBe('brl')
     expect(body.get('line_items[0][price_data][unit_amount]')).toBe('75000')
-    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('125000')
+    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('25000')
+  })
+
+  it.each([
+    { locale: 'en-US', page: '/pricing/', section: 'builds', plan: 'plan:website:pages:annual' },
+    { locale: 'en-US', page: '/pricing/', section: 'apps', plan: 'plan:app:pages:annual' },
+    { locale: 'pt-BR', page: '/pt-br/precos/', section: 'builds', plan: 'plan:website:pages:annual' },
+    { locale: 'pt-BR', page: '/pt-br/precos/', section: 'apps', plan: 'plan:app:pages:annual' },
+  ] as const)('sends a buyer who leaves Stripe back to $page#$section', async ({ locale, page, section, plan }) => {
+    const response = await POST(requestEvent({ ...planRequest(locale, plan), page, section }))
+    expect(response.status).toBe(200)
+    expect(sentBody().get('cancel_url')).toBe(`https://advanceddigitalmarketingltda.com${page}#${section}`)
   })
 
   it('rejects invalid flows, terms, return pages and idempotency keys with 400', async () => {
@@ -183,7 +195,7 @@ describe('POST /api/checkout/stripe', () => {
       [{ ...validSubscription, page: 'https://evil.example.com/' }, 'invalid_return_page'],
       [{ ...validSubscription, page: '/pt-br/precos/' }, 'invalid_return_page'],
       [{ ...validSubscription, page: '/services/' }, 'invalid_return_page'],
-      [{ ...planRequest('en-US', 'plan:website:pages:annual'), page: '/pricing/' }, 'invalid_return_page'],
+      [{ ...planRequest('en-US', 'plan:website:pages:annual'), page: '/about/' }, 'invalid_return_page'],
       [{ ...validSubscription, section: 'faq' }, 'invalid_return_page'],
       [{ ...validSubscription, idempotencyKey: 'not-a-uuid' }, 'invalid_idempotency_key'],
       [{ ...validSubscription, serviceIds: [] }, 'no_services_selected'],

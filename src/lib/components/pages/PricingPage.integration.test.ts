@@ -4,6 +4,7 @@ import { render } from 'svelte/server'
 import { SITE_MOTION } from '$lib/client/site-motion'
 import { LOCALE_ROUTES, LOCALES, type Locale } from '$lib/locale'
 import { withEarlyCancel } from '$lib/plans'
+import { checkoutReturnPath } from '$lib/server/checkout'
 import { PACKAGE_PRESELECT, type PackagePageId } from '$lib/services'
 import PackageCta from './PackageCta.svelte'
 import PricingPage from './PricingPage.svelte'
@@ -41,10 +42,21 @@ describe.each(LOCALES)('Pricing on %s', (locale) => {
     }
   })
 
+  it('sells the package, website plans and app plans in sections Stripe can send the buyer back to', () => {
+    const sections = pricingBody(locale, '').split(/(?=<section\b)/).flatMap((html) => {
+      const id = /^<section[^>]*\bid="([^"]+)"/.exec(html)?.[1]
+      return id ? [{ id, buttons: html.match(/<button class="btn btn-solid"/g)?.length }] : []
+    })
+    expect(sections).toEqual([{ id: 'subscribe', buttons: 1 }, { id: 'builds', buttons: 3 }, { id: 'apps', buttons: 3 }])
+    const page = LOCALE_ROUTES.pricing[locale]
+    for (const { id } of sections) expect(checkoutReturnPath(locale, page, id)).toBe(`${page}#${id}`)
+  })
+
   it('states the contract by the pay button only when a service sold on one is ticked', () => {
     const form = (query: string) => /<form class="sub-checkout[\s\S]*?<\/form>/.exec(pricingBody(locale, query))?.[0]
     const rule = withEarlyCancel(locale, 'annual', '')
     expect(form('?preselect=geo')).toContain(rule)
+    expect(form('?preselect=conversion-tracking')).toContain(rule)
     expect(form('?preselect=paid-search')).not.toContain(rule)
   })
 })
