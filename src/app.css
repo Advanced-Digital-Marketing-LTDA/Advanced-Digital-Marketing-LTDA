@@ -841,6 +841,7 @@ img { display: block; max-width: 100%; }
 @media (max-width: 700px) {
   :root { --pad-l: 20px; --pad-r: 20px; }
   body { font-size: 16px; }
+  .site-rail-label { font-size: 0.58rem; letter-spacing: 0.26em; }
   .editorial-nav__inner { min-height: 60px; padding-top: 0.65rem; padding-bottom: 0.65rem; }
   .editorial-brand { font-size: 0.8rem; }
   .editorial-brand__seal { width: 1.55rem; height: 1.55rem; font-size: 0.82rem; }

@@ -3,6 +3,9 @@ import { applyLocaleEdge, geoCountryFromHeaders } from '$lib/locale-edge'
 import { isSensitiveAnalyticsUrl, sensitiveDocumentReferrerPolicy } from '$lib/analytics-privacy'
 import { legacyRedirectResponse } from '$lib/legacy-redirects'
 
+// Must match the opening tag in src/app.html exactly.
+const TEMPLATE_HTML_TAG = '<html lang="en" translate="no">'
+
 export const handle: Handle = async ({ event, resolve }) => {
   const sensitive = isSensitiveAnalyticsUrl(event.url)
   const legacy = legacyRedirectResponse(event.request.method, event.url, sensitive)
@@ -32,7 +35,10 @@ export const handle: Handle = async ({ event, resolve }) => {
   const language = event.url.pathname === '/pt-br' || event.url.pathname.startsWith('/pt-br/') ? 'pt-BR' : 'en'
 
   const response = await resolve(event, {
-    transformPageChunk: ({ html }) => html.replace('<html lang="en" translate="no">', `<html lang="${language}" translate="no">`),
+    transformPageChunk: ({ html }) => {
+      if (!html.includes(TEMPLATE_HTML_TAG)) throw new Error(`src/app.html no longer contains ${TEMPLATE_HTML_TAG}, so the page language cannot be set`)
+      return html.replace(TEMPLATE_HTML_TAG, `<html lang="${language}" translate="no">`)
+    },
   })
   if (sensitive) response.headers.set('Referrer-Policy', sensitiveDocumentReferrerPolicy(event.url))
   // The root HTML depends on the language cookie (307 vs 200 above): if Bunny
