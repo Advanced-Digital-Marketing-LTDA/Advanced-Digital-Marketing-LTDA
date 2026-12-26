@@ -363,10 +363,14 @@ const TECHNICAL_SEO_OPTIONS: CopySource<ServiceOption[]> = [
     name: L('Technical SEO', 'SEO Técnico'),
     ...SEO_TERM_PRICE,
     desc: L(
-      'Four articles each month, planned around your buyers’ questions, with writing, on-page editing, and internal links. Technical fixes are priced separately.',
-      'Quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos. Correções técnicas são cobradas à parte.',
+      'Technical fixes are included. Each month we check your site, rank the problems, and ship fixes in the code. You also get four articles a month, planned around your buyers’ questions, with writing, on-page editing, and internal links.',
+      'As correções técnicas estão incluídas. Todo mês verificamos seu site, priorizamos os problemas e publicamos correções no código. Você também recebe quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos.',
     ),
     items: [
+      L('Technical fixes included', 'Correções técnicas incluídas'),
+      L('Monthly crawl for errors, redirects and indexing problems', 'Rastreamento mensal de erros, redirecionamentos e problemas de indexação'),
+      L('Monthly Core Web Vitals check', 'Verificação mensal de Core Web Vitals'),
+      L('Ranked fix list each month', 'Lista de correções priorizada todo mês'),
       L('4 articles per month', '4 artigos por mês'),
       L('Answer-first page briefs', 'Briefings de página answer-first'),
       L('On-page content written and edited', 'Conteúdo escrito e editado'),

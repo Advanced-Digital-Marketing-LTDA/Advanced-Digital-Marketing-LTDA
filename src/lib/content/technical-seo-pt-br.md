@@ -61,7 +61,7 @@ Duas semanas. No fim, você recebe a lista de correções e o roteiro por escrit
 
 ### A auditoria inclui as correções?
 
-A auditoria entrega o diagnóstico e o plano. Se quiser que a gente faça as correções, enviamos o preço por escrito antes de começar.
+A auditoria entrega o diagnóstico e o plano. Se quiser que a gente faça as correções, enviamos o preço por escrito antes de começar. A assinatura mensal de SEO Técnico já inclui as correções.
 
 ### Vocês trabalham com meu desenvolvedor?
 

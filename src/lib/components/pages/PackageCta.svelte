@@ -16,8 +16,8 @@
     button: L('Build my package', 'Montar meu pacote'),
     leads: {
       'technical-seo': L(
-        `Technical SEO starts at ${termPrice('en-US')} a month, with four articles included. Add backlinks, GEO or ads and see the total before you pay.`,
-        `SEO técnico a partir de ${termPrice('pt-BR')} por mês, com quatro artigos incluídos. Some backlinks, GEO ou anúncios e veja o total antes de pagar.`,
+        `Technical SEO starts at ${termPrice('en-US')} a month, with technical fixes and four articles included. Add backlinks, GEO or ads and see the total before you pay.`,
+        `SEO técnico a partir de ${termPrice('pt-BR')} por mês, com correções técnicas e quatro artigos incluídos. Some backlinks, GEO ou anúncios e veja o total antes de pagar.`,
       ),
       geo: L(
         `GEO starts at ${termPrice('en-US')} a month. Add technical SEO, backlinks or ads and see the total before you pay.`,

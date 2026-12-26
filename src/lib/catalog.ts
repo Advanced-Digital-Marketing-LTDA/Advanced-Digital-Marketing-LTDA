@@ -114,9 +114,9 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
     name: { 'en-US': 'Technical SEO', 'pt-BR': 'SEO Técnico' },
     description: {
       'en-US':
-        'Four articles each month, planned around your buyers’ questions, with writing, on-page editing, and internal links. Technical fixes are priced separately.',
+        'Technical fixes are included. Each month we check your site, rank the problems, and ship fixes in the code. You also get four articles a month, planned around your buyers’ questions, with writing, on-page editing, and internal links.',
       'pt-BR':
-        'Quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos. Correções técnicas são cobradas à parte.',
+        'As correções técnicas estão incluídas. Todo mês verificamos seu site, priorizamos os problemas e publicamos correções no código. Você também recebe quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos.',
     },
     pricing: SEO_TERM_PRICING,
     active: true,
