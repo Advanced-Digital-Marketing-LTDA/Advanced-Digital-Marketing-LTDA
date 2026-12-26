@@ -49,15 +49,15 @@
     </div>
   </section>
 
+  {#if service === 'web-development'}
+    <PlanPricing {locale} product="website" />
+    <PlanPricing {locale} product="app" />
+  {/if}
+
   <ServiceOptions {locale} {service} />
 
   {#if locale === 'pt-BR' && service === 'geo'}
     <GeoServiceDetail contactRoute={contactRoute} />
-  {/if}
-
-  {#if service === 'web-development'}
-    <PlanPricing {locale} product="website" />
-    <PlanPricing {locale} product="app" />
   {/if}
 
   {#if SERVICE_SUBSCRIPTIONS[service].length > 0}
