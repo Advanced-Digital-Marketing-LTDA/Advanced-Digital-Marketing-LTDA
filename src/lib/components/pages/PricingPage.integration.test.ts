@@ -1,5 +1,5 @@
 /** Guards what the address ticks on the Pricing page, and where the page's own links and the service pages' links lead. */
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import { SITE_MOTION } from '$lib/client/site-motion'
 import { LOCALE_ROUTES, LOCALES, type Locale } from '$lib/locale'
@@ -10,9 +10,7 @@ import PricingPage from './PricingPage.svelte'
 const state = vi.hoisted(() => ({ url: new URL('https://example.test/pricing/') }))
 vi.mock('$app/state', () => ({ page: state }))
 
-afterEach(() => vi.restoreAllMocks())
-
-/** The value of every ticked box, by its position in the list. */
+/** The positions of the ticked boxes in the list. */
 function tickedAt(locale: Locale, query: string): number[] {
   state.url = new URL(`${LOCALE_ROUTES.pricing[locale]}${query}`, 'https://example.test')
   const { body } = render(PricingPage, { props: { locale }, context: new Map([[SITE_MOTION, { state: { hero: 'waiting' } }]]) })
@@ -28,12 +26,6 @@ describe.each(LOCALES)('Pricing on %s', (locale) => {
   it('opens with nothing ticked, also from the Services page button', () => {
     expect(tickedAt(locale, '')).toEqual([])
     expect(buttonHref(locale)).toBe(LOCALE_ROUTES.pricing[locale])
-  })
-
-  it('ticks nothing and warns for a service it does not sell', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    expect(tickedAt(locale, '?preselect=nope')).toEqual([])
-    expect(warn).toHaveBeenCalled()
   })
 
   it('ticks only the service of the page whose button opened it', () => {

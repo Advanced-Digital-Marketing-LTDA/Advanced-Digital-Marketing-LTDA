@@ -16,9 +16,9 @@ vi.mock('$app/state', () => ({ page: { url: new URL('https://example.test/pricin
 
 /** Every displayed price cell and the total of a rendered form. */
 function priceCells(body: string): string[] {
-  return [...body.replace(/<!--.*?-->|<s\b.*?<\/s>/gs, '').matchAll(/<span class="sub-price">\s*<b>\s*([^<]*)<\/b>|<div class="sub-total"[^>]*>\s*<span>[^<]*<\/span>\s*<b>([^<]*)</g)].map(
-    (match) => match[1] ?? match[2],
-  )
+  const cells = body.matchAll(/<span class="sub-price">\s*<b>(.*?)<\/b>|<div class="sub-total"[^>]*>\s*<span>[^<]*<\/span>\s*<b>([^<]*)/gs)
+  // The price charged is the last text of its cell, after a struck-through one.
+  return [...cells].map(([, price, total]) => (price ?? total).split('>').slice(-1)[0].trim())
 }
 
 describe('SubscribeSection (Stripe, page currency)', () => {

@@ -19,6 +19,8 @@ import originalEvidenceMarkdown from '../../../docs/Original-Evidence-Search-Vis
 import coreWebVitalsMarkdown from '../../../docs/Core-Web-Vitals-Priorities.md?raw'
 import mergeSeoPagesMarkdown from '../../../docs/When-To-Merge-SEO-Pages.md?raw'
 import contentRefreshMarkdown from '../../../docs/SEO-Content-Refresh-Decisions.md?raw'
+import evaluateSeoPartnerMarkdown from '../../../docs/Evaluate-SEO-Partner.md?raw'
+import localSeoLeadsMarkdown from '../../../docs/Local-SEO-Lead-Measurement.md?raw'
 import paperclipPortuguese from '$lib/content/paperclip-review-pt-br.md?raw'
 import openclawPortuguese from '$lib/content/openclaw-review-coolify-codex-pt-br.md?raw'
 import slopBenchmarkPortuguese from '$lib/content/slop-benchmark-ai-agents-pt-br.md?raw'
@@ -33,6 +35,7 @@ import originalEvidencePortuguese from '$lib/content/evidencias-originais-visibi
 import coreWebVitalsPortuguese from '$lib/content/prioridades-core-web-vitals-pt-br.md?raw'
 import mergeSeoPagesPortuguese from '$lib/content/quando-consolidar-paginas-seo-pt-br.md?raw'
 import contentRefreshPortuguese from '$lib/content/atualizar-conteudo-seo-pt-br.md?raw'
+import evaluateSeoPartnerPortuguese from '$lib/content/avaliar-parceiro-seo-pt-br.md?raw'
 
 export type BlogArticle = {
   slug: string
@@ -198,7 +201,15 @@ export const CONTENT_REFRESH_ARTICLE = createArticle(
   contentRefreshMarkdown, 'seo-content-refresh-decisions', 'Guide', false, 'en-US',
 )
 
-export const BLOG_ARTICLES: readonly BlogArticle[] = [CONTENT_REFRESH_ARTICLE, MERGE_SEO_PAGES_ARTICLE, CORE_WEB_VITALS_ARTICLE, ORIGINAL_EVIDENCE_ARTICLE, MEASURE_SEO_LEADS_REVENUE_ARTICLE, SEARCH_CONSOLE_PRIORITIES_ARTICLE, TRAFFIC_WITHOUT_LEADS_ARTICLE, BILINGUAL_SEO_ARTICLE, VIDEO_BENCHMARK_ARTICLE, SLOP_BENCHMARK_ARTICLE, OPENCLAW_REVIEW_ARTICLE, PAPERCLIP_REVIEW_ARTICLE, CHATGPT_ADS_ARTICLE]
+export const EVALUATE_SEO_PARTNER_ARTICLE = createArticle(
+  evaluateSeoPartnerMarkdown, 'evaluate-seo-partner', 'Guide', false, 'en-US',
+)
+
+export const LOCAL_SEO_LEADS_ARTICLE = createArticle(
+  localSeoLeadsMarkdown, 'local-seo-lead-measurement', 'Guide', false, 'en-US',
+)
+
+export const BLOG_ARTICLES: readonly BlogArticle[] = [LOCAL_SEO_LEADS_ARTICLE, EVALUATE_SEO_PARTNER_ARTICLE, CONTENT_REFRESH_ARTICLE, MERGE_SEO_PAGES_ARTICLE, CORE_WEB_VITALS_ARTICLE, ORIGINAL_EVIDENCE_ARTICLE, MEASURE_SEO_LEADS_REVENUE_ARTICLE, SEARCH_CONSOLE_PRIORITIES_ARTICLE, TRAFFIC_WITHOUT_LEADS_ARTICLE, BILINGUAL_SEO_ARTICLE, VIDEO_BENCHMARK_ARTICLE, SLOP_BENCHMARK_ARTICLE, OPENCLAW_REVIEW_ARTICLE, PAPERCLIP_REVIEW_ARTICLE, CHATGPT_ADS_ARTICLE]
 
 export const PAPERCLIP_REVIEW_PT = createArticle(
   paperclipPortuguese, 'paperclip-review-coolify-codex', 'Review', false, 'pt-BR',
@@ -256,4 +267,8 @@ export const CONTENT_REFRESH_PT = createArticle(
   contentRefreshPortuguese, 'atualizar-conteudo-seo', 'Guide', false, 'pt-BR',
 )
 
-export const PT_BLOG_ARTICLES: readonly BlogArticle[] = [CONTENT_REFRESH_PT, MERGE_SEO_PAGES_PT, CORE_WEB_VITALS_PT, ORIGINAL_EVIDENCE_PT, MEASURE_SEO_LEADS_REVENUE_PT, SEARCH_CONSOLE_PRIORITIES_PT, TRAFFIC_WITHOUT_LEADS_PT, VERIFIABLE_BRAND_FACTS_PT, BILINGUAL_SEO_PT, VIDEO_BENCHMARK_PT, SLOP_BENCHMARK_PT, OPENCLAW_REVIEW_PT, PAPERCLIP_REVIEW_PT, CHATGPT_ADS_PT]
+export const EVALUATE_SEO_PARTNER_PT = createArticle(
+  evaluateSeoPartnerPortuguese, 'avaliar-parceiro-seo', 'Guide', false, 'pt-BR',
+)
+
+export const PT_BLOG_ARTICLES: readonly BlogArticle[] = [EVALUATE_SEO_PARTNER_PT, CONTENT_REFRESH_PT, MERGE_SEO_PAGES_PT, CORE_WEB_VITALS_PT, ORIGINAL_EVIDENCE_PT, MEASURE_SEO_LEADS_REVENUE_PT, SEARCH_CONSOLE_PRIORITIES_PT, TRAFFIC_WITHOUT_LEADS_PT, VERIFIABLE_BRAND_FACTS_PT, BILINGUAL_SEO_PT, VIDEO_BENCHMARK_PT, SLOP_BENCHMARK_PT, OPENCLAW_REVIEW_PT, PAPERCLIP_REVIEW_PT, CHATGPT_ADS_PT]

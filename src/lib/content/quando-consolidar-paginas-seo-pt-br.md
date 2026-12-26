@@ -1,7 +1,7 @@
 ---
 title: "Canibalização de palavras-chave: quando consolidar páginas"
 meta_title: "Canibalização de palavras-chave: quando consolidar páginas"
-meta_description: "Canibalização de palavras-chave: veja quando duas páginas disputam a mesma busca e decida se vale manter, diferenciar, consolidar ou retirar."
+meta_description: "Só há canibalização de palavras-chave quando duas páginas têm a mesma tarefa. Compare cliques e contatos e decida: manter, diferenciar, consolidar ou retirar."
 published: "2026-12-28"
 updated: "2026-12-28"
 ---
@@ -52,7 +52,7 @@ Compare as duas páginas com os mesmos dados e no mesmo período, e olhe primeir
 | Orçamentos, conversas no WhatsApp e vendas | Ferramenta de analytics e CRM | Qual página traz negócio |
 | Canônica escolhida pelo Google | Inspeção de URL no Search Console | Se o Google já trata uma página como cópia da outra |
 
-A canônica costuma encurtar a discussão. Segundo a [documentação do Google sobre canonicalização](https://developers.google.com/search/docs/crawling-indexing/canonicalization), o buscador agrupa páginas com conteúdo principal igual ou muito parecido e escolhe como canônica a que considera mais completa e útil. Se a Inspeção de URL mostra que o Google escolheu a outra página do par, ele já trata as duas como duplicadas, e a consolidação oficializa essa escolha.
+A canônica escolhida pelo Google costuma encurtar a discussão. Segundo a [documentação do Google sobre canonicalização](https://developers.google.com/search/docs/crawling-indexing/canonicalization), o buscador agrupa páginas com conteúdo principal igual ou muito parecido e escolhe como canônica a que considera mais completa e útil. Se a Inspeção de URL mostra que o Google escolheu a outra página do par, ele já trata as duas como duplicadas, e a consolidação oficializa essa escolha.
 
 Um guia de preços com muitas visitas e nenhum pedido de orçamento pode valer menos do que uma página de serviço com poucas visitas e a agenda cheia. Se você ainda não sabe de qual página vem cada contato, comece por [medir SEO por leads qualificados e receita](/pt-br/blog/medir-seo-leads-receita/).
 
@@ -82,7 +82,7 @@ As empresas, URLs e observações abaixo foram inventadas para a demonstração.
 | 01/12/2026 | A | instalação de ar-condicionado, instalar ar-condicionado preço | Tarefas diferentes; a página de serviço inicia a maioria das conversas; o Google mantém cada página como canônica | Diferenciar e manter | Reescrever a abertura do guia em torno de preço e do que muda o valor; criar link do guia para o pedido de orçamento | 01/03/2027 |
 | 01/12/2026 | B | como abrir mei, abrir mei passo a passo | Mesma tarefa; a primeira página tem mais links e cliques; o Google escolheu a primeira como canônica | Consolidar na primeira | Levar as telas e os passos novos para a primeira; redirecionamento 301 da segunda para a primeira; corrigir links internos; tirar a segunda do sitemap | 01/03/2027 |
 
-## Como preservar o conteúdo, os links e o histórico de redirecionamentos
+## Como consolidar páginas sem perder conteúdo, links e histórico
 
 Leve o conteúdo útil para a página que fica, redirecione a URL antiga de forma permanente, corrija os links internos e guarde os números de antes. A página que fica precisa sair melhor do que as duas originais. Siga esta ordem:
 
@@ -109,8 +109,10 @@ Revise a página que ficou em 30, 60 e 90 dias e ajuste o prazo ao seu ciclo de 
 
 **Como saber se a consolidação de páginas funcionou?** Compare os números salvos antes da mudança, somando as duas páginas, com os da página que ficou, em um período fechado de mesma duração. Olhe os cliques nas buscas em comum, a canônica escolhida pelo Google e os contatos gerados.
 
-**De quanto em quanto tempo devo procurar páginas repetidas?** Procure antes de aprovar uma pauta nova, depois de reformular o site e a cada trimestre se você publica toda semana.
+**Consolidar páginas melhora o posicionamento no Google?** Não há garantia. A consolidação reúne em uma URL o conteúdo e os links que estavam divididos, mas outras mudanças do período também mexem nos números. Compare com os dados salvos antes da mudança.
+
+**De quanto em quanto tempo devo procurar canibalização de palavras-chave?** Procure antes de aprovar uma pauta nova, depois de reformular o site e a cada trimestre se você publica toda semana.
 
 ## Próximo passo
 
-Quer saber quais páginas do seu site disputam a mesma busca e o que fazer com cada uma? [Comece pela nossa auditoria de SEO técnico](/pt-br/servicos/technical-seo/). Se a sua agência precisa de um parceiro para consolidar conteúdo em sites de clientes, [fale com a gente sobre o projeto](/pt-br/contato/).
+Quer saber quais páginas do seu site disputam a mesma busca e o que fazer com cada uma? [Comece pela nossa auditoria de SEO técnico](/pt-br/servicos/technical-seo/). Se a sua agência precisa de um parceiro para consolidar conteúdo em sites de clientes, [fale com a gente sobre um projeto de consolidação](/pt-br/contato/).
