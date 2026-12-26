@@ -35,9 +35,13 @@
         `Social media management costs ${termPrice('en-US')} a month on a 1-year contract, or ${termPrice('en-US', 'monthly')} month to month. Add SEO, GEO or ads and see the total before you pay.`,
         `A gestão de redes sociais custa ${termPrice('pt-BR')} por mês no contrato de 1 ano ou ${termPrice('pt-BR', 'monthly')} mês a mês. Some SEO, GEO ou anúncios e veja o total antes de pagar.`,
       ),
+      'crm-management': L(
+        `CRM management costs ${termPrice('en-US')} a month on a 1-year contract, or ${termPrice('en-US', 'monthly')} month to month. Add SEO, GEO or ads and see the total before you pay.`,
+        `A gestão de CRM custa ${termPrice('pt-BR')} por mês no contrato de 1 ano ou ${termPrice('pt-BR', 'monthly')} mês a mês. Some SEO, GEO ou anúncios e veja o total antes de pagar.`,
+      ),
       services: L(
-        'Choose from SEO, GEO, conversion tracking, ads management and social media management, and see the total before you pay.',
-        'Escolha entre SEO, GEO, rastreamento de conversões, gestão de anúncios e gestão de redes sociais, e veja o total antes de pagar.',
+        'Choose from SEO, GEO, conversion tracking, ads management, social media management and CRM management, and see the total before you pay.',
+        'Escolha entre SEO, GEO, rastreamento de conversões, gestão de anúncios, gestão de redes sociais e gestão de CRM, e veja o total antes de pagar.',
       ),
     },
   }

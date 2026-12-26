@@ -100,6 +100,7 @@ describe('service option CTA anchors', () => {
     { service: 'technical-seo' as const, subject: 'Backlinks request', id: 'backlinks' },
     { service: 'geo' as const, subject: 'Visibility retainer inquiry', id: 'geo' },
     { service: 'social-media-management' as const, subject: 'Social media management request', id: 'social-media-management' },
+    { service: 'crm-management' as const, subject: 'CRM management request', id: 'crm-management' },
   ])('opens Pricing with only $id ticked', ({ service, subject, id }) => {
     for (const locale of ['en-US', 'pt-BR'] as const) {
       const content = SERVICE_CONTENT[locale][service]

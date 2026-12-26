@@ -20,7 +20,7 @@ function pricingBody(locale: Locale, query: string): string {
 /** The positions of the ticked boxes in the list. */
 function tickedAt(locale: Locale, query: string): number[] {
   const boxes = [...pricingBody(locale, query).matchAll(/<input[^>]*type="checkbox"[^>]*>/g)].map(([box]) => /\schecked(?:[\s>=]|$)/.test(box))
-  expect(boxes).toHaveLength(7)
+  expect(boxes).toHaveLength(8)
   return boxes.flatMap((checked, i) => (checked ? [i] : []))
 }
 
@@ -34,7 +34,7 @@ describe.each(LOCALES)('Pricing on %s', (locale) => {
   })
 
   it('ticks only the service of the page whose button opened it', () => {
-    const expected: Record<PackagePageId, number> = { 'technical-seo': 0, geo: 2, 'paid-search': 4, 'meta-ads': 5, 'social-media-management': 6 }
+    const expected: Record<PackagePageId, number> = { 'technical-seo': 0, geo: 2, 'paid-search': 4, 'meta-ads': 5, 'social-media-management': 6, 'crm-management': 7 }
     for (const service of Object.keys(PACKAGE_PRESELECT) as PackagePageId[]) {
       const href = new URL(buttonHref(locale, service)!, 'https://example.test')
       expect(href.pathname).toBe(LOCALE_ROUTES.pricing[locale])

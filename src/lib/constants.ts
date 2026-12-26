@@ -272,6 +272,19 @@ const SOCIAL_MEDIA_SERVICES_CARD: CopySource<HomeService> = {
   product: C('social-media-management'),
 }
 
+const CRM_SERVICES_CARD: CopySource<HomeService> = {
+  jp: C('顧客'),
+  serviceId: C('crm-management'),
+  title: L('CRM Management', 'Gestão de CRM'),
+  line: L('Free Frappe CRM setup, unlimited changes.', 'Implantação grátis do Frappe CRM, alterações ilimitadas.'),
+  detail: L(
+    'We set up Frappe CRM for free, then manage it for you every month. Changes and configuration are unlimited, and hosting is included in the monthly price.',
+    'Implantamos o Frappe CRM de graça e depois fazemos a gestão todo mês. Alterações e configurações são ilimitadas, e a hospedagem está incluída no preço mensal.',
+  ),
+  tags: [L('Free setup', 'Implantação grátis'), L('Unlimited changes', 'Alterações ilimitadas'), L('Unlimited configuration', 'Configurações ilimitadas'), L('Hosting included', 'Hospedagem incluída')],
+  product: C('crm-management'),
+}
+
 type HomepageStepCopy = readonly [CopySource<string>, CopySource<string>]
 
 function numberedHomepageSteps(...steps: HomepageStepCopy[]): CopySource<HomeStep[]> {
@@ -339,7 +352,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     servicesHeading: L('What we do', 'O que fazemos'),
     serviceCta: L('Start with this service', 'Começar com este serviço'),
     serviceFullPage: L('See the full page for', 'Veja a página completa de'),
-    services: [SEO_SERVICES_CARD, GEO_SERVICES_CARD, WEB_DEVELOPMENT_SERVICES_CARD, PAID_SEARCH_SERVICES_CARD, META_ADS_SERVICES_CARD, SOCIAL_MEDIA_SERVICES_CARD],
+    services: [SEO_SERVICES_CARD, GEO_SERVICES_CARD, WEB_DEVELOPMENT_SERVICES_CARD, PAID_SEARCH_SERVICES_CARD, META_ADS_SERVICES_CARD, SOCIAL_MEDIA_SERVICES_CARD, CRM_SERVICES_CARD],
     processLabel: L('Process', 'Processo'),
     processHeading: L('How it runs', 'Do primeiro contato ao crescimento'),
     // The English homepage reuses the service engagement flow; the Portuguese

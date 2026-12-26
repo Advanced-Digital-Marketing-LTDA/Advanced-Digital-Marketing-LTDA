@@ -22,6 +22,7 @@ export const CATALOG_SERVICE_IDS = [
   'paid-search',
   'meta-ads',
   'social-media-management',
+  'crm-management',
   'ai-automation',
 ] as const
 export type CatalogServiceId = (typeof CATALOG_SERVICE_IDS)[number]
@@ -83,7 +84,7 @@ export type CatalogService = {
   active: boolean
 }
 
-/** Monthly price of the SEO, GEO and social media services sold on a term. */
+/** Monthly price of the SEO, GEO, social media and CRM services sold on a term. */
 export const SEO_TERM_PRICING = {
   kind: 'term',
   monthly: { 'en-US': { annual: 300, monthly: 600 }, 'pt-BR': { annual: 750, monthly: 1500 } },
@@ -93,6 +94,11 @@ export const SEO_TERM_PRICING = {
 export function termDiscountPercent(locale: Locale): number {
   const { annual, monthly } = SEO_TERM_PRICING.monthly[locale]
   return Math.round((1 - annual / monthly) * 100)
+}
+
+/** An active service sold at the SEO term price. */
+function seoTermService(id: CatalogServiceId, name: Record<Locale, string>, description: Record<Locale, string>): CatalogService {
+  return { id, name, description, pricing: SEO_TERM_PRICING, active: true }
 }
 
 export const SERVICES: Record<CatalogServiceId, CatalogService> = {
@@ -168,18 +174,22 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
     pricing: { kind: 'ads-spend' },
     active: true,
   },
-  'social-media-management': {
-    id: 'social-media-management',
-    name: { 'en-US': 'Social Media Management', 'pt-BR': 'Gestão de Redes Sociais' },
-    description: {
-      'en-US':
-        'Unlimited post creation and management. Still images are included, and videos are priced separately.',
-      'pt-BR':
-        'Criação e gestão ilimitadas de posts. Imagens estáticas estão incluídas, e vídeos são cobrados à parte.',
+  'social-media-management': seoTermService(
+    'social-media-management',
+    { 'en-US': 'Social Media Management', 'pt-BR': 'Gestão de Redes Sociais' },
+    {
+      'en-US': 'Unlimited post creation and management. Still images are included, and videos are priced separately.',
+      'pt-BR': 'Criação e gestão ilimitadas de posts. Imagens estáticas estão incluídas, e vídeos são cobrados à parte.',
     },
-    pricing: SEO_TERM_PRICING,
-    active: true,
-  },
+  ),
+  'crm-management': seoTermService(
+    'crm-management',
+    { 'en-US': 'CRM Management', 'pt-BR': 'Gestão de CRM' },
+    {
+      'en-US': 'Free Frappe CRM setup, then monthly management with unlimited changes and configuration. Hosting is included.',
+      'pt-BR': 'Implantação grátis do Frappe CRM e gestão mensal com alterações e configurações ilimitadas. Hospedagem incluída.',
+    },
+  ),
   'ai-automation': {
     id: 'ai-automation',
     name: { 'en-US': 'AI Automation', 'pt-BR': 'Automação com IA' },

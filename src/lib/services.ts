@@ -4,7 +4,7 @@ import { SEO_TERM_PRICING, formatPrice, getService, isSubscribable, type Catalog
 import { C, L, resolveCopy, type CopySource } from './localized-copy'
 import { INQUIRY_CTA } from './common-copy'
 
-export const SERVICE_IDS = ['technical-seo', 'geo', 'web-development', 'paid-search', 'meta-ads', 'social-media-management', 'ai-automation'] as const
+export const SERVICE_IDS = ['technical-seo', 'geo', 'web-development', 'paid-search', 'meta-ads', 'social-media-management', 'crm-management', 'ai-automation'] as const
 export type ServiceId = (typeof SERVICE_IDS)[number]
 
 export type ServiceOption = {
@@ -109,13 +109,14 @@ export const SERVICE_ROUTES: Record<ServiceId, Record<Locale, string>> = {
   'paid-search': { 'en-US': '/services/paid-search/', 'pt-BR': '/pt-br/servicos/paid-search/' },
   'meta-ads': { 'en-US': '/services/meta-ads/', 'pt-BR': '/pt-br/servicos/meta-ads/' },
   'social-media-management': { 'en-US': '/services/social-media-management/', 'pt-BR': '/pt-br/servicos/gestao-de-redes-sociais/' },
+  'crm-management': { 'en-US': '/services/crm-management/', 'pt-BR': '/pt-br/servicos/gestao-de-crm/' },
   'ai-automation': { 'en-US': '/services/ai-automation/', 'pt-BR': '/pt-br/servicos/ai-automation/' },
 }
 
 /**
  * Maps each site service page to the subscription-catalog services its card on
- * the Services page lists. Empty arrays mean the card lists none (GEO's and
- * social media management's own price opens the card, websites and apps list their plans — see plans.ts — and
+ * the Services page lists. Empty arrays mean the card lists none (the own
+ * price of GEO, social media and CRM management opens the card, websites and apps list their plans — see plans.ts — and
  * AI automation is quote-only).
  */
 export const SERVICE_SUBSCRIPTIONS: Record<ServiceId, CatalogServiceId[]> = {
@@ -125,6 +126,7 @@ export const SERVICE_SUBSCRIPTIONS: Record<ServiceId, CatalogServiceId[]> = {
   'paid-search': ['paid-search'],
   'meta-ads': ['meta-ads'],
   'social-media-management': [],
+  'crm-management': [],
   'ai-automation': [],
 }
 
@@ -135,6 +137,7 @@ export const PACKAGE_PRESELECT = {
   'paid-search': 'paid-search',
   'meta-ads': 'meta-ads',
   'social-media-management': 'social-media-management',
+  'crm-management': 'crm-management',
 } as const satisfies Partial<Record<ServiceId, CatalogServiceId>>
 export type PackagePageId = keyof typeof PACKAGE_PRESELECT
 
@@ -205,6 +208,13 @@ const SERVICE_META_SOURCE: CopySource<Record<ServiceId, ServiceMeta>> = {
       `Gestão de redes sociais com posts ilimitados por ${formatPrice('pt-BR', SEO_TERM_PRICING.monthly['pt-BR'].annual)} por mês no contrato de 1 ano. Imagens estáticas incluídas. Vídeos cobrados à parte.`,
     ),
   },
+  'crm-management': {
+    title: L('CRM Management: Free Frappe CRM Setup | ADM', 'Gestão de CRM: Frappe CRM com Implantação Grátis | ADM'),
+    description: L(
+      `CRM management for ${formatPrice('en-US', SEO_TERM_PRICING.monthly['en-US'].annual)} a month on a 1-year contract. We set up Frappe CRM for free. Unlimited changes and configuration. Hosting included.`,
+      `Gestão de CRM por ${formatPrice('pt-BR', SEO_TERM_PRICING.monthly['pt-BR'].annual)} por mês no contrato de 1 ano. Implantamos o Frappe CRM de graça. Alterações e configurações ilimitadas. Hospedagem incluída.`,
+    ),
+  },
   'ai-automation': {
     title: L('Advanced Digital Marketing LTDA | AI Automation', 'Advanced Digital Marketing LTDA | Automação com IA'),
     description: L(
@@ -273,12 +283,47 @@ function engagementSteps(
 /** An audit, sold once and delivered in two weeks. */
 const AUDIT_PRICE = { priceBRL: 250, per: SHARED.perTwoWeeks } as const
 
-/** The SEO, GEO and social media services sold on a term: the card shows the 1-year price, with the
+/** The SEO, GEO, social media and CRM services sold on a term: the card shows the 1-year price, with the
  *  month-to-month price under it. */
 const SEO_TERM_PRICE = {
   priceBRL: SEO_TERM_PRICING.monthly['pt-BR'].annual,
   monthToMonthBRL: SEO_TERM_PRICING.monthly['pt-BR'].monthly,
   per: SHARED.perMonthOneYear,
+} as const
+
+/** Work priced on request. */
+const QUOTE_ONLY = { priceBRL: null, priceLabel: L('Quote only', 'Sob consulta') } as const
+
+/** A service sold only as a subscription, at the SEO term price. The button opens Pricing with it ticked. */
+const SUBSCRIPTION_OPTION = { ...SEO_TERM_PRICE, cta: L('Subscribe', 'Assinar') } as const
+
+type StepCopy = readonly [jp: string, titleEn: string, titlePt: string, textEn: string, textPt: string]
+
+/** Subscribe on the Pricing page, then the service's own steps. */
+function subscriptionSteps(nameEn: string, namePt: string, ...steps: StepCopy[]): CopySource<ServiceStep[]> {
+  const subscribe: StepCopy = [
+    '契約',
+    'Subscribe',
+    'Assinatura',
+    `Tick ${nameEn} on the Pricing page, choose a 1-year contract or month to month, and pay with Stripe.`,
+    `Marque ${namePt} na página de Preços, escolha o contrato de 1 ano ou o mês a mês e pague pelo Stripe.`,
+  ]
+  return [subscribe, ...steps].map(([jp, titleEn, titlePt, textEn, textPt]) => ({
+    jp: C(jp),
+    title: L(titleEn, titlePt),
+    text: L(textEn, textPt),
+  }))
+}
+
+/** The page copy every service sold only as a subscription shares. */
+const SUBSCRIPTION_ENTRY = {
+  optionsLabel: SHARED.optionsLabel,
+  optionsNoteStrong: L('On either term:', 'Nas duas modalidades:'),
+  processLabel: SHARED.processLabel,
+  processHeading: SHARED.processHeading,
+  contactLabel: SHARED.contactLabel,
+  bookCall: SHARED.bookCall,
+  seeOptions: SHARED.seeOptions,
 } as const
 
 /** A fixed-price retainer. The CTA goes to the contact form with its subject,
@@ -589,7 +634,7 @@ const SOCIAL_MEDIA_OPTIONS: CopySource<ServiceOption[]> = [
   {
     jp: C('投稿'),
     name: L('Social Media Management', 'Gestão de Redes Sociais'),
-    ...SEO_TERM_PRICE,
+    ...SUBSCRIPTION_OPTION,
     desc: L(
       'We create and manage your posts for one monthly price, however many you need.',
       'Criamos e gerenciamos seus posts por um preço mensal, na quantidade de que você precisar.',
@@ -599,7 +644,6 @@ const SOCIAL_MEDIA_OPTIONS: CopySource<ServiceOption[]> = [
       L('Unlimited post management', 'Gestão ilimitada de posts'),
       L('Still images at no extra cost', 'Imagens estáticas sem custo extra'),
     ],
-    cta: L('Subscribe', 'Assinar'),
     subject: C('Social media management request'),
     topic: L('Social media management', 'Gestão de redes sociais'),
     preselect: C('social-media-management'),
@@ -607,8 +651,7 @@ const SOCIAL_MEDIA_OPTIONS: CopySource<ServiceOption[]> = [
   {
     jp: C('動画'),
     name: L('Videos', 'Vídeos'),
-    priceBRL: null,
-    priceLabel: L('Quote only', 'Sob consulta'),
+    ...QUOTE_ONLY,
     per: L('Priced separately', 'Cobrado à parte'),
     desc: L(
       'Tell us about the video you want in the contact form, and we will send you a price.',
@@ -625,40 +668,68 @@ const SOCIAL_MEDIA_OPTIONS: CopySource<ServiceOption[]> = [
   },
 ]
 
-const SOCIAL_MEDIA_STEPS: CopySource<ServiceStep[]> = [
+const SOCIAL_MEDIA_STEPS: CopySource<ServiceStep[]> = subscriptionSteps(
+  'Social Media Management',
+  'Gestão de Redes Sociais',
+  [
+    '制作', 'Create', 'Criação',
+    'We create your posts, with no limit on how many. Still images are included.',
+    'Criamos seus posts, sem limite de quantidade. As imagens estáticas estão incluídas.',
+  ],
+  [
+    '運用', 'Manage', 'Gestão',
+    'We manage your posts too, and your monthly price stays the same however many there are.',
+    'Também gerenciamos seus posts, e o preço mensal é o mesmo em qualquer quantidade.',
+  ],
+  [
+    '動画', 'Add videos', 'Vídeos',
+    'When you want a video, ask through the contact form. We price it separately from your subscription.',
+    'Quando quiser um vídeo, peça pelo formulário de contato. O preço é separado da sua assinatura.',
+  ],
+)
+
+// ── crm-management ──────────────────────────────────────────────────────────
+
+const CRM_OPTIONS: CopySource<ServiceOption[]> = [
   {
-    jp: C('契約'),
-    title: L('Subscribe', 'Assinatura'),
-    text: L(
-      'Tick Social Media Management on the Pricing page, choose a 1-year contract or month to month, and pay with Stripe.',
-      'Marque Gestão de Redes Sociais na página de Preços, escolha o contrato de 1 ano ou o mês a mês e pague pelo Stripe.',
+    jp: C('管理'),
+    name: L('CRM Management', 'Gestão de CRM'),
+    ...SUBSCRIPTION_OPTION,
+    desc: L(
+      'We set up Frappe CRM for free, then host it and manage it for one monthly price.',
+      'Implantamos o Frappe CRM de graça, depois hospedamos e gerenciamos por um preço mensal.',
     ),
-  },
-  {
-    jp: C('制作'),
-    title: L('Create', 'Criação'),
-    text: L(
-      'We create your posts, with no limit on how many. Still images are included.',
-      'Criamos seus posts, sem limite de quantidade. As imagens estáticas estão incluídas.',
-    ),
-  },
-  {
-    jp: C('運用'),
-    title: L('Manage', 'Gestão'),
-    text: L(
-      'We manage your posts too, and your monthly price stays the same however many there are.',
-      'Também gerenciamos seus posts, e o preço mensal é o mesmo em qualquer quantidade.',
-    ),
-  },
-  {
-    jp: C('動画'),
-    title: L('Add videos', 'Vídeos'),
-    text: L(
-      'When you want a video, ask through the contact form. We price it separately from your subscription.',
-      'Quando quiser um vídeo, peça pelo formulário de contato. O preço é separado da sua assinatura.',
-    ),
+    items: [
+      L('Free Frappe CRM setup', 'Implantação grátis do Frappe CRM'),
+      L('Unlimited changes', 'Alterações ilimitadas'),
+      L('Unlimited configuration', 'Configurações ilimitadas'),
+      L('Hosting included', 'Hospedagem incluída'),
+    ],
+    subject: C('CRM management request'),
+    topic: L('CRM management', 'Gestão de CRM'),
+    preselect: C('crm-management'),
   },
 ]
+
+const CRM_STEPS: CopySource<ServiceStep[]> = subscriptionSteps(
+  'CRM Management',
+  'Gestão de CRM',
+  [
+    '構築', 'Set up', 'Implantação',
+    'We set up your Frappe CRM. You pay nothing for this step.',
+    'Implantamos o seu Frappe CRM. Você não paga nada por esta etapa.',
+  ],
+  [
+    '設定', 'Configure', 'Configuração',
+    'Tell us what to change or configure, as many times as you need.',
+    'Diga o que alterar ou configurar, quantas vezes precisar.',
+  ],
+  [
+    '運用', 'Host and manage', 'Hospedagem e gestão',
+    'We host your CRM and manage it. The monthly price covers both.',
+    'Hospedamos e gerenciamos o seu CRM. O preço mensal cobre os dois.',
+  ],
+)
 
 // ── ai-automation ───────────────────────────────────────────────────────────
 
@@ -851,6 +922,7 @@ const META_ADS_ENTRY: CopySource<ServiceContent> = {
 }
 
 const SOCIAL_MEDIA_ENTRY: CopySource<ServiceContent> = {
+  ...SUBSCRIPTION_ENTRY,
   navLabel: L('Social Media Management', 'Gestão de Redes Sociais'),
   navJp: C('運用'),
   kicker: L('Service · Social Media Management', 'Serviço · Gestão de Redes Sociais'),
@@ -860,7 +932,6 @@ const SOCIAL_MEDIA_ENTRY: CopySource<ServiceContent> = {
     'We create and manage your social media posts, with no limit on how many. Still images are included at no extra cost. Videos are extra and priced separately.',
     'Criamos e gerenciamos os posts das suas redes sociais, sem limite de quantidade. Imagens estáticas estão incluídas sem custo extra. Vídeos são um extra, cobrado à parte.',
   ),
-  optionsLabel: SHARED.optionsLabel,
   optionsHeading: L('Post as much as you need.', 'Publique o quanto precisar.'),
   optionsLead: L(
     'Subscribe for a year or go month to month. If you want a video, ask us for a price.',
@@ -871,19 +942,43 @@ const SOCIAL_MEDIA_ENTRY: CopySource<ServiceContent> = {
     'unlimited posts and still images are part of the monthly price.',
     'posts ilimitados e imagens estáticas fazem parte do preço mensal.',
   ),
-  optionsNoteStrong: L('On either term:', 'Nas duas modalidades:'),
-  processLabel: SHARED.processLabel,
-  processHeading: SHARED.processHeading,
   steps: SOCIAL_MEDIA_STEPS,
   auditCta: L('Ask for a video price', 'Pedir preço de vídeo'),
-  contactLabel: SHARED.contactLabel,
   contactHeading: L('Hand us your social media posts.', 'Deixe seus posts com a gente.'),
   contactSub: L(
     'Use the contact form to ask about the service or get a price for a video.',
     'Use o formulário de contato para tirar dúvidas sobre o serviço ou pedir o preço de um vídeo.',
   ),
-  bookCall: SHARED.bookCall,
-  seeOptions: SHARED.seeOptions,
+}
+
+const CRM_ENTRY: CopySource<ServiceContent> = {
+  ...SUBSCRIPTION_ENTRY,
+  navLabel: L('CRM Management', 'Gestão de CRM'),
+  navJp: C('顧客'),
+  kicker: L('Service · CRM Management', 'Serviço · Gestão de CRM'),
+  promise: L('Free Frappe CRM setup, unlimited changes', 'Implantação grátis do Frappe CRM, alterações ilimitadas'),
+  hero: [L('CRM', 'Gestão'), L('management.', 'de CRM.')],
+  sub: L(
+    'We set up Frappe CRM for free, then manage it for you every month. Changes and configuration are unlimited, and hosting is included in the monthly price.',
+    'Implantamos o Frappe CRM de graça e depois fazemos a gestão todo mês. Alterações e configurações são ilimitadas, e a hospedagem está incluída no preço mensal.',
+  ),
+  optionsHeading: L('Change it as often as you need.', 'Altere quantas vezes precisar.'),
+  optionsLead: L(
+    'Subscribe for a year or go month to month. We set up your CRM for free.',
+    'Assine por um ano ou mês a mês. Implantamos o seu CRM de graça.',
+  ),
+  options: CRM_OPTIONS,
+  optionsNote: L(
+    'unlimited changes and configuration, plus hosting, are part of the monthly price.',
+    'alterações e configurações ilimitadas e a hospedagem fazem parte do preço mensal.',
+  ),
+  steps: CRM_STEPS,
+  auditCta: L('Ask about CRM management', 'Tirar dúvidas sobre o CRM'),
+  contactHeading: L('Let us run your CRM.', 'Deixe seu CRM com a gente.'),
+  contactSub: L(
+    'Use the contact form to ask about the service or tell us how you want your CRM configured.',
+    'Use o formulário de contato para tirar dúvidas sobre o serviço ou contar como você quer o seu CRM.',
+  ),
 }
 
 const AI_AUTOMATION_ENTRY: CopySource<ServiceContent> = {
@@ -906,8 +1001,7 @@ const AI_AUTOMATION_ENTRY: CopySource<ServiceContent> = {
     {
       jp: C('自動'),
       name: L('Custom Automation', 'Automação Sob Medida'),
-      priceBRL: null,
-      priceLabel: L('Quote only', 'Sob consulta'),
+      ...QUOTE_ONLY,
       per: L('Scoped per project', 'Escopado por projeto'),
       desc: L(
         'Agents, integrations and internal tools that remove repetitive work from your operations.',
@@ -945,6 +1039,7 @@ const SERVICE_CONTENT_SOURCE: CopySource<Record<ServiceId, ServiceContent>> = {
   'paid-search': PAID_SEARCH_ENTRY,
   'meta-ads': META_ADS_ENTRY,
   'social-media-management': SOCIAL_MEDIA_ENTRY,
+  'crm-management': CRM_ENTRY,
   'ai-automation': AI_AUTOMATION_ENTRY,
 }
 

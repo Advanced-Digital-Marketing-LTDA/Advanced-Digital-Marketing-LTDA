@@ -25,8 +25,8 @@ function priceCells(body: string): string[] {
 
 describe('SubscribeSection (Stripe, page currency)', () => {
   it.each([
-    { locale: 'en-US' as const, prices: ['$300', '$300', '$300', '$100', '$100', '$100', '$300', '$500'] },
-    { locale: 'pt-BR' as const, prices: ['R$\u00A0750', 'R$\u00A0750', 'R$\u00A0750', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A0750', 'R$\u00A01.250'] },
+    { locale: 'en-US' as const, prices: ['$300', '$300', '$300', '$100', '$100', '$100', '$300', '$300', '$500'] },
+    { locale: 'pt-BR' as const, prices: ['R$\u00A0750', 'R$\u00A0750', 'R$\u00A0750', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A0750', 'R$\u00A0750', 'R$\u00A01.250'] },
   ])('$locale opens on the 1-year prices, with the ads minimum and the total of the selection', ({ locale, prices }) => {
     const { body } = render(SubscribeSection, { props: { locale, preselect: ['seo-content', 'conversion-tracking', 'paid-search'] } })
     expect(priceCells(body)).toEqual(prices)

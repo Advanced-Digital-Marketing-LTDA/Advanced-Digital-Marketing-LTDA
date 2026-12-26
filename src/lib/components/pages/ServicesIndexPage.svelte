@@ -23,7 +23,7 @@
     'en-US': {
       kicker: 'Services',
       heading: 'Every channel, one standard of work.',
-      sub: 'Search visibility, paid media, social media, web and AI automation. Subscribe monthly to the mix that fits, or engage per project — monthly subscriptions are billed securely through Stripe.',
+      sub: 'Search visibility, paid media, social media, CRM, web and AI automation. Subscribe monthly to the mix that fits, or engage per project — monthly subscriptions are billed securely through Stripe.',
       sectionHeading: 'Pick a service',
       month: 'month',
       monthly: 'Monthly subscription',
@@ -34,7 +34,7 @@
     'pt-BR': {
       kicker: 'Serviços',
       heading: 'Todo canal, um padrão de trabalho.',
-      sub: 'Visibilidade em busca, mídia paga, redes sociais, web e automação com IA. Assine mensalmente a combinação que faz sentido para você, ou contrate por projeto — o Stripe cobra as assinaturas mensais com segurança.',
+      sub: 'Visibilidade em busca, mídia paga, redes sociais, CRM, web e automação com IA. Assine mensalmente a combinação que faz sentido para você, ou contrate por projeto — o Stripe cobra as assinaturas mensais com segurança.',
       sectionHeading: 'Escolha um serviço',
       month: 'mês',
       monthly: 'Assinatura mensal',
