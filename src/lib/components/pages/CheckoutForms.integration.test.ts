@@ -12,7 +12,7 @@ import { LOCALE_ROUTES, LOCALES } from '$lib/locale'
 import { SERVICE_ROUTES } from '$lib/services'
 import { checkoutReturnPath } from '$lib/server/checkout'
 import { packageQuote } from '$lib/server/pricing'
-import { SERVICES } from '$lib/catalog'
+import { SERVICES, type CatalogServiceId } from '$lib/catalog'
 
 vi.mock('$app/state', () => ({ page: { url: new URL('https://example.test/pricing/') } }))
 
@@ -46,6 +46,16 @@ describe('SubscribeSection (Stripe, page currency)', () => {
     expect(form).toContain(SERVICES.backlinks.name[locale])
     expect(form).toContain(SERVICES.geo.name[locale])
     expect(form).not.toContain(SERVICES['conversion-tracking'].name[locale])
+  })
+
+  it('describes the pay button with the contract note only while the note is shown', () => {
+    const described = (preselect: CatalogServiceId[]) => {
+      const { body } = render(SubscribeSection, { props: { locale: 'en-US', preselect } })
+      const id = /<button[^>]*type="submit"[^>]*aria-describedby="([^"]+)"/.exec(body)?.[1]
+      return id && new RegExp(`<p[^>]*id="${id}"[^>]*>([^<]*)`).exec(body)?.[1]
+    }
+    expect(described(['geo'])).toBe(packageQuote(['geo'], {}, 'annual', 'en-US').contract?.notice)
+    expect(described(['paid-search'])).toBeUndefined()
   })
 })
 

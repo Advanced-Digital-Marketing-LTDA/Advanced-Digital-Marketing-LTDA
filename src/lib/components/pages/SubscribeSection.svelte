@@ -284,8 +284,13 @@
         <p class="sub-error" role="alert">{errorMessage}</p>
       {/if}
 
-      {#if contractNames.length > 0}<p class="sub-note">{packageTermNotice(locale, term, contractNames)}</p>{/if}
-      <button class="btn btn-solid" type="submit" disabled={submitting}>
+      {#if contractNames.length > 0}<p class="sub-note" id="subscribe-contract">{packageTermNotice(locale, term, contractNames)}</p>{/if}
+      <button
+        class="btn btn-solid"
+        type="submit"
+        disabled={submitting}
+        aria-describedby={contractNames.length > 0 ? 'subscribe-contract' : undefined}
+      >
         {submitting ? text.submitting : text.cta}
       </button>
       <p class="sub-note">{text.secureNote}</p>
