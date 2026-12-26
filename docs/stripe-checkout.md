@@ -65,9 +65,9 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   complete-but-unpaid → truthfully unconfirmed), and only for sessions bound
   to a checkout this server created (reference, amount and currency).
 - **Old prices:** `src/lib/server/retired-checkouts.ts` keeps the amounts of
-  every checkout opened before the December 2026 prices, and of app maintenance
-  with the new-features add-on, so a payment for either is still recognized.
-  Existing subscriptions keep the amount they started with: Stripe bills the price stored on the subscription.
+  every checkout opened before the December 2026 prices, so a payment made at
+  an old amount is still recognized. Existing subscriptions keep the amount
+  they started with: Stripe bills the price stored on the subscription.
 - **Webhook:** `POST /api/webhooks/stripe` verifies the `stripe-signature`
   header with `STRIPE_WEBHOOK_SECRET` (signed payload `<ts>.<body>`,
   HMAC-SHA256, 5-minute recency) and emails the owner on

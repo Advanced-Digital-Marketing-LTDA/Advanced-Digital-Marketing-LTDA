@@ -75,9 +75,8 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
   })
 
   it('confirms every server-created catalog package and plan', async () => {
-    // Rows without the "package:" prefix, and the plans at 290, 870, 1450 and
-    // 1740 reais, were opened before the December 2026 prices and paid after.
-    // App maintenance with new features was opened before it left the sale.
+    // Rows without the "package:" prefix, and the plans at 290, 870 and 1740
+    // reais, were opened before the December 2026 prices and paid after.
     const combos = sessionPatches(`
       package:seo-content:annual 300 usd
       package:seo-content:monthly+backlinks:monthly 800 usd
@@ -94,11 +93,6 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
       plan:website:design:monthly 1740 brl
       plan:app:maintenance:annual 150 usd
       plan:nextjs-app:maintenance:annual 250 usd
-      plan:app:maintenance:annual:features 250 usd
-      plan:app:maintenance:monthly:features 1250 brl
-      plan:nextjs-app:maintenance:annual:features 875 brl
-      plan:nextjs-app:maintenance:monthly:features 700 usd
-      plan:app:maintenance:annual:features 1450 brl
       website-build:website:new 750 usd
       website-build:website:migration 1500 usd
       website-build:ecommerce:new 1500 usd
@@ -136,6 +130,8 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
           plan:website:maintenance:annual 49 usd
           plan:nextjs-app:maintenance:annual 150 usd
           plan:app:maintenance:annual:features 150 usd
+          plan:app:maintenance:annual:features 250 usd
+          plan:nextjs-app:maintenance:monthly:features 1750 brl
           plan:app:maintenance:annual 250 usd
           website-build:website:new 749 usd
           website-build:website:new 750 brl

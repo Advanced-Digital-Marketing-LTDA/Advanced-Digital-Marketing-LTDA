@@ -8,8 +8,8 @@ import { StripeError, getCheckoutSession, type CheckoutSessionStatus } from './s
 import { ClientAddressError, clientIpAddress } from './client-ip.ts'
 import { checkRateLimit, rateLimitKey } from './rate-limit.ts'
 import { matchesExpected, packageTotalForReference, type ExpectedTotal } from './pricing.ts'
-import { retiredAppPlanTotal, retiredCheckoutTotal } from './retired-checkouts.ts'
-import { localeForCurrency, planCurrency, planPriceForReference } from '$lib/plans'
+import { retiredCheckoutTotal } from './retired-checkouts.ts'
+import { localeForCurrency, planPriceForReference } from '$lib/plans'
 
 export type StripeCompletionState =
   | { state: 'missing' }
@@ -149,10 +149,6 @@ function isSiteStripeSession({ clientReferenceId, amountTotal, currency }: Check
 /** What a package or a retired checkout with this reference must have charged. */
 function expectedTotals(reference: string, currency: string | null): ExpectedTotal[] {
   const locale = localeForCurrency(currency)
-  const candidates = [
-    locale ? packageTotalForReference(reference, locale) : null,
-    locale ? retiredAppPlanTotal(reference, planCurrency(locale)) : null,
-    retiredCheckoutTotal(reference, currency),
-  ]
+  const candidates = [locale ? packageTotalForReference(reference, locale) : null, retiredCheckoutTotal(reference, currency)]
   return candidates.filter((expected) => expected !== null)
 }
