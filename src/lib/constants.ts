@@ -517,7 +517,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     ),
     smsTransactionalTitle: L('Transactional messages', 'Mensagens transacionais'),
     smsTransactionalLabel: L(
-      'Replies to your enquiry, call and meeting reminders, project updates and account alerts. Frequency depends on your activity.',
+      'Replies to your inquiry, call and meeting reminders, project updates and account alerts. Frequency depends on your activity.',
       'Respostas à sua solicitação, lembretes de chamadas e reuniões, atualizações de projetos e alertas de conta. A frequência depende da sua interação.',
     ),
     termsAgree: L('I have read and agree to the', 'Li e concordo com os'),
