@@ -14,7 +14,7 @@
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { Locale } from '$lib/locale'
-import type { CheckoutCurrency } from '$lib/plans'
+import type { CheckoutCurrency, PlanTerm } from '$lib/plans'
 
 export const STRIPE_API = 'https://api.stripe.com'
 export const STRIPE_REQUEST_TIMEOUT_MS = 15_000
@@ -85,6 +85,8 @@ export type CreateCheckoutSessionInput = {
   idempotencyKey: string
   /** Text Stripe shows next to the pay button, e.g. the contract term. */
   submitMessage?: string
+  /** Contract term of a service package, saved on the subscription. */
+  term?: PlanTerm
 }
 
 export type StripeSessionCreated = { id: string; checkoutUrl: string }
@@ -122,6 +124,7 @@ function sessionParams(input: CreateCheckoutSessionInput): URLSearchParams {
   params.set('cancel_url', input.cancelUrl)
   params.set('client_reference_id', input.externalReference)
   if (input.submitMessage) params.set('custom_text[submit][message]', input.submitMessage)
+  if (input.term) params.set('subscription_data[metadata][term]', input.term)
   return params
 }
 

@@ -50,14 +50,15 @@ function validatePayload(body: Record<string, unknown>): ValidationOutcome {
   return { error: 'invalid_plan' }
 }
 
-type CheckoutDetails = Pick<CreateCheckoutSessionInput, 'externalReference' | 'lineItems' | 'submitMessage'>
+type CheckoutDetails = Pick<CreateCheckoutSessionInput, 'externalReference' | 'lineItems' | 'submitMessage' | 'term'>
 
 function subscriptionCheckout(flow: Extract<ValidPayload, { flow: 'subscription' }>): CheckoutDetails {
   const quote = packageQuote(flow.serviceIds, flow.config, flow.term, flow.locale)
   return {
     externalReference: quote.externalReference,
     lineItems: quote.items.map((item) => ({ name: item.name, unitAmount: item.amount, quantity: 1 })),
-    submitMessage: quote.termNotice,
+    submitMessage: quote.contract?.notice,
+    term: quote.contract?.term,
   }
 }
 

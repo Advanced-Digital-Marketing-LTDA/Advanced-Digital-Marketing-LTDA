@@ -48,8 +48,8 @@ describe('isServiceId', () => {
 })
 
 describe('catalog pricing (user-defined)', () => {
-  it('charges less on the 1-year term than month to month for the SEO services', () => {
-    for (const id of ['seo-content', 'backlinks'] as const) {
+  it('charges less on the 1-year term than month to month for the SEO and GEO services', () => {
+    for (const id of ['seo-content', 'backlinks', 'geo'] as const) {
       expect(SERVICES[id].pricing).toEqual({
         kind: 'term',
         monthly: { 'en-US': { annual: 300, monthly: 400 }, 'pt-BR': { annual: 750, monthly: 1000 } },
@@ -144,9 +144,9 @@ describe('formatOptionPrice', () => {
 
 describe('option-card pricing stays in sync with the catalog', () => {
   it.each(
-    LOCALES.flatMap((locale) => (['seo-content', 'backlinks'] as const).map((id) => ({ locale, id }))),
+    LOCALES.flatMap((locale) => (['seo-content', 'backlinks', 'geo'] as const).map((id) => ({ locale, id }))),
   )('advertises the $id prices that $locale checkout charges', ({ locale, id }) => {
-    const option = SERVICE_CONTENT[locale]['technical-seo'].options.find((item) => item.preselect === id)!
+    const option = SERVICE_CONTENT[locale][id === 'geo' ? 'geo' : 'technical-seo'].options.find((item) => item.preselect === id)!
     const pricing = SERVICES[id].pricing as Exclude<(typeof SERVICES)[typeof id]['pricing'], { kind: 'quote' }>
     expect(formatOptionPrice(locale, option.priceBRL!)).toBe(formatPrice(locale, monthlyPrice(pricing, locale, 'annual', 0)))
     expect(formatOptionPrice(locale, option.monthToMonthBRL!)).toBe(formatPrice(locale, monthlyPrice(pricing, locale, 'monthly', 0)))

@@ -1,0 +1,45 @@
+<script lang="ts">
+  /** Opens the package builder on Pricing with the page's own service ticked, or none. */
+  import { ADS_FEE, SEO_TERM_PRICING, formatPrice } from '$lib/catalog'
+  import { LOCALE_ROUTES, type Locale } from '$lib/locale'
+  import { L, resolveCopy, type CopySource } from '$lib/localized-copy'
+  import { PACKAGE_PRESELECT, pricingHref, type PackagePageId } from '$lib/services'
+  import PackagePanel from './PackagePanel.svelte'
+
+  let { locale, service }: { locale: Locale; service?: PackagePageId } = $props()
+
+  const termPrice = (on: Locale): string => formatPrice(on, SEO_TERM_PRICING.monthly[on].annual)
+
+  type CtaCopy = { button: string; leads: Record<PackagePageId | 'services', string> }
+  const copy: CopySource<CtaCopy> = {
+    button: L('Build my package', 'Montar meu pacote'),
+    leads: {
+      'technical-seo': L(
+        `SEO Content starts at ${termPrice('en-US')} a month. Add backlinks, GEO or ads and see the total before you pay.`,
+        `Conteúdo SEO a partir de ${termPrice('pt-BR')} por mês. Some backlinks, GEO ou anúncios e veja o total antes de pagar.`,
+      ),
+      geo: L(
+        `GEO starts at ${termPrice('en-US')} a month. Add SEO content, backlinks or ads and see the total before you pay.`,
+        `GEO a partir de ${termPrice('pt-BR')} por mês. Some conteúdo SEO, backlinks ou anúncios e veja o total antes de pagar.`,
+      ),
+      'paid-search': L(
+        `Google Ads management costs ${ADS_FEE['en-US'].rate} of your ad spend, with a ${ADS_FEE['en-US'].minimum} monthly minimum. Add SEO, GEO or Meta Ads and see the total before you pay.`,
+        `A gestão de Google Ads custa ${ADS_FEE['pt-BR'].rate} do seu investimento em anúncios, com mínimo de ${ADS_FEE['pt-BR'].minimum} por mês. Some SEO, GEO ou Meta Ads e veja o total antes de pagar.`,
+      ),
+      'meta-ads': L(
+        `Meta Ads management costs ${ADS_FEE['en-US'].rate} of your ad spend, with a ${ADS_FEE['en-US'].minimum} monthly minimum. Add SEO, GEO or Google Ads and see the total before you pay.`,
+        `A gestão de Meta Ads custa ${ADS_FEE['pt-BR'].rate} do seu investimento em anúncios, com mínimo de ${ADS_FEE['pt-BR'].minimum} por mês. Some SEO, GEO ou Google Ads e veja o total antes de pagar.`,
+      ),
+      services: L(
+        'Choose from SEO, GEO, conversion tracking and ads management, and see the total before you pay.',
+        'Escolha entre SEO, GEO, rastreamento de conversões e gestão de anúncios, e veja o total antes de pagar.',
+      ),
+    },
+  }
+  let text = $derived(resolveCopy<CtaCopy>(copy, locale))
+  let href = $derived(pricingHref(LOCALE_ROUTES.pricing[locale], service && PACKAGE_PRESELECT[service]))
+</script>
+
+<PackagePanel {locale} lead={text.leads[service ?? 'services']}>
+  <a class="btn btn-solid" {href}>{text.button}</a>
+</PackagePanel>

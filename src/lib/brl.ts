@@ -31,6 +31,18 @@ export function parseBRLInput(value: string): number | undefined {
 }
 
 /**
+ * Reads the dots of a number without commas, or returns `undefined` when they
+ * cannot be interpreted safely ("1.000.50").
+ */
+function joinDotGroups(raw: string): string | undefined {
+  const [intPart, ...groups] = raw.split('.')
+  if (groups.length > 1) {
+    return groups.every((group) => group.length === 3) ? intPart + groups.join('') : undefined
+  }
+  return intPart && groups[0].length === 3 ? intPart + groups[0] : raw
+}
+
+/**
  * Normalizes Brazilian separators to a dot-decimal string, or returns
  * `undefined` for separator patterns that cannot be interpreted safely.
  *
@@ -56,18 +68,7 @@ function normalizeSeparators(raw: string): string | undefined {
     return raw.replace(',', '.')
   }
   if (hasDot) {
-    const parts = raw.split('.')
-    if (parts.length > 2) {
-      const thousandsGroups = parts.slice(1)
-      const allThreeDigit = thousandsGroups.every((group) => group.length === 3)
-      if (!allThreeDigit) return undefined
-      return parts.join('')
-    }
-    // Ambiguous single dot: exactly 3 digits after it with digits before it
-    // means thousands ("1.000" → 1000); anything else is a decimal
-    // ("1000.50", "500.00" → 500).
-    const [intPart, decPart] = parts
-    return intPart && decPart.length === 3 ? intPart + decPart : raw
+    return joinDotGroups(raw)
   }
   return raw
 }

@@ -261,6 +261,11 @@ img { display: block; max-width: 100%; }
 @media (max-width: 1080px) {
   .editorial-nav__inner, .editorial-nav__links { gap: 1.25rem; }
 }
+/* Six links fit beside the button down to the mobile menu's width. */
+@media (min-width: 901px) and (max-width: 1000px) {
+  .editorial-nav__inner, .editorial-nav__links { gap: 0.65rem; }
+  .editorial-nav__links a, .editorial-nav__links button { letter-spacing: 0.03em; }
+}
 
 .language-switcher {
   display: inline-flex;
@@ -995,9 +1000,8 @@ img { display: block; max-width: 100%; }
 .index-home .paper-sec { background: var(--index-paper); color: var(--index-ink); }
 .index-home .sec-jp { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 24px; color: var(--index-verm-on-ink); font-family: 'ADM Semi', sans-serif; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
 .index-home .paper-sec .sec-jp { color: var(--index-verm-deep); }
-.index-home .sec-jp::before { width: 32px; height: 1px; background: currentcolor; content: ''; }
+.index-home .sec-jp::before { width: 32px; height: 1px; background: currentcolor; content: ''; order: -2; }
 /* The Japanese label comes first, as on About, Contact and Blog. */
-.index-home .sec-jp::before { order: -2; }
 .index-home .sec-jp .font-jp { order: -1; font-size: 13px; letter-spacing: .28em; }
 .index-home h2.shear { max-width: 14em; margin: 0 0 32px; font-family: 'ADM Display', sans-serif; font-size: clamp(2.5rem, 6.4vw, 5.6rem); letter-spacing: -.03em; line-height: .98; text-transform: uppercase; }
 .index-home .shear .w { display: inline-block; will-change: transform; }
@@ -1371,7 +1375,7 @@ img { display: block; max-width: 100%; }
 .flip button:disabled[aria-pressed='true'] { background: var(--index-ink); color: var(--index-paper); }
 
 /* Anchored sections land below the fixed top nav when CTA buttons scroll to
-   them (e.g. option cards -> #subscribe / #builds). */
+   them (e.g. the plan links -> #builds). */
 .index-home section[id] { scroll-margin-top: 96px; }
 .flip-group { display: grid; gap: 8px; }
 .flip-label { color: var(--index-ink60); font-family: 'ADM Semi', sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }

@@ -7,7 +7,7 @@
 import { StripeError, getCheckoutSession, type CheckoutSessionStatus } from './stripe.ts'
 import { ClientAddressError, clientIpAddress } from './client-ip.ts'
 import { checkRateLimit, rateLimitKey } from './rate-limit.ts'
-import { matchesExpected, packageTotalForReference } from './pricing.ts'
+import { matchesExpected, packageTotalForReference, type ExpectedTotal } from './pricing.ts'
 import { retiredCheckoutTotal } from './retired-checkouts.ts'
 import { localeForCurrency, planPriceForReference } from '$lib/plans'
 
@@ -143,10 +143,12 @@ function isSiteStripeSession({ clientReferenceId, amountTotal, currency }: Check
   if (clientReferenceId === null || amountTotal === null) return false
   if (planPriceForReference(clientReferenceId, currency) === amountTotal) return true
 
+  return expectedTotals(clientReferenceId, currency).some((expected) => matchesExpected(expected, amountTotal))
+}
+
+/** What a package or a retired checkout with this reference must have charged. */
+function expectedTotals(reference: string, currency: string | null): ExpectedTotal[] {
   const locale = localeForCurrency(currency)
-  const candidates = [
-    locale ? packageTotalForReference(clientReferenceId, locale) : null,
-    retiredCheckoutTotal(clientReferenceId, currency),
-  ]
-  return candidates.some((expected) => expected !== null && matchesExpected(expected, amountTotal))
+  const candidates = [locale ? packageTotalForReference(reference, locale) : null, retiredCheckoutTotal(reference, currency)]
+  return candidates.filter((expected) => expected !== null)
 }

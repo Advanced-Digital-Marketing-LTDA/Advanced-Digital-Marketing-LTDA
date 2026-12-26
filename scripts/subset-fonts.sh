@@ -23,7 +23,8 @@ trap 'rm -rf "$WORK"' EXIT
 UNICODES="U+0020-007E,U+00A3,U+00A9,U+00B7,U+00BA,U+00C0-00C4,U+00C7-00CF,U+00D1-00D7,U+00D9-00DC,U+00E0-00E4,U+00E7-00EF,U+00F1-00F7,U+00F9-00FC,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2026,U+2190-2193,U+2197,U+2198,U+2248"
 
 add_diagonal_arrows() {
-  python3 - "$1" "$2" <<'PY'
+  local source="$1" target="$2"
+  python3 - "$source" "$target" <<'PY'
 import math
 import sys
 
@@ -58,12 +59,13 @@ PY
 }
 
 subset() {
-  add_diagonal_arrows "$1" "$WORK/with-arrows.ttf"
+  local source="$1" target="$2"
+  add_diagonal_arrows "$source" "$WORK/with-arrows.ttf"
   pyftsubset "$WORK/with-arrows.ttf" \
-    --output-file="$2" --flavor=woff2 \
+    --output-file="$target" --flavor=woff2 \
     --unicodes="$UNICODES" \
     --layout-features='*' --no-hinting --desubroutinize
-  echo "wrote $2"
+  echo "wrote $target"
 }
 
 fonttools varLib.instancer --update-name-table -o "$WORK/Archivo-Regular.ttf" "$VARIABLE" wdth=100 wght=400 >/dev/null

@@ -8,23 +8,23 @@ import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import SubscribeSection from './SubscribeSection.svelte'
 import PlanPricing from './PlanPricing.svelte'
-import { LOCALES } from '$lib/locale'
+import { LOCALE_ROUTES, LOCALES } from '$lib/locale'
 import { SERVICE_ROUTES } from '$lib/services'
 import { checkoutReturnPath } from '$lib/server/checkout'
 
-vi.mock('$app/state', () => ({ page: { url: new URL('https://example.test/services/') } }))
+vi.mock('$app/state', () => ({ page: { url: new URL('https://example.test/pricing/') } }))
 
 /** Every displayed price cell and the total of a rendered form. */
 function priceCells(body: string): string[] {
-  return [...body.matchAll(/<span class="sub-price">\s*<b>([^<]*)<\/b>|<div class="sub-total"[^>]*>\s*<span>[^<]*<\/span>\s*<b>([^<]*)</g)].map(
+  return [...body.replace(/<!--.*?-->|<s\b.*?<\/s>/gs, '').matchAll(/<span class="sub-price">\s*<b>\s*([^<]*)<\/b>|<div class="sub-total"[^>]*>\s*<span>[^<]*<\/span>\s*<b>([^<]*)</g)].map(
     (match) => match[1] ?? match[2],
   )
 }
 
 describe('SubscribeSection (Stripe, page currency)', () => {
   it.each([
-    { locale: 'en-US' as const, prices: ['$300', '$300', '$500', '$100', '$100', '$900'] },
-    { locale: 'pt-BR' as const, prices: ['R$\u00A0750', 'R$\u00A0750', 'R$\u00A01.250', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A02.250'] },
+    { locale: 'en-US' as const, prices: ['$300', '$300', '$300', '$500', '$100', '$100', '$900'] },
+    { locale: 'pt-BR' as const, prices: ['R$\u00A0750', 'R$\u00A0750', 'R$\u00A0750', 'R$\u00A01.250', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A02.250'] },
   ])('$locale opens on the 1-year prices, with the ads minimum and the total of the selection', ({ locale, prices }) => {
     const { body } = render(SubscribeSection, { props: { locale, preselect: ['seo-content', 'conversion-tracking', 'paid-search'] } })
     expect(priceCells(body)).toEqual(prices)
@@ -55,14 +55,15 @@ describe('PlanPricing (Stripe, page currency)', () => {
 
 describe('the section Stripe sends a buyer back to', () => {
   it.each(LOCALES)('exists on the %s page and is accepted by the checkout endpoint', (locale) => {
-    const route = SERVICE_ROUTES['web-development'][locale]
+    const plans = SERVICE_ROUTES['web-development'][locale]
     const forms = [
-      render(PlanPricing, { props: { locale, product: 'website' } }),
-      render(PlanPricing, { props: { locale, product: 'app' } }),
-      render(SubscribeSection, { props: { locale } }),
+      { page: plans, section: 'builds', body: render(PlanPricing, { props: { locale, product: 'website' } }).body },
+      { page: plans, section: 'apps', body: render(PlanPricing, { props: { locale, product: 'app' } }).body },
+      { page: LOCALE_ROUTES.pricing[locale], section: 'subscribe', body: render(SubscribeSection, { props: { locale } }).body },
     ]
-    const sections = forms.map(({ body }) => /<section[^>]*\bid="([^"]+)"/.exec(body)?.[1])
-    expect(sections).toEqual(['builds', 'apps', 'subscribe'])
-    for (const section of sections) expect(checkoutReturnPath(locale, route, section)).toBe(`${route}#${section}`)
+    for (const { page, section, body } of forms) {
+      expect(/<section[^>]*\bid="([^"]+)"/.exec(body)?.[1]).toBe(section)
+      expect(checkoutReturnPath(locale, page, section)).toBe(`${page}#${section}`)
+    }
   })
 })

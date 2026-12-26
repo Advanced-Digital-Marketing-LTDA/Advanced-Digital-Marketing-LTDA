@@ -308,7 +308,8 @@ describe('POST /api/contact/submit', () => {
       POST(nativeEvent({ name: 'Ada', email: 'ada@example.com', consent: 'on', termsConsent: 'on', locale: 'en-US', message })),
     ).rejects.toMatchObject({ status: 303, location: '/contact/?sent=1' })
     for (const [email] of mockSend.mock.calls) {
-      const result = verifyContactToken(/\?token=(\S+)/.exec(email.textPart!)![1])
+      const token = /\?token=(\S+)/.exec(String(email.textPart))?.[1] ?? ''
+      const result = verifyContactToken(token)
       expect(result).toMatchObject({ status: 'verified', payload: { message: 'My site dropped.\nCan you look?' } })
     }
     expect(mockSend).toHaveBeenCalledTimes(2)

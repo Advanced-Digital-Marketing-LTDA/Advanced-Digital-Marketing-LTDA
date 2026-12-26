@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { absoluteUrl, blogPathForPath, decideLocaleRequest, isCheckoutPath, languageSwitcherPath, LOCALE_ROUTES, localeForPath, localizedPath, navigationForLocale } from './locale'
+import { absoluteUrl, blogPathForPath, decideLocaleRequest, isCheckoutPath, languageSwitcherPath, languageSwitchQuery, LOCALE_ROUTES, localeForPath, localizedPath, navigationForLocale } from './locale'
 
 describe('locale routes', () => {
   it.each(['/blog/english-only-article/'])(
@@ -17,11 +17,20 @@ describe('locale routes', () => {
   )
 
   it.each([
+    ['/pricing/', '/pt-br/precos/'],
     ['/terms/', '/pt-br/termos/'],
     ['/privacy/', '/pt-br/privacidade/'],
   ])('switches language between %s and %s', (english, portuguese) => {
     expect(languageSwitcherPath(english, 'pt-BR')).toBe(portuguese)
     expect(languageSwitcherPath(portuguese, 'en-US')).toBe(english)
+  })
+
+  it('keeps the ticked service, and nothing else, when switching language on Pricing', () => {
+    const query = (path: string) => languageSwitchQuery(new URL(path, 'https://example.test'))
+    expect(query('/pricing/?preselect=geo&utm_source=x')).toBe('?preselect=geo')
+    expect(query('/pt-br/precos/?preselect=geo')).toBe('?preselect=geo')
+    expect(query('/pricing/')).toBe('')
+    expect(query('/services/geo/?preselect=geo')).toBe('')
   })
 
   it('uses equivalent bilingual destinations before any homepage fallback', () => {

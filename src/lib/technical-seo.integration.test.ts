@@ -29,18 +29,8 @@ function documentFor(query = '') {
   })
 }
 
-function selectedServices(body: string) {
-  return [...body.matchAll(/<label class="sub-check">(.*?)<\/label>/gs)]
-    .filter(([, label]) => /<input[^>]*\schecked(?:[\s>]|=)/.test(label))
-    .map(([, label]) => label.match(/<b>([^<]+)<\/b>/)?.[1])
-}
-
-function monthlyTotal(body: string) {
-  return body.match(/<div class="sub-total"[^>]*>\s*<span>Monthly total<\/span>\s*<b>(\$[\d,.]+)<small>\/mo<\/small><\/b>/)?.[1]
-}
-
 function optionCard(body: string, preselect: string) {
-  return body.match(/<article class="opt[^\"]*">[\s\S]*?<\/article>/g)?.find((card) => card.includes(`?preselect=${preselect}#subscribe`))
+  return body.match(/<article class="opt[^\"]*">[\s\S]*?<\/article>/g)?.find((card) => card.includes(`?preselect=${preselect}"`))
 }
 
 describe('English technical SEO page', () => {
@@ -57,35 +47,19 @@ describe('English technical SEO page', () => {
     expect(head).toContain('hreflang="pt-BR"')
   })
 
-  it('shows both contract prices and links each option to its checkout', () => {
+  it('shows both contract prices and links each option to Pricing', () => {
     const { body } = documentFor()
     for (const id of ['seo-content', 'backlinks']) {
       expect(optionCard(body, id)).toContain('<p class="opt-price">$300</p>')
       expect(optionCard(body, id)).toContain('$400')
     }
     expect(body).toContain('<p class="opt-price">$100</p>')
-    expect(body).toContain('id="subscribe"')
   })
 
   it('keeps contact CTAs on the current host', () => {
     const { body } = documentFor()
     expect(body).toContain('href="/contact/?subject=Audit%20request"')
     expect(body).not.toMatch(/href="https:\/\/[^"]*\/contact\//)
-  })
-
-  it.each([
-    { id: 'seo-content', name: 'SEO Content', total: '$300' },
-    { id: 'backlinks', name: 'Backlinks', total: '$300' },
-  ])('selects only the requested recurring option $id', ({ id, name, total }) => {
-    const { body } = documentFor(`?preselect=${id}#subscribe`)
-    expect(selectedServices(body)).toEqual([name])
-    expect(monthlyTotal(body)).toBe(total)
-  })
-
-  it('uses the existing default package for an invalid preselect', () => {
-    const { body } = documentFor('?preselect=invalid')
-    expect(selectedServices(body)).toEqual(['SEO Content', 'Backlinks'])
-    expect(monthlyTotal(body)).toBe('$600')
   })
 
   it.each(['geo', 'web-development', 'paid-search', 'meta-ads', 'ai-automation'])('keeps %s on its existing service layout', (slug) => {
@@ -103,16 +77,15 @@ describe('Portuguese technical SEO page', () => {
     })
   }
 
-  it('renders the Portuguese article and checkout', () => {
+  it('renders the Portuguese article and links to the Portuguese builder', () => {
     const { body } = portugueseDocument()
     expect(body.match(/<details(?:\s[^>]*)?>/g)).toHaveLength(5)
     expect(body).toContain('href="/pt-br/contato/?subject=Audit%20request"')
-    expect(body).toContain('Assinar com Stripe')
-    expect(body).not.toContain('Subscribe with Stripe')
+    expect(body).toContain('href="/pt-br/precos/?preselect=seo-content"')
   })
 
   it('shows both contract prices and the audit price in reais', () => {
-    const { body } = portugueseDocument('?preselect=seo-content')
+    const { body } = portugueseDocument()
     for (const id of ['seo-content', 'backlinks']) {
       expect(optionCard(body, id)).toContain('<p class="opt-price">R$\u00A0750</p>')
       expect(optionCard(body, id)).toContain('R$\u00A01.000')
@@ -121,24 +94,13 @@ describe('Portuguese technical SEO page', () => {
   })
 
   it('keeps one production canonical and all language alternates independent of query and preview host', () => {
-    const { head } = portugueseDocument('?preselect=seo-content#subscribe')
+    const { head } = portugueseDocument('?preselect=seo-content')
     expect(head.match(/rel="canonical"/g)).toHaveLength(1)
     expect(head).toContain('rel="canonical" href="https://advanceddigitalmarketingltda.com/pt-br/servicos/technical-seo/"')
     expect(head).toContain('hreflang="en-US" href="https://advanceddigitalmarketingltda.com/services/technical-seo/"')
     expect(head).toContain('hreflang="pt-BR" href="https://advanceddigitalmarketingltda.com/pt-br/servicos/technical-seo/"')
     expect(head).toContain('hreflang="x-default"')
     expect(head).not.toContain('preview.example.test')
-  })
-
-  it.each([
-    { query: '?preselect=seo-content', names: ['Conteúdo SEO'], total: 'R$\u00A0750' },
-    { query: '?preselect=backlinks', names: ['Backlinks'], total: 'R$\u00A0750' },
-    { query: '', names: ['Conteúdo SEO', 'Backlinks'], total: 'R$\u00A01.500' },
-    { query: '?preselect=meta-ads', names: ['Conteúdo SEO', 'Backlinks'], total: 'R$\u00A01.500' },
-  ])('preserves selection and the checkout total in reais for $query', ({ query, names, total }) => {
-    const { body } = portugueseDocument(query)
-    expect(selectedServices(body)).toEqual(names)
-    expect(body).toContain('<span>Total mensal</span> <b>' + total + '<small>/mês</small>')
   })
 
   it.each(['geo', 'web-development', 'paid-search', 'meta-ads', 'ai-automation'])('keeps %s on the generic Portuguese layout', (slug) => {

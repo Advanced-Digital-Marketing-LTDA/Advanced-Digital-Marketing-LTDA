@@ -3,7 +3,7 @@
   import { page } from '$app/state'
   import { getSessionItem, setSessionItem } from '$lib/client/session-storage'
   import { saveLanguagePreference } from '$lib/client/language-preference'
-  import { browserPrefersPortuguese, localeForPath, localizedPath, pageForPath, servicesIndexForPath } from '$lib/locale'
+  import { browserPrefersPortuguese, languageSwitchQuery, localeForPath, localizedPath, pageForPath, servicesIndexForPath } from '$lib/locale'
   import { legalPageForPath } from '$lib/legal-routes'
   import { serviceForPath } from '$lib/services'
   import { serverNow } from '$lib/publishing-day'
@@ -44,7 +44,7 @@
 {#if visible && destination}
   <aside class="language-suggestion" aria-label="Sugestão de idioma">
     <span>{message}</span>
-    <a href={destination} onclick={() => saveLanguagePreference('pt-BR')}>Ver em português <span aria-hidden="true">→</span></a>
+    <a href={`${destination}${languageSwitchQuery(page.url)}`} onclick={() => saveLanguagePreference('pt-BR')}>Ver em português <span aria-hidden="true">→</span></a>
     <button type="button" aria-label="Fechar sugestão de idioma" onclick={dismiss}>×</button>
   </aside>
 {/if}

@@ -13,6 +13,7 @@
   import { untrack } from 'svelte'
   import { page } from '$app/state'
   import {
+    ADS_FEE,
     CATALOG_SERVICE_IDS,
     SERVICES,
     formatPrice,
@@ -24,6 +25,7 @@
   import { parseUSDInput } from '$lib/usd'
   import { checkoutServerError, createIdempotencyKeys, fetchCheckoutUrl } from '$lib/client/checkout'
   import { planTermName, type PlanTerm } from '$lib/plans'
+  import PackagePanel from './PackagePanel.svelte'
   import TermSwitch from './TermSwitch.svelte'
   import type { Locale } from '$lib/locale'
 
@@ -39,8 +41,8 @@
   type Offer = (typeof offers)[number]
   const adsIds = offers.filter((offer) => offer.pricing.kind === 'ads-spend').map((offer) => offer.id)
 
-  // Seed the selection once from the (static) preselect prop. Toggling after
-  // mount is fully user-controlled; preselect never changes per page.
+  // Seed the selection from the preselect prop. Toggling after mount is fully
+  // user-controlled.
   let selected = $state<Set<CatalogServiceId>>(initialSelectionFor())
   let spends = $state<Partial<Record<CatalogServiceId, string>>>({})
   /** Ads services whose spend field was left with an amount we cannot read. */
@@ -52,11 +54,9 @@
 
   const copy = {
     'en-US': {
-      kicker: 'Subscribe',
-      heading: 'Build your monthly package.',
-      lead: 'Pick the services you want and watch the monthly total update as you go. You will complete the payment on Stripe in USD.',
+      lead: 'Tick the services you want and watch the total change. SEO and GEO cost less on a 1-year contract.',
       adSpendLabel: 'Monthly ad spend (US$)',
-      adSpendHint: '5% of spend, $100 minimum',
+      adSpendHint: `${ADS_FEE['en-US'].rate} of spend, ${ADS_FEE['en-US'].minimum} minimum`,
       perMonth: '/mo',
       total: 'Monthly total',
       cta: 'Subscribe with Stripe',
@@ -66,11 +66,9 @@
       invalidSpend: 'Enter an amount in dollars, like 5000 or 5,000.',
     },
     'pt-BR': {
-      kicker: 'Assine',
-      heading: 'Monte seu pacote mensal.',
-      lead: 'Escolha os serviços e veja o total mensal na hora. Você paga pelo Stripe, em reais.',
+      lead: 'Marque os serviços que você quer e veja o total mudar. SEO e GEO custam menos no contrato de 1 ano.',
       adSpendLabel: 'Investimento mensal em anúncios (R$)',
-      adSpendHint: '5% do investimento, mínimo de R$\u00a0250',
+      adSpendHint: `${ADS_FEE['pt-BR'].rate} do investimento, mínimo de ${ADS_FEE['pt-BR'].minimum}`,
       perMonth: '/mês',
       total: 'Total mensal',
       cta: 'Assinar com Stripe',
@@ -83,20 +81,20 @@
 
   let text = $derived(copy[locale])
 
-  /** One-time seed of the checkbox state from the static preselect prop. */
+  /** The checkbox state the preselect prop asks for. */
   function initialSelectionFor(): Set<CatalogServiceId> {
     return new Set(preselect.filter((id) => offers.some((offer) => offer.id === id)))
   }
 
-  // Reseed when the route's preselect changes: in-app navigation between two
-  // [slug] service pages reuses this component, so the $state initializer does
-  // not run again (e.g. paid-search → meta-ads would keep paid-search checked).
+  // Reseed when the address ticks another service: in-app navigation within the
+  // Pricing page reuses this component, so the $state initializer does not run
+  // again (e.g. ?preselect=paid-search → ?preselect=meta-ads).
   $effect(() => {
     const next = initialSelectionFor()
     untrack(() => {
       if (next.size !== selected.size || [...next].some((id) => !selected.has(id))) {
         selected = next
-        // Drop ad-spend inputs from the previous service page — they describe
+        // Drop the ad-spend inputs of the previous selection — they describe
         // a package the visitor no longer has selected, and reusing them would
         // quote a stale amount. A fresh package also needs a fresh idempotency
         // key.
@@ -222,73 +220,66 @@
   }
 </script>
 
-<section class="paper-sec subscribe-panel" id="subscribe">
-  <div class="kanji ink-stroke" style="left:-6vw;bottom:-10%" aria-hidden="true">契約</div>
-  <div class="sec-inner">
-    <span class="sec-jp rise">{text.kicker}<span class="font-jp">契約</span></span>
-    <h2 class="shear">{text.heading}</h2>
-    <p class="sec-lead rise">{text.lead}</p>
+<PackagePanel {locale} lead={text.lead}>
+  <div class="build-flips">
+    <TermSwitch {locale} discountPercent={termDiscountPercent(locale)} disabled={submitting} bind:term />
+  </div>
 
-    <div class="build-flips">
-      <TermSwitch {locale} discountPercent={termDiscountPercent(locale)} disabled={submitting} bind:term />
-    </div>
-
-    <div class="sub-list">
-      {#each offers as offer (offer.id)}
-        {@const id = offer.id}
-        <div class="sub-row" class:on={selected.has(id)}>
-          <label class="sub-check">
+  <div class="sub-list">
+    {#each offers as offer (offer.id)}
+      {@const id = offer.id}
+      <div class="sub-row" class:on={selected.has(id)}>
+        <label class="sub-check">
+          <input
+            type="checkbox"
+            checked={selected.has(id)}
+            onchange={() => toggle(id)}
+            disabled={submitting}
+          />
+          <span class="sub-name">
+            <b>{offer.name[locale]}</b>
+            <i>{offer.description[locale]}</i>
+          </span>
+        </label>
+        <span class="sub-price">
+          <b>{#if offer.pricing.kind === 'term' && term === 'annual'}<s class="plan-was">{formatPrice(locale, offer.pricing.monthly[locale].monthly)}</s>{' '}{/if}{display(priceOf(offer))}</b>
+          {#if offer.pricing.kind === 'term'}<small>{planTermName(locale, term)}</small>{/if}
+        </span>
+        {#if offer.pricing.kind === 'ads-spend' && selected.has(id)}
+          <label class="sub-spend">
+            <span>{text.adSpendLabel}</span>
             <input
-              type="checkbox"
-              checked={selected.has(id)}
-              onchange={() => toggle(id)}
+              type="text"
+              inputmode="decimal"
+              placeholder="0"
+              value={spends[id] ?? ''}
+              oninput={(e) => typeSpend(id, e.currentTarget.value)}
+              onchange={() => checkSpend(id)}
+              aria-invalid={spendErrors.has(id)}
+              aria-describedby={spendErrors.has(id) ? `spend-error-${id}` : undefined}
               disabled={submitting}
             />
-            <span class="sub-name">
-              <b>{offer.name[locale]}</b>
-              <i>{offer.description[locale]}</i>
-            </span>
+            <small>{text.adSpendHint}</small>
+            {#if spendErrors.has(id)}<strong class="sub-error" id={`spend-error-${id}`} role="alert">{text.invalidSpend}</strong>{/if}
           </label>
-          <span class="sub-price">
-            <b>{display(priceOf(offer))}</b>
-            {#if offer.pricing.kind === 'term'}<small>{planTermName(locale, term)}</small>{/if}
-          </span>
-          {#if offer.pricing.kind === 'ads-spend' && selected.has(id)}
-            <label class="sub-spend">
-              <span>{text.adSpendLabel}</span>
-              <input
-                type="text"
-                inputmode="decimal"
-                placeholder="0"
-                value={spends[id] ?? ''}
-                oninput={(e) => typeSpend(id, e.currentTarget.value)}
-                onchange={() => checkSpend(id)}
-                aria-invalid={spendErrors.has(id)}
-                aria-describedby={spendErrors.has(id) ? `spend-error-${id}` : undefined}
-                disabled={submitting}
-              />
-              <small>{text.adSpendHint}</small>
-              {#if spendErrors.has(id)}<strong class="sub-error" id={`spend-error-${id}`} role="alert">{text.invalidSpend}</strong>{/if}
-            </label>
-          {/if}
-        </div>
-      {/each}
-    </div>
-
-    <div class="sub-total" aria-live="polite" aria-atomic="true">
-      <span>{text.total}</span>
-      <b>{display(totalAmount)}<small>{text.perMonth}</small></b>
-    </div>
-
-    <form class="sub-checkout" onsubmit={(e) => { e.preventDefault(); submit() }}>
-        {#if errorMessage}
-          <p class="sub-error" role="alert">{errorMessage}</p>
         {/if}
-
-        <button class="btn btn-solid" type="submit" disabled={submitting}>
-          {submitting ? text.submitting : text.cta}
-        </button>
-        <p class="sub-note">{text.secureNote}</p>
-      </form>
+      </div>
+    {/each}
   </div>
-</section>
+
+  <div class="sub-total" aria-live="polite" aria-atomic="true">
+    <span>{text.total}</span>
+    <b>{display(totalAmount)}<small>{text.perMonth}</small></b>
+  </div>
+
+  <form class="sub-checkout" onsubmit={(e) => { e.preventDefault(); submit() }}>
+      {#if errorMessage}
+        <p class="sub-error" role="alert">{errorMessage}</p>
+      {/if}
+
+      <button class="btn btn-solid" type="submit" disabled={submitting}>
+        {submitting ? text.submitting : text.cta}
+      </button>
+      <p class="sub-note">{text.secureNote}</p>
+    </form>
+</PackagePanel>

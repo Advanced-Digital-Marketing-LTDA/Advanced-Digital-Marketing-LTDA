@@ -68,8 +68,8 @@ export type Quote = {
   items: QuoteItem[]
   total: number
   externalReference: string
-  /** The contract term, spelled out for the services sold on one. */
-  termNotice?: string
+  /** The contract term and its notice, when a service sold on a term is in the package. */
+  contract?: { term: PlanTerm; notice: string }
 }
 
 const PACKAGE_PREFIX = 'package:'
@@ -115,6 +115,22 @@ function soldPricing({ id, pricing }: CatalogService): SoldPricing {
   return pricing
 }
 
+/** The quote line of one service. A service sold on a term carries it in its name. */
+function quoteItem(service: CatalogService, term: PlanTerm, locale: Locale, rawConfig: Record<string, unknown>): QuoteItem {
+  const pricing = soldPricing(service)
+  const name = pricing.kind === 'term' ? `${service.name[locale]} (${planTermName(locale, term)})` : service.name[locale]
+  const adSpend = pricing.kind === 'ads-spend' ? monthlyAdSpendOf(rawConfig, service.id) : 0
+  return { id: service.id, name, amount: monthlyPrice(pricing, locale, term, adSpend) }
+}
+
+/** The contract term and its notice, or undefined when no service is sold on a term. */
+function contractOf(services: CatalogService[], term: PlanTerm, locale: Locale): Quote['contract'] {
+  const names = services.filter(({ pricing }) => pricing.kind === 'term').map((service) => service.name[locale])
+  if (names.length === 0) return undefined
+  const notice = resolveCopy<PackageText>(PACKAGE_TEXT, locale).termNotices[term]
+  return { term, notice: `${notice} ${names.join(', ')}.` }
+}
+
 /** Keeps a sum of amounts at cent precision. */
 const toCents = (total: number): number => Math.round(total * 100) / 100
 
@@ -135,21 +151,13 @@ export function packageQuote(
   if (!isPlanTerm(term)) throw new PricingError('invalid_term', 'Invalid contract term')
   const rawConfig = typeof config === 'object' && config !== null ? (config as Record<string, unknown>) : {}
 
-  const items = ids.map((id) => {
-    const service = catalog[id]
-    const pricing = soldPricing(service)
-    const name = pricing.kind === 'term' ? `${service.name[locale]} (${planTermName(locale, term)})` : service.name[locale]
-    const adSpend = pricing.kind === 'ads-spend' ? monthlyAdSpendOf(rawConfig, id) : 0
-    return { id, name, amount: monthlyPrice(pricing, locale, term, adSpend) }
-  })
-  const onTerm = ids.filter((id) => catalog[id].pricing.kind === 'term').map((id) => catalog[id].name[locale])
-  const notice = resolveCopy<PackageText>(PACKAGE_TEXT, locale).termNotices[term]
+  const items = ids.map((id) => quoteItem(catalog[id], term, locale, rawConfig))
 
   return {
     items,
     total: toCents(items.reduce((sum, item) => sum + item.amount, 0)),
     externalReference: packageReference(ids, term),
-    termNotice: onTerm.length > 0 ? `${notice} ${onTerm.join(', ')}.` : undefined,
+    contract: contractOf(ids.map((id) => catalog[id]), term, locale),
   }
 }
 

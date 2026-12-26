@@ -41,16 +41,19 @@ const validSubscription = {
   term: 'annual',
   idempotencyKey: UUID,
   locale: 'en-US',
-  page: '/services/',
+  page: '/pricing/',
   section: 'subscribe',
 }
 
-/** Page and section a plan checkout starts from. */
-const PLAN_ORIGIN = {
-  'en-US': { page: '/services/web-development/', section: 'builds' },
-  'pt-BR': { page: '/pt-br/servicos/web-development/', section: 'builds' },
-} as const
-const planRequest = (locale: 'en-US' | 'pt-BR', plan: unknown) => ({ flow: 'plan', plan, idempotencyKey: UUID, locale, ...PLAN_ORIGIN[locale] })
+/** A plan checkout, started from the Web Development page. */
+const planRequest = (locale: 'en-US' | 'pt-BR', plan: unknown) => ({
+  flow: 'plan',
+  plan,
+  idempotencyKey: UUID,
+  locale,
+  page: locale === 'pt-BR' ? '/pt-br/servicos/web-development/' : '/services/web-development/',
+  section: 'builds',
+})
 
 describe('POST /api/checkout/stripe', () => {
   beforeEach(() => {
@@ -120,8 +123,8 @@ describe('POST /api/checkout/stripe', () => {
     await POST(requestEvent(validSubscription))
     const body = sentBody()
     expect(body.get('success_url')).toBe('https://advanceddigitalmarketingltda.com/checkout/complete/?session_id={CHECKOUT_SESSION_ID}')
-    expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/services/#subscribe')
-    expect(body.get('line_items[0][price_data][product_data][name]')).toContain('SEO Content')
+    expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/pricing/#subscribe')
+    expect(body.get('line_items[0][price_data][product_data][name]')).toBe('SEO Content (1-year term)')
     expect(body.get('line_items[1][price_data][product_data][name]')).toBe('Conversion Tracking')
   })
 
@@ -141,8 +144,21 @@ describe('POST /api/checkout/stripe', () => {
     expect(body.get('line_items[1][price_data][unit_amount]')).toBe('61728')
   })
 
+  it('names the term on every contract service and saves it on the subscription', async () => {
+    await POST(requestEvent({ ...validSubscription, serviceIds: ['geo', 'conversion-tracking'], term: 'monthly' }))
+    const body = sentBody()
+    expect(body.get('client_reference_id')).toBe('package:geo:monthly+conversion-tracking')
+    expect(body.get('line_items[0][price_data][product_data][name]')).toBe('GEO (Month to month)')
+    expect(body.get('subscription_data[metadata][term]')).toBe('monthly')
+  })
+
+  it('saves no term on a package without a contract service', async () => {
+    await POST(requestEvent({ ...validSubscription, serviceIds: ['conversion-tracking'] }))
+    expect(sentBody().has('subscription_data[metadata][term]')).toBe(false)
+  })
+
   it('charges pt-BR subscriptions in reais, with Portuguese names and pt-BR return URLs', async () => {
-    const response = await POST(requestEvent({ ...validSubscription, locale: 'pt-BR', page: '/pt-br/servicos/technical-seo/' }))
+    const response = await POST(requestEvent({ ...validSubscription, locale: 'pt-BR', page: '/pt-br/precos/' }))
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_1' })
     const body = sentBody()
@@ -150,8 +166,8 @@ describe('POST /api/checkout/stripe', () => {
     expect(body.get('client_reference_id')).toBe('package:seo-content:annual+conversion-tracking')
     expect(body.get('locale')).toBe('pt-BR')
     expect(body.get('success_url')).toBe('https://advanceddigitalmarketingltda.com/pt-br/checkout/complete/?session_id={CHECKOUT_SESSION_ID}')
-    expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/pt-br/servicos/technical-seo/#subscribe')
-    expect(body.get('line_items[0][price_data][product_data][name]')).toContain('Conteúdo SEO')
+    expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/pt-br/precos/#subscribe')
+    expect(body.get('line_items[0][price_data][product_data][name]')).toBe('Conteúdo SEO (Contrato de 1 ano)')
     expect(body.get('line_items[1][price_data][product_data][name]')).toBe('Rastreamento de Conversões')
     expect(body.get('line_items[0][price_data][currency]')).toBe('brl')
     expect(body.get('line_items[0][price_data][unit_amount]')).toBe('75000')
@@ -165,7 +181,9 @@ describe('POST /api/checkout/stripe', () => {
       [{ ...validSubscription, term: undefined }, 'invalid_term'],
       [{ ...validSubscription, page: undefined }, 'invalid_return_page'],
       [{ ...validSubscription, page: 'https://evil.example.com/' }, 'invalid_return_page'],
-      [{ ...validSubscription, page: '/pt-br/servicos/' }, 'invalid_return_page'],
+      [{ ...validSubscription, page: '/pt-br/precos/' }, 'invalid_return_page'],
+      [{ ...validSubscription, page: '/services/' }, 'invalid_return_page'],
+      [{ ...planRequest('en-US', 'plan:website:pages:annual'), page: '/pricing/' }, 'invalid_return_page'],
       [{ ...validSubscription, section: 'faq' }, 'invalid_return_page'],
       [{ ...validSubscription, idempotencyKey: 'not-a-uuid' }, 'invalid_idempotency_key'],
       [{ ...validSubscription, serviceIds: [] }, 'no_services_selected'],

@@ -1,18 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { page } from '$app/state'
   import { setupReveals } from '$lib/client/reveal'
-  import { resolveServicePreselect } from '$lib/services'
   import { TECHNICAL_SEO_UI_COPY } from '$lib/constants'
   import type { Locale } from '$lib/locale'
   import type { TechnicalSeoContent } from '$lib/technical-seo'
   import SectionHeading from './SectionHeading.svelte'
   import ServiceOptions from './ServiceOptions.svelte'
-  import SubscribeSection from './SubscribeSection.svelte'
+  import PackageCta from './PackageCta.svelte'
 
   let { content, locale }: { content: TechnicalSeoContent; locale: Locale } = $props()
   let text = $derived(TECHNICAL_SEO_UI_COPY[locale])
-  let preselect = $derived(resolveServicePreselect('technical-seo', page.url.searchParams.get('preselect')))
 
   onMount(setupReveals)
 </script>
@@ -80,7 +77,7 @@
   </section>
 
   <ServiceOptions {locale} service="technical-seo" />
-  <SubscribeSection {locale} {preselect} />
+  <PackageCta {locale} service="technical-seo" />
 
   <section class="seo-section seo-access" id="scope-and-fees" aria-labelledby="access-title">
     <div class="seo-wrap">

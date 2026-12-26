@@ -1,6 +1,6 @@
 import type { Locale } from '$lib/locale'
 import { normalizePath } from './path.ts'
-import { SEO_TERM_PRICING, isServiceId, type CatalogServiceId } from './catalog'
+import { SEO_TERM_PRICING, getService, isSubscribable, type CatalogServiceId } from './catalog'
 import { C, L, resolveCopy, type CopySource } from './localized-copy'
 import { INQUIRY_CTA } from './common-copy'
 
@@ -26,14 +26,13 @@ export type ServiceOption = {
   subject: string
   /** What the contact form says the request is about, in the page's language. */
   topic: string
-  /** Same-page pricing/checkout section this CTA scrolls to (e.g. '#subscribe').
+  /** Same-page pricing/checkout section this CTA scrolls to (e.g. '#builds').
    *  Unset falls back to the service default and then to the contact form.
    *  Explicit `null` forces the contact form — for one-time options that
    *  have no pricing section and must never land on the recurring checkout. */
   pricingAnchor?: string | null
-  /** Catalog subscription this option's CTA preselects in the configurator
-   *  (e.g. Technical SEO's per-option CTAs), so clicking one option never
-   *  seeds a package that includes the others. */
+  /** Catalog subscription this option's CTA opens the Pricing page with,
+   *  ticked alone in the package builder. */
   preselect?: CatalogServiceId
 }
 
@@ -62,7 +61,7 @@ export type ServiceContent = {
   bookCall: string
   seeOptions: string
   /** Default pricing section anchor for this service's option CTAs (e.g.
-   *  '#subscribe'). Services without a pricing section keep mailto CTAs. */
+   *  '#builds'). Services without a pricing section keep mailto CTAs. */
   pricingAnchor?: string
 }
 
@@ -74,10 +73,16 @@ export function contactHref(contactRoute: string, subject: string | undefined): 
   return subject ? `${contactRoute}?subject=${encodeURIComponent(subject)}` : contactRoute
 }
 
+/** Pricing-route href that ticks one service in the package builder, or none. */
+export function pricingHref(pricingRoute: string, preselect: CatalogServiceId | undefined): string {
+  return preselect ? `${pricingRoute}?preselect=${encodeURIComponent(preselect)}` : pricingRoute
+}
+
 /**
  * Single source of truth for an option CTA's destination — used by
- * `ServicePage.svelte` and pinned by `services.unit.test.ts` so the resolved
+ * `ServiceOptions.svelte` and pinned by `services.unit.test.ts` so the resolved
  * behavior (not the raw data field) is what the tests guard:
+ *  - a catalog subscription → the Pricing page with only that service ticked;
  *  - explicit `pricingAnchor: null` → the contact form (with `?subject=` when
  *    the option carries one);
  *  - an explicit anchor → that anchor;
@@ -85,20 +90,16 @@ export function contactHref(contactRoute: string, subject: string | undefined): 
  *    service has none.
  */
 export function resolveOptionCtaHref(
-  option: Pick<ServiceOption, 'pricingAnchor'> & { subject?: string; preselect?: CatalogServiceId },
+  option: Pick<ServiceOption, 'pricingAnchor' | 'preselect'> & { subject?: string },
   service: Pick<ServiceContent, 'pricingAnchor'>,
-  contactRoute: string,
+  routes: { contact: string; pricing: string },
 ): string {
+  if (option.preselect) return pricingHref(routes.pricing, option.preselect)
   // Explicit `null` must NOT inherit the service default (one-time options
   // force the contact form), so the ternary cannot be replaced with `??` —
   // nullish coalescing would collapse explicit null into the service default.
   const anchor = option.pricingAnchor === null ? null : option.pricingAnchor ?? service.pricingAnchor ?? null
-  if (anchor === null) return contactHref(contactRoute, option.subject)
-  // An option that must seed the configurator with ONLY the clicked service
-  // carries it in the URL (?preselect=…), which ServicePage reads to override
-  // the service-level default preselect set.
-  if (option.preselect) return `?preselect=${encodeURIComponent(option.preselect)}#${anchor.slice(1)}`
-  return anchor
+  return anchor ?? contactHref(routes.contact, option.subject)
 }
 
 export const SERVICE_ROUTES: Record<ServiceId, Record<Locale, string>> = {
@@ -111,11 +112,10 @@ export const SERVICE_ROUTES: Record<ServiceId, Record<Locale, string>> = {
 }
 
 /**
- * Maps each site service page to the subscription-catalog services that belong
- * to it. Used to pre-select the right services when the mix-and-match
- * configurator is embedded in a service page or the gateway. Empty arrays mean
- * the service has nothing in the configurator (quote-only, or sold as a website
- * or app plan — see plans.ts).
+ * Maps each site service page to the subscription-catalog services its card on
+ * the Services page lists. Empty arrays mean the card lists none (GEO's own
+ * price opens its card, websites and apps list their plans — see plans.ts — and
+ * AI automation is quote-only).
  */
 export const SERVICE_SUBSCRIPTIONS: Record<ServiceId, CatalogServiceId[]> = {
   'technical-seo': ['seo-content', 'backlinks'],
@@ -126,10 +126,26 @@ export const SERVICE_SUBSCRIPTIONS: Record<ServiceId, CatalogServiceId[]> = {
   'ai-automation': [],
 }
 
-/** Override the default package only with a recurring offer from this page. */
-export function resolveServicePreselect(service: ServiceId, raw: string | null): CatalogServiceId[] {
-  const offers = SERVICE_SUBSCRIPTIONS[service]
-  return raw && isServiceId(raw) && offers.includes(raw) ? [raw] : offers
+/** Service pages that link to the package builder, and the service each one ticks there. */
+export const PACKAGE_PRESELECT = {
+  'technical-seo': 'seo-content',
+  geo: 'geo',
+  'paid-search': 'paid-search',
+  'meta-ads': 'meta-ads',
+} as const satisfies Partial<Record<ServiceId, CatalogServiceId>>
+export type PackagePageId = keyof typeof PACKAGE_PRESELECT
+
+export function isPackagePage(service: ServiceId): service is PackagePageId {
+  return Object.hasOwn(PACKAGE_PRESELECT, service)
+}
+
+/** The services a Pricing page address (`?preselect=`) ticks in the package builder. */
+export function preselectedServices(raw: string | null): CatalogServiceId[] {
+  if (raw === null) return []
+  const service = getService(raw)
+  if (service && isSubscribable(service)) return [service.id]
+  console.warn(`[pricing] ignored unknown preselect ${JSON.stringify(raw.slice(0, 60))}`)
+  return []
 }
 
 // ─── Copy tables ────────────────────────────────────────────────────────────
@@ -247,7 +263,7 @@ function engagementSteps(
 /** An audit, sold once and delivered in two weeks. */
 const AUDIT_PRICE = { priceBRL: 250, per: SHARED.perTwoWeeks } as const
 
-/** The SEO services sold on a term: the card shows the 1-year price, with the
+/** The SEO and GEO services sold on a term: the card shows the 1-year price, with the
  *  month-to-month price under it. */
 const SEO_TERM_PRICE = {
   priceBRL: SEO_TERM_PRICING.monthly['pt-BR'].annual,
@@ -255,27 +271,10 @@ const SEO_TERM_PRICE = {
   per: SHARED.perMonthOneYear,
 } as const
 
-/** A fixed-price retainer. Retainers are not catalog products, so the CTA
- *  stays in the contact flow with its subject. */
-function retainerOption(
-  price: Pick<CopySource<ServiceOption>, 'priceBRL' | 'monthToMonthBRL' | 'per'>,
-  name: CopySource<string>,
-  desc: CopySource<string>,
-  items: CopySource<string>[],
-  subject: CopySource<string>,
-  topic: CopySource<string>,
-): CopySource<ServiceOption> {
-  return {
-    jp: C('計測'),
-    name,
-    ...price,
-    desc,
-    items,
-    cta: SHARED.ctaTalkRetainers,
-    subject,
-    topic,
-    pricingAnchor: null,
-  }
+/** A fixed-price retainer. The CTA goes to the contact form with its subject,
+ *  unless the option also names the catalog service it is sold as. */
+function retainerOption(option: Omit<CopySource<ServiceOption>, 'jp' | 'cta' | 'pricingAnchor'>): CopySource<ServiceOption> {
+  return { jp: C('計測'), cta: SHARED.ctaTalkRetainers, pricingAnchor: null, ...option }
 }
 
 // ── technical-seo ───────────────────────────────────────────────────────────
@@ -321,8 +320,6 @@ const TECHNICAL_SEO_OPTIONS: CopySource<ServiceOption[]> = [
     cta: L('Start content development', 'Começar com conteúdo'),
     subject: C('Content development request'),
     topic: L('Content development', 'Desenvolvimento de conteúdo'),
-    // Clicking one option must seed the configurator with ONLY that
-    // service — the service default preselects both SEO options.
     preselect: C('seo-content'),
   },
   {
@@ -389,26 +386,24 @@ const GEO_AUDIT: CopySource<ServiceOption> = {
   topic: L('Citation audit', 'Auditoria de citações'),
 }
 
-// GEO has no subscription configurator (SERVICE_SUBSCRIPTIONS is empty), so the
-// service default '#subscribe' anchor would scroll to nothing — the builder
-// correctly keeps this retainer CTA in the contact flow.
-const GEO_RETAINER: CopySource<ServiceOption> = retainerOption(
-  { priceBRL: 750, monthToMonthBRL: 1000, per: SHARED.perMonthOneYear },
-  L('Visibility Retainer', 'Plano Mensal de Visibilidade'),
-  L(
+const GEO_RETAINER: CopySource<ServiceOption> = retainerOption({
+  ...SEO_TERM_PRICE,
+  name: L('Visibility Retainer', 'Plano Mensal de Visibilidade'),
+  desc: L(
     'Continuous entity and content work so your citation share grows, and holds.',
     'Trabalho contínuo de entidades e conteúdo para sua participação em citações crescer e se manter.',
   ),
-  [
+  items: [
     L('Monthly content and entity releases', 'Releases mensais de conteúdo e entidades'),
     L('Citation share tracking', 'Acompanhamento da participação em citações'),
     L('New question monitoring', 'Monitoramento de novas perguntas'),
     L('Quarterly strategy review', 'Revisão estratégica trimestral'),
     SHARED.itemPrioritySupport,
   ],
-  C('Visibility retainer inquiry'),
-  L('Visibility retainer', 'Plano mensal de visibilidade'),
-)
+  subject: C('Visibility retainer inquiry'),
+  topic: L('Visibility retainer', 'Plano mensal de visibilidade'),
+  preselect: C('geo'),
+})
 
 const GEO_STEPS: CopySource<ServiceStep[]> = engagementSteps(
   L(
@@ -454,26 +449,26 @@ const WEB_AUDIT: CopySource<ServiceOption> = {
   pricingAnchor: null,
 }
 
-// The build retainer has no catalog entry, so the #subscribe
-// configurator cannot sell it. The builder routes the
-// fixed-price retainer to the contact form with its subject.
-const WEB_RETAINER: CopySource<ServiceOption> = retainerOption(
-  { priceBRL: 1450, per: SHARED.perMonth },
-  L('Build Retainer', 'Evolução Mensal do Site'),
-  L(
+// The build retainer has no catalog entry, so the package builder
+// cannot sell it. Its CTA goes to the contact form with its subject.
+const WEB_RETAINER: CopySource<ServiceOption> = retainerOption({
+  priceBRL: 1450,
+  per: SHARED.perMonth,
+  name: L('Build Retainer', 'Evolução Mensal do Site'),
+  desc: L(
     'Continuous development after launch: releases, experiments and CRO iteration.',
     'Desenvolvimento contínuo após o lançamento: releases, experimentos e iteração de conversão.',
   ),
-  [
+  items: [
     L('Monthly release cycle', 'Ciclo mensal de releases'),
     L('CRO iteration and experiments', 'Iteração de conversão e experimentos'),
     L('Vitals and uptime monitoring', 'Monitoramento de vitals e uptime'),
     L('Content and landing page builds', 'Construção de conteúdo e landing pages'),
     SHARED.itemPrioritySupport,
   ],
-  C('Build retainer inquiry'),
-  L('Build retainer', 'Evolução mensal do site'),
-)
+  subject: C('Build retainer inquiry'),
+  topic: L('Build retainer', 'Evolução mensal do site'),
+})
 
 const WEB_STEPS: CopySource<ServiceStep[]> = engagementSteps(
   L(
@@ -645,7 +640,6 @@ const TECHNICAL_SEO_ENTRY: CopySource<ServiceContent> = {
   contactSub: SHARED.contactSub,
   bookCall: SHARED.bookCall,
   seeOptions: SHARED.seeOptions,
-  pricingAnchor: C('#subscribe'),
 }
 
 const GEO_ENTRY: CopySource<ServiceContent> = {
@@ -737,7 +731,6 @@ const PAID_SEARCH_ENTRY: CopySource<ServiceContent> = {
   contactSub: SHARED.contactSub,
   bookCall: SHARED.bookCall,
   seeOptions: SHARED.seeOptions,
-  pricingAnchor: C('#subscribe'),
 }
 
 const META_ADS_ENTRY: CopySource<ServiceContent> = {
@@ -768,7 +761,6 @@ const META_ADS_ENTRY: CopySource<ServiceContent> = {
   contactSub: SHARED.contactSub,
   bookCall: SHARED.bookCall,
   seeOptions: SHARED.seeOptions,
-  pricingAnchor: C('#subscribe'),
 }
 
 const AI_AUTOMATION_ENTRY: CopySource<ServiceContent> = {

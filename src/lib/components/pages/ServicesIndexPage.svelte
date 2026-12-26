@@ -14,7 +14,7 @@
   import type { Locale } from '$lib/locale'
   import { L, resolveCopy, type CopySource } from '$lib/localized-copy'
   import { words } from '$lib/text'
-  import SubscribeSection from './SubscribeSection.svelte'
+  import PackageCta from './PackageCta.svelte'
   import PlanPricing from './PlanPricing.svelte'
 
   let { locale }: { locale: Locale } = $props()
@@ -161,5 +161,5 @@
 
   <PlanPricing {locale} product="app" />
 
-  <SubscribeSection locale={locale} />
+  <PackageCta {locale} />
 </div>

@@ -17,6 +17,7 @@ import type { PlanTerm } from '$lib/plans'
 export const CATALOG_SERVICE_IDS = [
   'seo-content',
   'backlinks',
+  'geo',
   'conversion-tracking',
   'paid-search',
   'meta-ads',
@@ -33,6 +34,26 @@ export const ADS_SPEND_RULE = {
   rate: 0.05,
   minimum: { 'en-US': 100, 'pt-BR': 250 },
 } as const satisfies { rate: number; minimum: Record<Locale, number> }
+
+/** Whole amounts without cents; cents only when the amount has them. */
+const PRICE_FORMAT = { style: 'currency', trailingZeroDisplay: 'stripIfInteger' } as const
+const priceFormatters: Record<Locale, Intl.NumberFormat> = {
+  'en-US': new Intl.NumberFormat('en-US', { ...PRICE_FORMAT, currency: 'USD' }),
+  'pt-BR': new Intl.NumberFormat('pt-BR', { ...PRICE_FORMAT, currency: 'BRL' }),
+}
+
+/** Formats an amount that is already in the locale's currency. */
+export function formatPrice(locale: Locale, amount: number): string {
+  return priceFormatters[locale].format(amount)
+}
+
+const adsFee = (locale: Locale) => ({
+  rate: `${ADS_SPEND_RULE.rate * 100}%`,
+  minimum: formatPrice(locale, ADS_SPEND_RULE.minimum[locale]),
+})
+
+/** The ads fee as the copy states it, written from the rule above. */
+export const ADS_FEE = { 'en-US': adsFee('en-US'), 'pt-BR': adsFee('pt-BR') } satisfies Record<Locale, unknown>
 
 /** Reais per dollar in the price tables: option cards store reais and show dollars at this rate. */
 export const BRL_USD_REFERENCE_RATE = 2.5
@@ -61,7 +82,7 @@ export type CatalogService = {
   active: boolean
 }
 
-/** Monthly price of the SEO services sold on a term. */
+/** Monthly price of the SEO and GEO services sold on a term. */
 export const SEO_TERM_PRICING = {
   kind: 'term',
   monthly: { 'en-US': { annual: 300, monthly: 400 }, 'pt-BR': { annual: 750, monthly: 1000 } },
@@ -98,6 +119,18 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
     pricing: SEO_TERM_PRICING,
     active: true,
   },
+  geo: {
+    id: 'geo',
+    name: { 'en-US': 'GEO', 'pt-BR': 'GEO' },
+    description: {
+      'en-US':
+        'Monthly content and entity releases, citation tracking, new question monitoring and a quarterly strategy review.',
+      'pt-BR':
+        'Publicações mensais de conteúdo e entidades, acompanhamento de citações, monitoramento de novas perguntas e revisão estratégica trimestral.',
+    },
+    pricing: SEO_TERM_PRICING,
+    active: true,
+  },
   'conversion-tracking': {
     id: 'conversion-tracking',
     name: { 'en-US': 'Conversion Tracking', 'pt-BR': 'Rastreamento de Conversões' },
@@ -115,9 +148,9 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
     name: { 'en-US': 'Google Ads Management', 'pt-BR': 'Gestão de Google Ads' },
     description: {
       'en-US':
-        'Google Ads managed against the same keyword map as your organic strategy. Fee: 5% of monthly ad spend, $100 minimum.',
+        `Google Ads managed against the same keyword map as your organic strategy. Fee: ${ADS_FEE['en-US'].rate} of monthly ad spend, ${ADS_FEE['en-US'].minimum} minimum.`,
       'pt-BR':
-        'Google Ads gerenciado com o mesmo mapa de palavras-chave da sua estratégia orgânica. Mensalidade: 5% do investimento mensal em anúncios, mínimo de R$\u00a0250.',
+        `Google Ads gerenciado com o mesmo mapa de palavras-chave da sua estratégia orgânica. Mensalidade: ${ADS_FEE['pt-BR'].rate} do investimento mensal em anúncios, mínimo de ${ADS_FEE['pt-BR'].minimum}.`,
     },
     pricing: { kind: 'ads-spend' },
     active: true,
@@ -127,9 +160,9 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
     name: { 'en-US': 'Meta Ads Management', 'pt-BR': 'Gestão de Meta Ads' },
     description: {
       'en-US':
-        'Facebook and Instagram campaigns managed against the same conversion data as your organic strategy. Fee: 5% of monthly ad spend, $100 minimum.',
+        `Facebook and Instagram campaigns managed against the same conversion data as your organic strategy. Fee: ${ADS_FEE['en-US'].rate} of monthly ad spend, ${ADS_FEE['en-US'].minimum} minimum.`,
       'pt-BR':
-        'Campanhas no Facebook e Instagram gerenciadas contra os mesmos dados de conversão da sua estratégia orgânica. Mensalidade: 5% do investimento mensal em anúncios, mínimo de R$\u00a0250.',
+        `Campanhas no Facebook e Instagram gerenciadas contra os mesmos dados de conversão da sua estratégia orgânica. Mensalidade: ${ADS_FEE['pt-BR'].rate} do investimento mensal em anúncios, mínimo de ${ADS_FEE['pt-BR'].minimum}.`,
     },
     pricing: { kind: 'ads-spend' },
     active: true,
@@ -184,18 +217,6 @@ export function monthlyPrice(
     case 'ads-spend':
       return adSpendFee(locale, monthlyAdSpend)
   }
-}
-
-/** Whole amounts without cents; cents only when the amount has them. */
-const PRICE_FORMAT = { style: 'currency', trailingZeroDisplay: 'stripIfInteger' } as const
-const priceFormatters: Record<Locale, Intl.NumberFormat> = {
-  'en-US': new Intl.NumberFormat('en-US', { ...PRICE_FORMAT, currency: 'USD' }),
-  'pt-BR': new Intl.NumberFormat('pt-BR', { ...PRICE_FORMAT, currency: 'BRL' }),
-}
-
-/** Formats an amount that is already in the locale's currency. */
-export function formatPrice(locale: Locale, amount: number): string {
-  return priceFormatters[locale].format(amount)
 }
 
 /**

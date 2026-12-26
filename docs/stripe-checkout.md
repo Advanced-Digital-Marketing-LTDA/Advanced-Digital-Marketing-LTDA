@@ -27,10 +27,11 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   per-locale table in `src/lib/plans.ts` (`PLAN_BASE_PRICE`, plus `PRODUCT_SURCHARGE` for Svelte and Next.js apps
   and `APP_FEATURES_PRICE` for the new-features add-on, its own line item).
   All amounts are derived server-side.
-- **Package term:** SEO Content and Backlinks cost $300 / R$ 750 a month with a
+- **Package term:** SEO Content, Backlinks and GEO cost $300 / R$ 750 a month with a
   1-year minimum term or $400 / R$ 1,000 month to month. The term is in the
-  line-item name, next to Stripe's pay button and in the
-  `client_reference_id`, e.g. `package:seo-content:annual+paid-search`.
+  line-item name, next to Stripe's pay button, in the
+  `client_reference_id`, e.g. `package:seo-content:annual+paid-search`, and in
+  the subscription's metadata (`term`).
 - **Plan term:** prices are for a 1-year minimum term, billed monthly;
   month to month costs 2×. The term is in the line-item name, in the
   `client_reference_id` (`plan:<website|app|nextjs-app>:<tier>:<annual|monthly>`, plus `:features` with the add-on) and next to
@@ -42,11 +43,15 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   `pt-BR`) and the return URLs: success `/checkout/complete/` or
   `/pt-br/checkout/complete/`; cancel goes back to the page and section the
   buyer left. The browser names them (`page`, `section`) and the endpoint
-  accepts only its own service pages and checkout sections (400
-  `invalid_return_page`).
-- **Client:** `SubscribeSection.svelte` and `PlanPricing.svelte`
+  accepts only a page that has that section: `subscribe` on Pricing, `builds`
+  and `apps` on Services and Web Development (400 `invalid_return_page`).
+- **Client:** `SubscribeSection.svelte` (the package builder, on `/pricing/`
+  and `/pt-br/precos/`) and `PlanPricing.svelte`
   render the full checkout form on both locales, show the amounts Stripe charges, and POST
   to `/api/checkout/stripe` (`fetchCheckoutUrl` in `src/lib/client/checkout.ts`).
+- **Opening the builder with a service ticked:** `?preselect=<catalog id>` on the
+  Pricing page ticks that one service. An unknown id ticks nothing and logs a
+  warning.
 - **Return pages:** `/checkout/complete/` and `/pt-br/checkout/complete/`
   share one loader (`src/lib/server/stripe-completion.ts`) that verifies
   `session_id` live against Stripe before claiming success; only

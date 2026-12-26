@@ -21,17 +21,19 @@ describe('packageQuote — totals', () => {
     { locale: 'en-US' as const, term: 'monthly', total: 400 },
     { locale: 'pt-BR' as const, term: 'annual', total: 750 },
     { locale: 'pt-BR' as const, term: 'monthly', total: 1000 },
-  ])('prices SEO Content on $locale ($term) at $total', ({ locale, term, total }) => {
-    expect(packageQuote(['seo-content'], {}, term, locale)).toMatchObject({ total, items: [{ id: 'seo-content', amount: total }] })
+  ])('prices SEO Content, Backlinks and GEO on $locale ($term) at $total each', ({ locale, term, total }) => {
+    for (const id of ['seo-content', 'backlinks', 'geo']) {
+      expect(packageQuote([id], {}, term, locale)).toMatchObject({ total, items: [{ id, amount: total }] })
+    }
   })
 
   it.each([
-    // 300 + 300 + 500 + max(5% of 10000, 100) + max(5% of 3000, 100)
-    { locale: 'en-US' as const, total: 300 + 300 + 500 + 500 + 150 },
-    // 750 + 750 + 1250 + max(5% of 10000, 250) + max(5% of 3000, 250)
-    { locale: 'pt-BR' as const, total: 750 + 750 + 1250 + 500 + 250 },
+    // 300 × 3 + 500 + max(5% of 10000, 100) + max(5% of 3000, 100)
+    { locale: 'en-US' as const, total: 300 * 3 + 500 + 500 + 150 },
+    // 750 × 3 + 1250 + max(5% of 10000, 250) + max(5% of 3000, 250)
+    { locale: 'pt-BR' as const, total: 750 * 3 + 1250 + 500 + 250 },
   ])('sums every service on $locale', ({ locale, total }) => {
-    const quote = packageQuote(['seo-content', 'backlinks', 'conversion-tracking', 'paid-search', 'meta-ads'], ADS_SPEND, 'annual', locale)
+    const quote = packageQuote(['seo-content', 'backlinks', 'geo', 'conversion-tracking', 'paid-search', 'meta-ads'], ADS_SPEND, 'annual', locale)
     expect(quote.total).toBe(total)
   })
 
@@ -48,10 +50,11 @@ describe('packageQuote — reference and contract term', () => {
   })
 
   it('states the term only for the services sold on one', () => {
-    const mixed = packageQuote(['backlinks', 'conversion-tracking'], {}, 'annual', 'en-US')
-    expect(mixed.termNotice).toContain('Backlinks')
-    expect(mixed.termNotice).not.toContain('Conversion Tracking')
-    expect(packageQuote(['conversion-tracking'], {}, 'annual', 'en-US').termNotice).toBeUndefined()
+    const { contract } = packageQuote(['backlinks', 'conversion-tracking'], {}, 'annual', 'en-US')
+    expect(contract?.term).toBe('annual')
+    expect(contract?.notice).toContain('Backlinks')
+    expect(contract?.notice).not.toContain('Conversion Tracking')
+    expect(packageQuote(['conversion-tracking'], {}, 'annual', 'en-US').contract).toBeUndefined()
   })
 
   it('rejects a term the site does not sell', () => {
