@@ -59,8 +59,8 @@ const SMS_PROGRAM_SECTION: CopySource<LegalSection> = {
 }
 
 const NO_SHARING_PARAGRAPH = L(
-  'Mobile information will not be shared with third parties or affiliates for marketing or promotional purposes. Text messaging originator opt-in data and consent will not be shared with any third parties, except the providers that deliver the messages for us.',
-  'As informações de celular não serão compartilhadas com terceiros ou afiliados para fins de marketing ou promoção. Os dados de consentimento para mensagens de texto não serão compartilhados com terceiros, exceto com os fornecedores que entregam as mensagens para nós.',
+  'Mobile information will not be shared with third parties or affiliates for marketing or promotional purposes. Text messaging originator opt-in data and consent will not be shared with any third parties, except the providers that deliver the messages or host our records for us.',
+  'As informações de celular não serão compartilhadas com terceiros ou afiliados para fins de marketing ou promoção. Os dados de consentimento para mensagens de texto não serão compartilhados com terceiros, exceto com os fornecedores que entregam as mensagens ou hospedam nossos registros para nós.',
 )
 
 const CONTACT_SECTION: CopySource<LegalSection> = {
@@ -221,12 +221,12 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('Who processes it for us', 'Quem processa os dados para nós'),
         paragraphs: [
           L(
-            'Proton Mail sends our emails, Twilio sends our text messages and Stripe handles payments. They process your details only to provide those services to us. We keep contact form details in our own CRM, which runs on Frappe software. We do not sell your personal information.',
-            'O Proton Mail envia nossos e-mails, a Twilio envia nossas mensagens de texto e a Stripe processa pagamentos. Eles tratam seus dados apenas para nos prestar esses serviços. Guardamos os dados do formulário de contato em nosso próprio CRM, que usa o software Frappe. Não vendemos suas informações pessoais.',
+            'Proton Mail sends our emails, Twilio sends our text messages, Stripe handles payments and Contabo hosts our server. They process your details only to provide those services to us. We keep contact form details in our own CRM, which runs on Frappe software on that server in France. We do not sell your personal information.',
+            'O Proton Mail envia nossos e-mails, a Twilio envia nossas mensagens de texto, a Stripe processa pagamentos e a Contabo hospeda nosso servidor. Eles tratam seus dados apenas para nos prestar esses serviços. Guardamos os dados do formulário de contato em nosso próprio CRM, que usa o software Frappe nesse servidor na França. Não vendemos suas informações pessoais.',
           ),
           L(
-            'These providers process data outside Brazil, including in the United States.',
-            'Esses fornecedores tratam dados fora do Brasil, inclusive nos Estados Unidos.',
+            'These providers process data outside Brazil, including in France and the United States.',
+            'Esses fornecedores tratam dados fora do Brasil, inclusive na França e nos Estados Unidos.',
           ),
         ],
       },
