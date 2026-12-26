@@ -34,7 +34,11 @@ describe('SubscribeSection (Stripe, page currency)', () => {
 
   it('asks for a monthly spend only for the selected ads services, and never for an email', () => {
     const { body } = render(SubscribeSection, { props: { locale: 'en-US', preselect: ['paid-search', 'seo-content'] } })
-    expect(body.match(/inputmode="decimal"/g)).toHaveLength(1)
+    const asking = body.split('<div class="sub-row').filter((row) => row.includes('inputmode="decimal"'))
+    expect(asking).toHaveLength(1)
+    // The one row that asks is the ticked ads service, at the minimum fee while its spend is blank.
+    expect(asking[0]).toContain(SERVICES['paid-search'].name['en-US'])
+    expect(priceCells(asking[0])[0]).toBe('$100')
     expect(body).not.toContain('type="email"')
   })
 
