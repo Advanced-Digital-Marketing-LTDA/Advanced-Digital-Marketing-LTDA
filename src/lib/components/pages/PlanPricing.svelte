@@ -13,12 +13,12 @@
   import {
     ANNUAL_DISCOUNT_PERCENT,
     PLAN_TIERS,
-    carriesFeatures,
     featuresPrice,
     formatPlanPrice,
     planExternalReference,
     planName,
     planPrice,
+    planSelection,
     planTermName,
     planTermNotice,
     planTotal,
@@ -142,12 +142,7 @@
   let framework = $state<Framework>('app')
   let selected = $derived<PlanProduct>(product === 'app' ? framework : product)
   let features = $state(false)
-  const selectionOf = (tier: PlanTier, onTerm: PlanTerm) => ({
-    product: selected,
-    tier,
-    term: onTerm,
-    features: features && carriesFeatures(selected, tier),
-  })
+  const selectionOf = (tier: PlanTier, onTerm: PlanTerm) => planSelection(selected, tier, onTerm, features)
   let nextjsExtra = $derived(planPrice(locale, 'nextjs-app', 'maintenance', term) - planPrice(locale, 'app', 'maintenance', term))
   let submitting = $state<PlanTier | undefined>(undefined)
   let errorMessage = $state<string | undefined>(undefined)

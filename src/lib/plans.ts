@@ -175,8 +175,13 @@ export function planTotal(locale: Locale, selection: PlanSelection): number {
 }
 
 /** Whether a plan can carry the new-features add-on: apps above the maintenance tier. */
-export function carriesFeatures(product: PlanProduct, tier: PlanTier): boolean {
+function carriesFeatures(product: PlanProduct, tier: PlanTier): boolean {
   return product !== 'website' && tier !== 'maintenance'
+}
+
+/** What a plan card sells; `featuresOn` is the buyer's new-features switch. */
+export function planSelection(product: PlanProduct, tier: PlanTier, term: PlanTerm, featuresOn: boolean): PlanSelection {
+  return { product, tier, term, features: featuresOn && carriesFeatures(product, tier) }
 }
 
 const featureChoices = (product: PlanProduct, tier: PlanTier): boolean[] => (carriesFeatures(product, tier) ? [false, true] : [false])

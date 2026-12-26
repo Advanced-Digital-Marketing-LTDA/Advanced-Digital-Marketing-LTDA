@@ -5,12 +5,12 @@ import {
   PLAN_PRODUCTS,
   PLAN_SELECTIONS,
   PLAN_TIERS,
-  carriesFeatures,
   formatPlanPrice,
   planCurrency,
   planExternalReference,
   planPrice,
   planPriceForReference,
+  planSelection,
   planTotal,
 } from './plans'
 
@@ -76,10 +76,26 @@ describe('planPriceForReference', () => {
   })
 })
 
-describe('carriesFeatures', () => {
-  it('offers the add-on only on the app tiers above maintenance', () => {
-    const carrying = PLAN_PRODUCTS.flatMap((product) => PLAN_TIERS.filter((tier) => carriesFeatures(product, tier)).map((tier) => `${product}:${tier}`))
-    expect(carrying).toEqual(['app:pages', 'app:design', 'nextjs-app:pages', 'nextjs-app:design'])
+describe('planSelection', () => {
+  const references = (featuresOn: boolean) =>
+    PLAN_PRODUCTS.flatMap((product) => PLAN_TIERS.map((tier) => planExternalReference(planSelection(product, tier, 'annual', featuresOn))))
+
+  it('adds new features only to the app tiers above maintenance', () => {
+    expect(references(true)).toEqual([
+      'plan:website:maintenance:annual',
+      'plan:website:pages:annual',
+      'plan:website:design:annual',
+      'plan:app:maintenance:annual',
+      'plan:app:pages:annual:features',
+      'plan:app:design:annual:features',
+      'plan:nextjs-app:maintenance:annual',
+      'plan:nextjs-app:pages:annual:features',
+      'plan:nextjs-app:design:annual:features',
+    ])
+  })
+
+  it('adds no new features when the buyer leaves them off', () => {
+    expect(references(false).filter((reference) => reference.endsWith(':features'))).toEqual([])
   })
 })
 

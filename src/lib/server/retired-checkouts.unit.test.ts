@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { retiredCheckoutTotal } from './retired-checkouts'
+import { retiredAppPlanTotal, retiredCheckoutTotal } from './retired-checkouts'
 
 describe('retiredCheckoutTotal', () => {
   it.each([
@@ -25,5 +25,24 @@ describe('retiredCheckoutTotal', () => {
     ['website-build:website:new', 'brl'],
   ])('rejects %o in %s', (reference, currency) => {
     expect(retiredCheckoutTotal(reference, currency)).toBeNull()
+  })
+})
+
+describe('retiredAppPlanTotal', () => {
+  it.each([
+    ['plan:app:maintenance:annual:features', 'usd', 250],
+    ['plan:app:maintenance:monthly:features', 'usd', 500],
+    ['plan:nextjs-app:maintenance:annual:features', 'usd', 350],
+    ['plan:nextjs-app:maintenance:monthly:features', 'usd', 700],
+    ['plan:app:maintenance:annual:features', 'brl', 625],
+    ['plan:app:maintenance:monthly:features', 'brl', 1250],
+    ['plan:nextjs-app:maintenance:annual:features', 'brl', 875],
+    ['plan:nextjs-app:maintenance:monthly:features', 'brl', 1750],
+  ] as const)('expects exactly the amount %s charged in %s', (reference, currency, amount) => {
+    expect(retiredAppPlanTotal(reference, currency)).toEqual({ amount, isFloor: false })
+  })
+
+  it.each(['plan:app:maintenance:annual', 'plan:app:pages:annual:features', 'plan:website:maintenance:annual:features'])('rejects %s', (reference) => {
+    expect(retiredAppPlanTotal(reference, 'usd')).toBeNull()
   })
 })

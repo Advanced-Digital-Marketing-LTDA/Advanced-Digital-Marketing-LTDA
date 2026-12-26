@@ -5,7 +5,7 @@
  * change (Stripe sessions stay open for 24 hours) or reload its result page, so
  * the completion pages must recognize the amounts it was opened with.
  */
-import { PLAN_TERMS, planExternalReference, planForReference, type CheckoutCurrency, type PlanProduct, type PlanSelection, type PlanTier } from '$lib/plans'
+import { PLAN_TERMS, planExternalReference, planForReference, type CheckoutCurrency, type PlanProduct, type PlanSelection, type PlanTerm, type PlanTier } from '$lib/plans'
 import type { ExpectedTotal } from './pricing.ts'
 
 const RETIRED_BUILDS_USD: ReadonlyMap<string, number> = new Map([
@@ -44,7 +44,7 @@ function retiredPackageUSD(reference: string): ExpectedTotal | null {
 }
 
 type AppProduct = Exclude<PlanProduct, 'website'>
-type RetiredAppPlan = PlanSelection & { product: AppProduct }
+type RetiredAppPlan = { product: AppProduct; tier: 'maintenance'; term: PlanTerm; features: true }
 
 /** App maintenance with the new-features add-on, by the reference it was sold under. */
 const RETIRED_APP_PLANS: ReadonlyMap<string, RetiredAppPlan> = new Map(
