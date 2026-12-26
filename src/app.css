@@ -772,12 +772,7 @@ img { display: block; max-width: 100%; }
 .contact-form__success { max-width: 480px; padding: 28px 30px; border: 1px solid var(--ink-faint); background: #fff; }
 .contact-form__success-title { margin: 0 0 10px; font-family: 'ADM Display', 'Archivo Variable', sans-serif; font-size: 1.6rem; font-weight: 400; letter-spacing: -0.01em; text-transform: uppercase; }
 .contact-form__success-lead { margin: 0; color: var(--ink-muted); font-size: 15px; line-height: 1.6; }
-.contact-form__phone-hint { color: var(--ink-muted); font-size: 12px; line-height: 1.5; }
-.contact-form__group { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; }
-.contact-form__group legend { margin-bottom: 4px; padding: 0; color: var(--ink-muted); font-family: 'ADM Semi', sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
-.contact-form__consent b { color: var(--ink); font-weight: 600; }
-.contact-form__consent a, .contact-form__disclosure a { color: var(--verm-deep); }
-.contact-form__disclosure { margin: 0; color: var(--ink-muted); font-size: 12px; line-height: 1.6; }
+.contact-form__consent a { color: var(--verm-deep); }
 
 /* Terms of Service / Privacy Policy */
 .legal-document { max-width: 72ch; }

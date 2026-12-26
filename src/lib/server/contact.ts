@@ -1,9 +1,7 @@
 /**
  * Opt-in contact form flow (double opt-in).
  *
- *   1. Visitor submits name + email + explicit consent on /contact/, plus an
- *      optional mobile number with separate SMS marketing / transactional
- *      consents.
+ *   1. Visitor submits name + email + explicit consent on /contact/.
  *   2. The server signs a stateless token (see contact-token.ts) and sends a
  *      verification email through Proton Mail (see proton-mail.ts) with a link back to
  *      the localized verify page.
@@ -62,8 +60,6 @@ export type ContactSubmitInput = {
   locale: Locale
   /** Free-text subject carried from the CTA that opened the form (optional). */
   subject?: string
-  /** SMS opt-in: present only when the visitor ticked an SMS box and gave a number. */
-  sms?: ContactSmsOptIn
   /** What the visitor wrote in the message box (optional). */
   message?: string
 }
@@ -232,7 +228,6 @@ export async function submitContactRequest(input: ContactSubmitInput): Promise<C
     name: input.name,
     locale: input.locale,
     ...(input.subject ? { subject: input.subject } : {}),
-    ...(input.sms ? { sms: input.sms } : {}),
     ...(input.message ? { message: input.message } : {}),
   })
   const url = contactVerificationUrl(token, input.locale)

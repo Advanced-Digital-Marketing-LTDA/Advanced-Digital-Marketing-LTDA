@@ -2,8 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import ContactForm from './ContactForm.svelte'
 import { PAGE_COPY } from '$lib/constants'
-import { SMS_SUPPORT_EMAIL } from '$lib/legal-copy'
-import { LEGAL_ROUTES } from '$lib/legal-routes'
 import type { Locale } from '$lib/locale'
 
 const state = vi.hoisted(() => ({ page: { url: new URL('http://localhost/contact/') } }))
@@ -25,14 +23,12 @@ describe.each<Locale>(['en-US', 'pt-BR'])('ContactForm server HTML (%s)', (local
     expect(html).not.toContain('<form')
   })
 
-  it.each(['invalid_name', 'invalid_email', 'consent_required', 'terms_required', 'invalid_phone', 'phone_required', 'sms_consent_required', 'invalid_sms_consent', 'invalid_message', 'rate_limited', 'timeout', 'unknown'])('renders an accessible recovery form for %s', (code) => {
+  it.each(['invalid_name', 'invalid_email', 'consent_required', 'terms_required', 'invalid_message', 'rate_limited', 'timeout', 'unknown'])('renders an accessible recovery form for %s', (code) => {
     const copy = PAGE_COPY[locale].contact
     const messages: Record<string, string> = {
       invalid_name: copy.invalidName, invalid_email: copy.invalidEmail,
       consent_required: copy.consentRequired, rate_limited: copy.rateLimited,
-      terms_required: copy.termsRequired, invalid_phone: copy.invalidPhone,
-      phone_required: copy.phoneRequired, sms_consent_required: copy.smsConsentRequired,
-      invalid_sms_consent: copy.invalidSmsConsent, invalid_message: copy.invalidMessage,
+      terms_required: copy.termsRequired, invalid_message: copy.invalidMessage,
       timeout: copy.serverMisconfigured, unknown: copy.genericError,
     }
     const html = htmlFor(`?error=${code}`)
@@ -40,27 +36,19 @@ describe.each<Locale>(['en-US', 'pt-BR'])('ContactForm server HTML (%s)', (local
     expect(html).toContain(messages[code])
     expect(html).toContain('method="post" action="/api/contact/submit"')
     expect(html).not.toContain('role="status"')
-    if (['invalid_name', 'invalid_email', 'consent_required', 'terms_required', 'invalid_phone', 'phone_required', 'sms_consent_required', 'invalid_message'].includes(code)) {
+    if (['invalid_name', 'invalid_email', 'consent_required', 'terms_required', 'invalid_message'].includes(code)) {
       expect(html).toContain('aria-invalid="true"')
       expect(html).toContain('aria-describedby="contact-form-error"')
     }
   })
 
-  it('renders the A2P opt-in: phone field, separate unticked consent boxes and the disclosures', () => {
-    const copy = PAGE_COPY[locale].contact
+  it('leaves both consent boxes unticked', () => {
     const html = htmlFor('')
-    expect(html).toContain('type="tel" name="phone"')
-    for (const name of ['smsMarketing', 'smsTransactional', 'consent', 'termsConsent']) {
+    for (const name of ['consent', 'termsConsent']) {
       const start = html.indexOf(`type="checkbox" name="${name}"`)
       expect(start, name).toBeGreaterThan(-1)
       expect(html.slice(start, html.indexOf('>', start)), name).not.toContain('checked')
     }
-    for (const text of [copy.smsMarketingLabel, copy.smsTransactionalLabel, copy.disclosureRates, copy.submit]) {
-      expect(html).toContain(text.replaceAll('&', '&amp;'))
-    }
-    expect(html).toContain(copy.disclosureOptOut.replace('{support}', SMS_SUPPORT_EMAIL[locale]))
-    expect(html).toContain(`href="${LEGAL_ROUTES.terms[locale]}"`)
-    expect(html).toContain(`href="${LEGAL_ROUTES.privacy[locale]}"`)
   })
 
   it('includes the selected service in the native form with escaped markup', () => {

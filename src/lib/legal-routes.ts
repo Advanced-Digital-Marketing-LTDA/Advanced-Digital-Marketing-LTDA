@@ -20,15 +20,15 @@ const LEGAL_META_SOURCE: CopySource<Record<LegalPageId, LegalMeta>> = {
   terms: {
     title: L('Terms of Service | Advanced Digital Marketing LTDA', 'Termos de Serviço | Advanced Digital Marketing LTDA'),
     description: L(
-      'Terms of Service for the Advanced Digital Marketing LTDA website, contact form and SMS messaging program.',
-      'Termos de Serviço do site, do formulário de contato e do programa de mensagens SMS da Advanced Digital Marketing LTDA.',
+      'Terms of Service for the Advanced Digital Marketing LTDA website and contact form.',
+      'Termos de Serviço do site e do formulário de contato da Advanced Digital Marketing LTDA.',
     ),
   },
   privacy: {
     title: L('Privacy Policy | Advanced Digital Marketing LTDA', 'Política de Privacidade | Advanced Digital Marketing LTDA'),
     description: L(
-      'How Advanced Digital Marketing LTDA collects, uses and protects the details you share, including your mobile number.',
-      'Como a Advanced Digital Marketing LTDA coleta, usa e protege os dados que você informa, incluindo seu número de celular.',
+      'How Advanced Digital Marketing LTDA collects, uses and protects the details you share.',
+      'Como a Advanced Digital Marketing LTDA coleta, usa e protege os dados que você informa.',
     ),
   },
 }

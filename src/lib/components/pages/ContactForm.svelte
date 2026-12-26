@@ -3,10 +3,8 @@
   import { PAGE_COPY } from '$lib/constants'
   import { contactTopic } from '$lib/contact-topic'
   import { submitContactForm } from '$lib/client/contact'
-  import { SMS_SUPPORT_EMAIL } from '$lib/legal-copy'
   import { LEGAL_ROUTES } from '$lib/legal-routes'
   import type { Locale } from '$lib/locale'
-  import { normalizePhone, PHONE_INPUT_MAX_LENGTH } from '$lib/phone'
 
   let { locale }: { locale: Locale } = $props()
 
@@ -16,9 +14,6 @@
   let email = $state('')
   let message = $state('')
   let consent = $state(false)
-  let phone = $state('')
-  let smsMarketing = $state(false)
-  let smsTransactional = $state(false)
   let termsConsent = $state(false)
   let submitting = $state(false)
   let attempted = $state(false)
@@ -29,9 +24,6 @@
   // back so they know which address the link went to.
   let successEmail = $state<string | undefined>(undefined)
   let successHours = $state(72)
-  // The E.164 number the visitor opted in with, echoed on the success screen.
-  let successPhone = $state<string | undefined>(undefined)
-  let disclosureOptOut = $derived(content.disclosureOptOut.replace('{support}', SMS_SUPPORT_EMAIL[locale]))
   // Native (no-JS) submission success: the server redirected back with
   // ?sent=1 (the address is not echoed in the URL, so the copy is generic).
   let sent = $derived(page.url.searchParams.get('sent') === '1' && !queryError)
@@ -60,14 +52,6 @@
         return content.consentRequired
       case 'terms_required':
         return content.termsRequired
-      case 'invalid_phone':
-        return content.invalidPhone
-      case 'phone_required':
-        return content.phoneRequired
-      case 'sms_consent_required':
-        return content.smsConsentRequired
-      case 'invalid_sms_consent':
-        return content.invalidSmsConsent
       case 'invalid_message':
         return content.invalidMessage
       case 'rate_limited':
@@ -109,21 +93,6 @@
       submissionError = content.termsRequired
       return
     }
-    const wantsSms = smsMarketing || smsTransactional
-    const typedPhone = phone.trim()
-    if (!wantsSms && typedPhone) {
-      submissionError = content.smsConsentRequired
-      return
-    }
-    if (wantsSms && !typedPhone) {
-      submissionError = content.phoneRequired
-      return
-    }
-    const e164 = wantsSms ? normalizePhone(typedPhone, locale) : undefined
-    if (wantsSms && !e164) {
-      submissionError = content.invalidPhone
-      return
-    }
 
     submitting = true
     try {
@@ -135,7 +104,6 @@
         locale,
         ...(subject ? { subject } : {}),
         ...(message.trim() ? { message: message.trim() } : {}),
-        ...(wantsSms ? { phone: typedPhone, smsMarketing, smsTransactional } : {}),
       })
       if (!result.ok) {
         submissionError = errorMessageFor(result.errorCode)
@@ -143,7 +111,6 @@
       }
       successEmail = email.trim()
       successHours = result.expiresInHours
-      successPhone = e164
     } catch (error) {
       // Fail loudly on the client log; keep the generic message user-facing.
       console.error('[contact] form submission failed', error)
@@ -162,9 +129,6 @@
         ? content.successLead.replace('{email}', successEmail).replace('{hours}', String(successHours))
         : content.sentLead}
     </p>
-    {#if successPhone}
-      <p class="contact-form__success-lead">{content.successSms.replace('{phone}', successPhone)}</p>
-    {/if}
   </div>
 {:else}
   {#if !successEmail && !submitting}
@@ -235,52 +199,6 @@
       ></textarea>
     </label>
 
-    <label class="contact-form__field">
-      <span>{content.phoneLabel}</span>
-      <input
-        type="tel"
-        name="phone"
-        autocomplete="tel"
-        inputmode="tel"
-        maxlength={PHONE_INPUT_MAX_LENGTH}
-        placeholder={content.phonePlaceholder}
-        value={phone}
-        oninput={(e) => (phone = (e.currentTarget as HTMLInputElement).value)}
-        disabled={submitting}
-        aria-invalid={errorMessage === content.invalidPhone || errorMessage === content.phoneRequired}
-        aria-describedby={errorMessage === content.invalidPhone || errorMessage === content.phoneRequired ? 'contact-form-error' : 'contact-form-phone-hint'}
-      />
-      <small id="contact-form-phone-hint" class="contact-form__phone-hint">{content.phoneHint}</small>
-    </label>
-
-    <fieldset class="contact-form__group">
-      <legend>{content.smsGroupLabel}</legend>
-      <label class="contact-form__consent">
-        <input
-          type="checkbox"
-          name="smsMarketing"
-          checked={smsMarketing}
-          onchange={(e) => (smsMarketing = (e.currentTarget as HTMLInputElement).checked)}
-          disabled={submitting}
-          aria-invalid={errorMessage === content.smsConsentRequired}
-          aria-describedby={errorMessage === content.smsConsentRequired ? 'contact-form-error' : undefined}
-        />
-        <span><b>{content.smsMarketingTitle}</b><br />{content.smsMarketingLabel}</span>
-      </label>
-      <label class="contact-form__consent">
-        <input
-          type="checkbox"
-          name="smsTransactional"
-          checked={smsTransactional}
-          onchange={(e) => (smsTransactional = (e.currentTarget as HTMLInputElement).checked)}
-          disabled={submitting}
-          aria-invalid={errorMessage === content.smsConsentRequired}
-          aria-describedby={errorMessage === content.smsConsentRequired ? 'contact-form-error' : undefined}
-        />
-        <span><b>{content.smsTransactionalTitle}</b><br />{content.smsTransactionalLabel}</span>
-      </label>
-    </fieldset>
-
     <label class="contact-form__consent">
       <input
         type="checkbox"
@@ -317,12 +235,5 @@
     <button class="button button--solid" type="submit" disabled={submitting}>
       {submitting ? content.submitting : content.submit}
     </button>
-
-    <p class="contact-form__disclosure">{content.disclosureRates}</p>
-    <p class="contact-form__disclosure">{disclosureOptOut}</p>
-    <p class="contact-form__disclosure">
-      {content.disclosureMore} <a href={LEGAL_ROUTES.terms[locale]}>{content.termsLink}</a>
-      {content.termsAnd} <a href={LEGAL_ROUTES.privacy[locale]}>{content.privacyLink}</a>.
-    </p>
   </form>
 {/if}

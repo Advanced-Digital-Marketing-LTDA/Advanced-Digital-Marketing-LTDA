@@ -10,7 +10,7 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 - [Pricing](https://advanceddigitalmarketingltda.com/pricing/): Monthly prices for SEO content, backlinks, GEO, conversion tracking and ads management.
 - [About](https://advanceddigitalmarketingltda.com/about/): Andrew Weilbacher, founder and lead engineer of Advanced Digital Marketing LTDA.
 - [Contact](https://advanceddigitalmarketingltda.com/contact/): Get in touch about SEO, GEO, paid media or web engineering.
-- [Terms of Service](https://advanceddigitalmarketingltda.com/terms/): Terms for the site, the contact form and the SMS program.
+- [Terms of Service](https://advanceddigitalmarketingltda.com/terms/): Terms for the site and the contact form.
 - [Privacy Policy](https://advanceddigitalmarketingltda.com/privacy/): What we collect, how we use it and your choices.
 
 ## Services
@@ -38,7 +38,7 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 - [Preços](https://advanceddigitalmarketingltda.com/pt-br/precos/): Preços mensais de conteúdo SEO, backlinks, GEO, rastreamento de conversões e gestão de anúncios.
 - [Sobre](https://advanceddigitalmarketingltda.com/pt-br/sobre/): Andrew Weilbacher, fundador e responsável pela Advanced Digital Marketing LTDA, atua com SEO técnico, GEO, desenvolvimento web e mídia paga.
 - [Contato](https://advanceddigitalmarketingltda.com/pt-br/contato/): Converse sobre como fazer sua empresa aparecer no Google, no Maps e nas respostas de IA.
-- [Termos de Serviço](https://advanceddigitalmarketingltda.com/pt-br/termos/): Termos do site, do formulário de contato e do programa de SMS.
+- [Termos de Serviço](https://advanceddigitalmarketingltda.com/pt-br/termos/): Termos do site e do formulário de contato.
 - [Política de Privacidade](https://advanceddigitalmarketingltda.com/pt-br/privacidade/): O que coletamos, como usamos e suas escolhas.
 - [Serviços](https://advanceddigitalmarketingltda.com/pt-br/servicos/): SEO, GEO, mídia paga, sites e automação com IA, por assinatura mensal ou por projeto.
 - [SEO técnico e local](https://advanceddigitalmarketingltda.com/pt-br/servicos/technical-seo/): Rastreamento, renderização, indexação e URLs canônicas, com escopo definido, responsáveis e validação de cada mudança.

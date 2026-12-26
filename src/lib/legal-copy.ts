@@ -2,9 +2,8 @@
  * Terms of Service and Privacy Policy copy, declared once per leaf with
  * L(en, pt) / C(shared) and resolved per locale (see localized-copy.ts).
  *
- * Both documents cover the contact form's SMS program, so the SMS facts
- * (program name, message types, frequency, HELP/STOP) come from the same
- * constants the form shows.
+ * The contact form no longer collects mobile numbers. The Privacy Policy still
+ * covers the numbers and SMS consents collected before that change.
  */
 import { longDate } from './long-date'
 import { EMAIL, PORTUGUESE_EMAIL } from './constants'
@@ -25,38 +24,14 @@ export type LegalCopy = {
 /** Last revision of each document (ISO date shown on the page). */
 export const LEGAL_UPDATED: Record<LegalPageId, string> = { terms: '2026-12-26', privacy: '2026-12-26' }
 
-/** Support inbox named in the HELP instructions, per locale. */
-export const SMS_SUPPORT_EMAIL: Record<Locale, string> = {
+/** Support inbox shown in the legal pages, per locale. */
+const SUPPORT_EMAIL: Record<Locale, string> = {
   'en-US': EMAIL,
   'pt-BR': PORTUGUESE_EMAIL,
 }
 
 const updatedLine = (page: LegalPageId) =>
   L(`Last updated ${longDate('en-US', LEGAL_UPDATED[page])}`, `Última atualização em ${longDate('pt-BR', LEGAL_UPDATED[page])}`)
-
-const SMS_PROGRAM_SECTION: CopySource<LegalSection> = {
-  heading: L('SMS Terms', 'Termos de SMS'),
-  paragraphs: [
-    L(
-      'Program name: Advanced Digital Marketing LTDA SMS. You join only by entering your mobile number and ticking one or both SMS boxes on our contact form. Each box is optional, neither is ticked for you, and you are not required to consent as a condition of purchase.',
-      'Nome do programa: Advanced Digital Marketing LTDA SMS. Você só participa ao informar seu celular e marcar uma ou as duas caixas de SMS no nosso formulário de contato. Cada caixa é opcional, nenhuma vem marcada e o consentimento não é condição para nenhuma compra.',
-    ),
-    L(
-      'Marketing messages: digital marketing tips, new service announcements and special offers from Advanced Digital Marketing LTDA, up to 4 messages per month.',
-      'Mensagens de marketing: dicas de marketing digital, novos serviços e ofertas especiais da Advanced Digital Marketing LTDA, até 4 mensagens por mês.',
-    ),
-    L(
-      'Transactional messages: replies to your inquiry, call and meeting reminders, project updates and account alerts. How often you receive them depends on your activity with us.',
-      'Mensagens transacionais: respostas à sua solicitação, lembretes de chamadas e reuniões, atualizações de projetos e alertas de conta. A frequência depende da sua interação conosco.',
-    ),
-    L('Message and data rates may apply. Message frequency varies by subscription type.', 'Podem ser cobradas tarifas de mensagens e dados. A frequência varia conforme o tipo de inscrição.'),
-    L(
-      'Reply STOP to any message to opt out of all messages, or contact us to opt out of one type only. After STOP you receive one final message confirming the opt-out. Reply HELP for help, or email {support}.',
-      'Responda STOP a qualquer mensagem para cancelar todas as mensagens, ou fale conosco para cancelar apenas um tipo. Após o cancelamento você recebe uma última mensagem de confirmação. Responda HELP para obter ajuda, ou escreva para {support}.',
-    ),
-    L('Carriers are not liable for delayed or undelivered messages.', 'As operadoras não se responsabilizam por mensagens atrasadas ou não entregues.'),
-  ],
-}
 
 const NO_SHARING_PARAGRAPH = L(
   'Mobile information will not be shared with third parties or affiliates for marketing or promotional purposes. Text messaging originator opt-in data and consent will not be shared with any third parties, except the providers that deliver the messages for us.',
@@ -78,8 +53,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
     title: L('Terms of Service', 'Termos de Serviço'),
     updated: updatedLine('terms'),
     intro: L(
-      'These terms apply to advanceddigitalmarketingltda.com, its contact form and the SMS messages you can choose to receive from Advanced Digital Marketing LTDA. By using the site or the form you agree to them. Advanced Digital Marketing LTDA is the brand name we registered for our SMS messages.',
-      'Estes termos se aplicam ao site advanceddigitalmarketingltda.com, ao seu formulário de contato e às mensagens SMS que você pode optar por receber da Advanced Digital Marketing LTDA. Ao usar o site ou o formulário, você concorda com eles. Advanced Digital Marketing LTDA é o nome de marca que registramos para nossas mensagens SMS.',
+      'These terms apply to advanceddigitalmarketingltda.com and its contact form. By using the site or the form you agree to them.',
+      'Estes termos se aplicam ao site advanceddigitalmarketingltda.com e ao seu formulário de contato. Ao usar o site ou o formulário, você concorda com eles.',
     ),
     sections: [
       {
@@ -134,25 +109,23 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('Contact form', 'Formulário de contato'),
         paragraphs: [
           L(
-            'When you submit the form we email you a confirmation link. Your request reaches us only after you click it. Email consent, SMS consent and agreement to these terms are separate choices on the form.',
-            'Ao enviar o formulário, mandamos um link de confirmação por e-mail. Sua solicitação só chega até nós depois que você clica nele. O consentimento por e-mail, o consentimento por SMS e a concordância com estes termos são escolhas separadas no formulário.',
+            'When you submit the form we email you a confirmation link. Your request reaches us only after you click it. Email consent and agreement to these terms are separate choices on the form.',
+            'Ao enviar o formulário, mandamos um link de confirmação por e-mail. Sua solicitação só chega até nós depois que você clica nele. O consentimento por e-mail e a concordância com estes termos são escolhas separadas no formulário.',
           ),
         ],
       },
-      SMS_PROGRAM_SECTION,
       {
         heading: L('Privacy', 'Privacidade'),
         paragraphs: [
           L('Our Privacy Policy explains what we collect and how we use it.', 'Nossa Política de Privacidade explica o que coletamos e como usamos.'),
-          NO_SHARING_PARAGRAPH,
         ],
       },
       {
         heading: L('Changes', 'Alterações'),
         paragraphs: [
           L(
-            'We may update these terms. The date at the top shows the latest version. Material changes to the SMS program are announced by text to current subscribers.',
-            'Podemos atualizar estes termos. A data no topo indica a versão mais recente. Mudanças relevantes no programa de SMS são avisadas por mensagem aos inscritos.',
+            'We may update these terms. The date at the top shows the latest version.',
+            'Podemos atualizar estes termos. A data no topo indica a versão mais recente.',
           ),
         ],
       },
@@ -172,8 +145,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('What we collect', 'O que coletamos'),
         paragraphs: [
           L(
-            'From the contact form: your name, email address, the service you asked about, your message, if you write one, and, if you opt in to SMS, your mobile number and which message types you agreed to, with the time of each consent.',
-            'Pelo formulário de contato: seu nome, e-mail, o serviço sobre o qual perguntou, sua mensagem, se escrever uma, e, se optar por SMS, seu número de celular e os tipos de mensagem que aceitou, com o horário de cada consentimento.',
+            'From the contact form: your name, email address, the service you asked about, and your message, if you write one, with the time of your consent.',
+            'Pelo formulário de contato: seu nome, e-mail, o serviço sobre o qual perguntou, e sua mensagem, se escrever uma, com o horário do seu consentimento.',
           ),
           L(
             'From checkout: the services you choose and your email address. You enter your card and billing details on Stripe’s own checkout page; we never see or store your card number.',
@@ -207,8 +180,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('SMS and your mobile number', 'SMS e seu número de celular'),
         paragraphs: [
           L(
-            'We text you only for the message types you ticked: marketing (up to 4 messages per month) and transactional (frequency depends on your activity). Message and data rates may apply. Reply STOP to opt out at any time, or HELP for help.',
-            'Enviamos SMS apenas dos tipos que você marcou: marketing (até 4 mensagens por mês) e transacionais (frequência conforme sua interação). Podem ser cobradas tarifas de mensagens e dados. Responda STOP para cancelar a qualquer momento, ou HELP para obter ajuda.',
+            'Our contact form no longer asks for a mobile number. If you gave us yours before, we text you only for the message types you ticked: marketing (up to 4 messages per month) and transactional (frequency depends on your activity). Message and data rates may apply. Reply STOP to opt out at any time, or HELP for help.',
+            'Nosso formulário de contato não pede mais número de celular. Se você já nos informou o seu, enviamos SMS apenas dos tipos que você marcou: marketing (até 4 mensagens por mês) e transacionais (frequência conforme sua interação). Podem ser cobradas tarifas de mensagens e dados. Responda STOP para cancelar a qualquer momento, ou HELP para obter ajuda.',
           ),
           L(
             'We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.',
@@ -264,7 +237,7 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
 /** Resolved legal copy with the locale's support inbox filled in. */
 export function legalCopy(page: LegalPageId, locale: Locale): LegalCopy {
   const copy = resolveCopy<LegalCopy>(LEGAL_COPY_SOURCE[page], locale)
-  const support = SMS_SUPPORT_EMAIL[locale]
+  const support = SUPPORT_EMAIL[locale]
   return {
     ...copy,
     sections: copy.sections.map((section) => ({

@@ -4,8 +4,7 @@ import type { Locale } from '$lib/locale'
 import { isValidEmail } from '$lib/server/checkout'
 import { parseJsonBody, resolveClientAddress, rateLimitOrError, upstreamErrorResponse, type ParseOutcome } from '$lib/server/api-route'
 import { submitContactRequest } from '$lib/server/contact'
-import { CONTACT_TOKEN_SUBJECT_MAX_LENGTH, ContactTokenError, isValidMessage, type ContactSmsOptIn } from '$lib/server/contact-token'
-import { normalizePhone } from '$lib/phone'
+import { CONTACT_TOKEN_SUBJECT_MAX_LENGTH, ContactTokenError, isValidMessage } from '$lib/server/contact-token'
 import { ProtonMailError } from '$lib/server/proton-mail'
 import { containsControlCharacter } from '$lib/server/text'
 
@@ -42,40 +41,11 @@ interface ValidPayload {
   email: string
   locale: Locale
   subject?: string
-  sms?: ContactSmsOptIn
   message?: string
 }
 
 /** Validation outcome: the typed payload, or the error code to return. */
 type ValidationOutcome = { payload: ValidPayload } | { error: string }
-
-type SmsOutcome = { sms?: ContactSmsOptIn } | { error: string }
-
-/** An SMS consent box: absent means unticked; anything but a boolean is rejected. */
-function isSmsConsent(value: unknown): value is boolean | undefined {
-  return value === undefined || typeof value === 'boolean'
-}
-
-/** A ticked SMS box needs a mobile number that normalizes to E.164. */
-function smsOptIn(raw: string, locale: Locale, marketing: boolean, transactional: boolean): SmsOutcome {
-  if (!raw) return { error: 'phone_required' }
-  const phone = normalizePhone(raw, locale)
-  return phone ? { sms: { phone, marketing, transactional } } : { error: 'invalid_phone' }
-}
-
-/**
- * SMS opt-in: a ticked SMS box needs a valid mobile number, and a number with
- * no SMS box ticked is refused (it would be stored without consent).
- */
-function validateSms(payload: Record<string, unknown>, locale: Locale): SmsOutcome {
-  const { smsMarketing, smsTransactional, phone } = payload
-  if (!isSmsConsent(smsMarketing) || !isSmsConsent(smsTransactional)) return { error: 'invalid_sms_consent' }
-  const raw = trimmedText(phone)
-  const marketing = smsMarketing === true
-  const transactional = smsTransactional === true
-  if (marketing || transactional) return smsOptIn(raw, locale, marketing, transactional)
-  return raw ? { error: 'sms_consent_required' } : {}
-}
 
 /**
  * The deliberate boolean choices: email contact consent, then the separate
@@ -121,13 +91,11 @@ function validatePayload(payload: Record<string, unknown>): ValidationOutcome {
   const error = contactError(payload)
   if (error) return { error }
   const locale = payload.locale as Locale
-  const sms = validateSms(payload, locale)
-  if ('error' in sms) return sms
   const subject = validateSubject(payload)
   if ('error' in subject) return subject
   const message = validateMessage(payload)
   if ('error' in message) return message
-  return { payload: { name: trimmedText(payload.name), email: trimmedText(payload.email), locale, ...subject, ...sms, ...message } }
+  return { payload: { name: trimmedText(payload.name), email: trimmedText(payload.email), locale, ...subject, ...message } }
 }
 
 /**
@@ -147,10 +115,7 @@ function nativeFormPayload(form: FormData): Record<string, unknown> {
     email: formText(form, 'email'),
     consent: ticked('consent'),
     termsConsent: ticked('termsConsent'),
-    phone: formText(form, 'phone'),
     message: formText(form, 'message'),
-    smsMarketing: ticked('smsMarketing'),
-    smsTransactional: ticked('smsTransactional'),
     locale: formText(form, 'locale'),
   }
   const subject = formText(form, 'subject')
@@ -224,7 +189,7 @@ async function submitOrError(payload: ValidPayload, native: boolean): Promise<Re
  * POST /api/contact/submit
  *
  * Request:  { name, email, consent: true, termsConsent: true, locale, subject?,
- *            phone?, smsMarketing?, smsTransactional?, message? }
+ *            message? }
  * Response: { ok: true, expiresInHours } — the verification email is sent;
  * the client then tells the visitor to check their inbox. A token is never
  * returned to the browser; the verification link only goes out by email.

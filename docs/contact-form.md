@@ -23,9 +23,9 @@ Visitor clicks the link in their inbox
     ↓  GET /contact/verify/?token=…  (or /pt-br/contato/verificar/?token=…)
 Server verifies the token signature + expiry
     ↓  POST {FRAPPE_CRM_URL}/api/resource/CRM Lead, then /api/resource/FCRM Note
-The verified contact becomes a Frappe CRM lead (name, email, mobile number
-    when SMS consent was given) with a note holding the consent record
-    (subject, contact consent and each SMS consent with timestamps, locale)
+The verified contact becomes a Frappe CRM lead (name, email)
+    with a note holding the consent record (subject, contact consent with
+    timestamp, locale)
     and the visitor's message
     ↓
 Owner is emailed the verified contact (name, email, subject, consent
