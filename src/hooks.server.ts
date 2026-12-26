@@ -3,12 +3,12 @@ import { applyLocaleEdge, geoCountryFromHeaders } from '$lib/locale-edge'
 import { isSensitiveAnalyticsUrl, sensitiveDocumentReferrerPolicy } from '$lib/analytics-privacy'
 import { legacyRedirectResponse } from '$lib/legacy-redirects'
 
-// Must match the opening tag in src/app.html exactly.
-const TEMPLATE_HTML_TAG = '<html lang="en" translate="no">'
+// Must match the attributes on the opening tag in src/app.html exactly.
+const TEMPLATE_LANGUAGE = 'lang="en" translate="no"'
 
 function setDocumentLanguage(html: string, language: string): string {
-  if (!html.includes(TEMPLATE_HTML_TAG)) throw new Error(`src/app.html no longer contains ${TEMPLATE_HTML_TAG}, so the page language cannot be set`)
-  return html.replace(TEMPLATE_HTML_TAG, `<html lang="${language}" translate="no">`)
+  if (!html.includes(TEMPLATE_LANGUAGE)) throw new Error(`src/app.html no longer contains ${TEMPLATE_LANGUAGE}, so the page language cannot be set`)
+  return html.replace(TEMPLATE_LANGUAGE, `lang="${language}" translate="no"`)
 }
 
 export const handle: Handle = async ({ event, resolve }) => {

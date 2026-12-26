@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { handle } from './hooks.server'
 import type { RequestEvent, ResolveOptions } from '@sveltejs/kit'
+
+const template = readFileSync(new URL('./app.html', import.meta.url), 'utf8')
 
 async function transform(path: string, html: string): Promise<string | undefined> {
   const url = new URL(path, 'https://example.test')
@@ -26,10 +29,12 @@ describe('document language', () => {
     ['/pt-br/', 'pt-BR'],
     ['/pt-br/sobre/', 'pt-BR'],
   ])('renders %s in %s', async (path, language) => {
-    expect(await transform(path, '<html lang="en" translate="no"><p>body</p>')).toBe(`<html lang="${language}" translate="no"><p>body</p>`)
+    const output = await transform(path, template)
+    expect(output).toBe(template.replace('lang="en"', `lang="${language}"`))
   })
 
   it.each(['/about/', '/pt-br/sobre/'])('fails %s when the template tag no longer matches', async (path) => {
-    await expect(transform(path, '<html lang="en">')).rejects.toThrow('src/app.html')
+    const drifted = template.replace(' translate="no"', '')
+    await expect(transform(path, drifted)).rejects.toThrow('src/app.html')
   })
 })
