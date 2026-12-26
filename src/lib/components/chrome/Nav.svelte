@@ -14,7 +14,8 @@
   let pathname = $derived(normalizePath(page.url.pathname))
   let locale = $derived(localeForPath(page.url.pathname))
   // Blog pages open on a paper background, so the nav is never transparent there.
-  let clear = $derived(atTop && !pathname.split('/').includes('blog'))
+  // The open menu scrolls under the nav, so it stays solid then too.
+  let clear = $derived(atTop && !open && !pathname.split('/').includes('blog'))
   let copy = $derived(CHROME_COPY[locale])
   let localeEmail = $derived(locale === 'pt-BR' ? PORTUGUESE_EMAIL : EMAIL)
   // Keep one canonical page-level navigation on every route. Homepage section
