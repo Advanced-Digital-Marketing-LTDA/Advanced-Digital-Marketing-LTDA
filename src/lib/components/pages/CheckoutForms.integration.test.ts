@@ -56,7 +56,7 @@ describe('SubscribeSection (Stripe, page currency)', () => {
     const described = (preselect: CatalogServiceId[]) => {
       const { body } = render(SubscribeSection, { props: { locale: 'en-US', preselect } })
       const id = /<button[^>]*type="submit"[^>]*aria-describedby="([^"]+)"/.exec(body)?.[1]
-      return id && new RegExp(`<p[^>]*id="${id}"[^>]*>([^<]*)`).exec(body)?.[1]
+      return [...body.matchAll(/<p[^>]*\bid="([^"]+)"[^>]*>([^<]*)/g)].find((note) => note[1] === id)?.[2]
     }
     expect(described(['geo'])).toBe(packageQuote(['geo'], {}, 'annual', 'en-US').contract?.notice)
     expect(described(['paid-search'])).toBeUndefined()
