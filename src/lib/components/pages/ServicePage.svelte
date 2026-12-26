@@ -45,7 +45,7 @@
       <div class="hero-kick"><span class="jp" data-hero-reveal style="--hero-delay:0ms">「答えを、設計する。」</span><span class="en" data-hero-reveal style="--hero-delay:60ms">{content.kicker}</span></div>
       <p class="hero-line1" data-hero-reveal style="--hero-delay:120ms">{content.promise}<b>.</b></p>
       <h1 class="hero-h1"><span class="h-mask"><span class="h-line" data-hero-reveal style="--hero-delay:180ms">{content.hero[0]}</span></span><span class="h-mask"><span class="h-line" data-hero-reveal style="--hero-delay:270ms"><em>{content.hero[1]}</em></span></span></h1>
-      <div class="hero-row"><p class="hero-sub" data-hero-reveal style="--hero-delay:440ms">{content.sub}</p><div class="cta-row" data-hero-reveal style="--hero-delay:520ms"><a class="btn btn-solid" href={contactRoute}>{content.bookCall}</a><a class="btn btn-ghost" href="#options">{content.seeOptions}</a></div></div>
+      <div class="hero-row"><p class="hero-sub" data-hero-reveal style="--hero-delay:440ms">{content.sub}</p><div class="cta-row" data-hero-reveal style="--hero-delay:520ms"><a class="btn btn-solid" href={contactRoute}>{content.bookCall}</a><a class="btn btn-ghost" href={service === 'web-development' ? '#builds' : '#options'}>{content.seeOptions}</a></div></div>
     </div>
   </section>
 
