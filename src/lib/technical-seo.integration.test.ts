@@ -127,6 +127,9 @@ describe('Portuguese GEO service refresh', () => {
     expect(body.match(/<details(?:\s[^>]*)?>/g)).toHaveLength(4)
     expect(body).toContain('target="_blank" rel="noopener"')
     expect(body).toContain('href="/pt-br/contato/"')
+    // The audit is asked for through the contact form; the retainer is bought on Pricing.
+    const offers = [...body.matchAll(/<article class="opt[^>]*>[\s\S]*?<a [^>]*href="([^"]+)"/g)].map(([, href]) => href)
+    expect(offers).toEqual([expect.stringMatching(/^\/pt-br\/contato\/\?subject=./), '/pt-br/precos/?preselect=geo'])
   })
 
   it('preserves the two GEO offers and renders no new GEO block on the English page', () => {
