@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { LOCALES } from './locale'
 import {
   ANNUAL_DISCOUNT_PERCENT,
+  PLAN_SELECTIONS,
   PLAN_TIERS,
-  PLAN_PRODUCTS,
-  PLAN_TERMS,
   formatPlanPrice,
   planCurrency,
   planExternalReference,
   planPrice,
   planPriceForReference,
+  planTotal,
 } from './plans'
 
 describe('planPrice (user-defined)', () => {
@@ -38,15 +38,17 @@ describe('planPrice (user-defined)', () => {
 })
 
 describe('planPriceForReference', () => {
-  const combinations = LOCALES.flatMap((locale) =>
-    PLAN_PRODUCTS.flatMap((product) =>
-      PLAN_TIERS.flatMap((tier) => PLAN_TERMS.map((term) => ({ locale, product, tier, term }))),
-    ),
-  )
+  const combinations = LOCALES.flatMap((locale) => PLAN_SELECTIONS.map((selection) => ({ locale, ...selection })))
 
-  it.each(combinations)('prices $product $tier $term in the $locale currency', ({ locale, product, tier, term }) => {
-    const reference = planExternalReference(product, tier, term)
-    expect(planPriceForReference(reference, planCurrency(locale))).toBe(planPrice(locale, product, tier, term))
+  it.each(combinations)('prices $product $tier $term features=$features in the $locale currency', ({ locale, ...selection }) => {
+    expect(planPriceForReference(planExternalReference(selection), planCurrency(locale))).toBe(planTotal(locale, selection))
+  })
+
+  it('charges the new-features add-on on top of any app tier, doubled month to month', () => {
+    expect(planPriceForReference('plan:app:maintenance:annual:features', 'usd')).toBe(250)
+    expect(planPriceForReference('plan:nextjs-app:design:annual:features', 'usd')).toBe(450)
+    expect(planPriceForReference('plan:app:maintenance:monthly:features', 'usd')).toBe(500)
+    expect(planPriceForReference('plan:app:maintenance:annual:features', 'brl')).toBe(1450)
   })
 
   it('rejects references and currencies this server never creates', () => {
@@ -60,6 +62,7 @@ describe('planPriceForReference', () => {
       'plan:website:toString:annual',
       'plan:hosting:pages:annual',
       'plan:website:pages:annual:x',
+      'plan:website:pages:annual:features',
       'other:website:pages:annual',
     ]) {
       expect(planPriceForReference(reference, 'usd')).toBeNull()

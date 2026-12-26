@@ -433,7 +433,7 @@ const WEB_AUDIT: CopySource<ServiceOption> = {
   cta: L('Start with the build audit', 'Começar com a auditoria de build'),
   subject: C('Build audit request'),
   // One-time diagnostic — there is no pricing section for it in the
-  // website-plan checkout below, so it must not inherit '#builds'.
+  // website-plan checkout, so it must not inherit '#builds'.
   pricingAnchor: null,
 }
 
