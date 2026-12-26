@@ -87,8 +87,8 @@ type PlanText = {
 
 /** What leaving a 1-year contract early costs, stated beside every pay button that sells one. */
 const EARLY_CANCEL = L(
-  'If you cancel early, we charge the remaining months in full, except under the 7-day refund in our Terms.',
-  'Se você cancelar antes, cobramos os meses restantes por inteiro, exceto no reembolso de 7 dias dos nossos Termos.',
+  'If you cancel early, we charge the remaining months in full. Individual consumers in Brazil have a 7-day refund, explained in our Terms.',
+  'Se você cancelar antes, cobramos os meses restantes por inteiro. Consumidores pessoa física no Brasil têm reembolso em 7 dias, explicado nos nossos Termos.',
 )
 
 /** Plan and term names (single source for UI and checkout titles), plus the
