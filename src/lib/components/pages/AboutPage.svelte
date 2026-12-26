@@ -1,5 +1,5 @@
 <script lang="ts">
-  import portrait from '$lib/assets/andrew-portrait-v3-full.png'
+  import portrait from '$lib/assets/andrew-new.jpg'
   import Kanji from '$lib/components/chrome/Kanji.svelte'
   import MotionHeading from '$lib/components/chrome/MotionHeading.svelte'
   import { JP, PAGE_COPY } from '$lib/constants'
