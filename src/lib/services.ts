@@ -716,8 +716,8 @@ const PAID_SEARCH_ENTRY: CopySource<ServiceContent> = {
   optionsLabel: SHARED.optionsLabel,
   optionsHeading: L('Spend that compounds, not burns.', 'Investimento que rende mês após mês.'),
   optionsLead: L(
-    'Two ways to start. Every option runs on the same keyword map as your organic strategy, so the channels reinforce each other.',
-    'Duas formas de começar. Toda opção roda no mesmo mapa de palavras-chave da sua estratégia orgânica, para os canais se reforçarem.',
+    'Start with the audit. Every option runs on the same keyword map as your organic strategy, so the channels reinforce each other.',
+    'Comece com a auditoria. Toda opção roda no mesmo mapa de palavras-chave da sua estratégia orgânica, para os canais se reforçarem.',
   ),
   options: [ADS_AUDIT],
   optionsNote: SHARED.optionsNote,
@@ -746,8 +746,8 @@ const META_ADS_ENTRY: CopySource<ServiceContent> = {
   optionsLabel: SHARED.optionsLabel,
   optionsHeading: L('Spend where the eyes are.', 'Anuncie onde seu público está.'),
   optionsLead: L(
-    'Two ways to start. Every option runs on the same conversion and audience data as the rest of your strategy, so the channels reinforce each other.',
-    'Duas formas de começar. Toda opção roda nos mesmos dados de conversão e público do restante da sua estratégia, para os canais se reforçarem.',
+    'Start with the audit. Every option runs on the same conversion and audience data as the rest of your strategy, so the channels reinforce each other.',
+    'Comece com a auditoria. Toda opção roda nos mesmos dados de conversão e público do restante da sua estratégia, para os canais se reforçarem.',
   ),
   options: [META_AUDIT],
   optionsNote: SHARED.optionsNote,

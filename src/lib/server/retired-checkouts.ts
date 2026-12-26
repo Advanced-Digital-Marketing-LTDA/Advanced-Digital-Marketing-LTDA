@@ -1,11 +1,11 @@
 /**
  * Checkouts the site no longer opens: retired products (the one-time website
- * builds and the US$ 60 Hosting service) and everything sold at the prices
- * before December 2026. A customer can still pay a session opened before a
+ * builds, the US$ 60 Hosting service and app maintenance with the new-features
+ * add-on) and everything sold at the prices before December 2026. A customer can still pay a session opened before a
  * change (Stripe sessions stay open for 24 hours) or reload its result page, so
  * the completion pages must recognize the amounts it was opened with.
  */
-import { planForReference, type PlanProduct, type PlanTier } from '$lib/plans'
+import { PLAN_TERMS, planExternalReference, planForReference, type CheckoutCurrency, type PlanProduct, type PlanSelection, type PlanTier } from '$lib/plans'
 import type { ExpectedTotal } from './pricing.ts'
 
 const RETIRED_BUILDS_USD: ReadonlyMap<string, number> = new Map([
@@ -43,6 +43,31 @@ function retiredPackageUSD(reference: string): ExpectedTotal | null {
   }
 }
 
+type AppProduct = Exclude<PlanProduct, 'website'>
+type RetiredAppPlan = PlanSelection & { product: AppProduct }
+
+/** App maintenance with the new-features add-on, by the reference it was sold under. */
+const RETIRED_APP_PLANS: ReadonlyMap<string, RetiredAppPlan> = new Map(
+  (['app', 'nextjs-app'] as const).flatMap((product) =>
+    PLAN_TERMS.map((term) => {
+      const plan: RetiredAppPlan = { product, tier: 'maintenance', term, features: true }
+      return [planExternalReference(plan), plan]
+    }),
+  ),
+)
+
+/** What app maintenance with the add-on cost when it left the sale, on the 1-year term. */
+const RETIRED_APP_PLAN_PRICE: Record<CheckoutCurrency, Record<AppProduct, number>> = {
+  usd: { app: 250, 'nextjs-app': 350 },
+  brl: { app: 625, 'nextjs-app': 875 },
+}
+
+/** What app maintenance with the add-on must have charged, or null for any other reference. */
+export function retiredAppPlanTotal(reference: string, currency: CheckoutCurrency): ExpectedTotal | null {
+  const plan = RETIRED_APP_PLANS.get(reference)
+  return plan ? onTerm(plan, RETIRED_APP_PLAN_PRICE[currency][plan.product]) : null
+}
+
 /** Website and app plan prices in reais before December 2026, on the 1-year term. */
 const RETIRED_PLAN_TIER_BRL: Record<PlanTier, number> = { maintenance: 290, pages: 580, design: 870 }
 const RETIRED_PLAN_SURCHARGE_BRL: Record<PlanProduct, number> = { website: 0, app: 580, 'nextjs-app': 1160 }
@@ -50,13 +75,17 @@ const RETIRED_PLAN_FEATURES_BRL = 580
 const RETIRED_MONTH_TO_MONTH_MULTIPLIER = 2
 
 function retiredPlanBRL(reference: string): ExpectedTotal | null {
-  const plan = planForReference(reference)
+  const plan = planForReference(reference) ?? RETIRED_APP_PLANS.get(reference)
   if (!plan) return null
   const annual =
     RETIRED_PLAN_TIER_BRL[plan.tier] +
     RETIRED_PLAN_SURCHARGE_BRL[plan.product] +
     (plan.features ? RETIRED_PLAN_FEATURES_BRL : 0)
-  return { amount: plan.term === 'monthly' ? annual * RETIRED_MONTH_TO_MONTH_MULTIPLIER : annual, isFloor: false }
+  return onTerm(plan, annual)
+}
+
+function onTerm({ term }: PlanSelection, annual: number): ExpectedTotal {
+  return { amount: term === 'monthly' ? annual * RETIRED_MONTH_TO_MONTH_MULTIPLIER : annual, isFloor: false }
 }
 
 /** What a retired checkout must have charged in a currency, or null when it never existed. */

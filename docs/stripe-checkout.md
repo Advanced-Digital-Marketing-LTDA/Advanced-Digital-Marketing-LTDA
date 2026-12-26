@@ -26,6 +26,8 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   of $100 or R$ 250 (`adSpendFee`). Website and app plans use the
   per-locale table in `src/lib/plans.ts` (`PLAN_BASE_PRICE`, plus `PRODUCT_SURCHARGE` for Svelte and Next.js apps
   and `APP_FEATURES_PRICE` for the new-features add-on, its own line item).
+  The add-on is sold with the New Screens and Design Changes app plans only; the
+  endpoint rejects it on app maintenance with 400 `invalid_plan`.
   All amounts are derived server-side.
 - **Package term:** SEO Content, Backlinks and GEO cost $300 / R$ 750 a month with a
   1-year minimum term or $400 / R$ 1,000 month to month. The term is in the
@@ -63,9 +65,9 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   complete-but-unpaid → truthfully unconfirmed), and only for sessions bound
   to a checkout this server created (reference, amount and currency).
 - **Old prices:** `src/lib/server/retired-checkouts.ts` keeps the amounts of
-  every checkout opened before the December 2026 prices, so a payment made at
-  an old amount is still recognized. Existing subscriptions keep the amount
-  they started with: Stripe bills the price stored on the subscription.
+  every checkout opened before the December 2026 prices, and of app maintenance
+  with the new-features add-on, so a payment for either is still recognized.
+  Existing subscriptions keep the amount they started with: Stripe bills the price stored on the subscription.
 - **Webhook:** `POST /api/webhooks/stripe` verifies the `stripe-signature`
   header with `STRIPE_WEBHOOK_SECRET` (signed payload `<ts>.<body>`,
   HMAC-SHA256, 5-minute recency) and emails the owner on

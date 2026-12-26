@@ -8,7 +8,8 @@
  *  - tier: `maintenance`, `pages` (adds new pages) or `design` (adds design changes)
  *  - term: `annual` (1-year minimum term, base price) or `monthly` (no
  *    commitment, base × 2). Both are billed monthly.
- * Apps can also carry the new-features add-on, priced on top of any tier.
+ * The `pages` and `design` app tiers can also carry the new-features add-on,
+ * priced on top. App maintenance is maintenance only.
  *
  * Prices are set per locale and charged in that locale's currency: reais on
  * pt-BR, dollars on en-US. The server always derives the amount from this
@@ -151,7 +152,7 @@ export function withEarlyCancel(locale: Locale, term: PlanTerm, notice: string):
   return term === 'annual' ? `${notice} ${resolveCopy<string>(EARLY_CANCEL, locale)}` : notice
 }
 
-/** `features` adds the new-features add-on, which only apps can carry. */
+/** `features` adds the new-features add-on, sold only where `carriesFeatures`. */
 export type PlanSelection = { product: PlanProduct; tier: PlanTier; term: PlanTerm; features: boolean }
 
 /** Deterministic checkout reference (Stripe `client_reference_id`), e.g.
@@ -173,12 +174,17 @@ export function planTotal(locale: Locale, selection: PlanSelection): number {
   return planLineItems(locale, selection).reduce((sum, item) => sum + item.unitAmount, 0)
 }
 
-const featureChoices = (product: PlanProduct): boolean[] => (product === 'website' ? [false] : [false, true])
+/** Whether a plan can carry the new-features add-on: apps above the maintenance tier. */
+export function carriesFeatures(product: PlanProduct, tier: PlanTier): boolean {
+  return product !== 'website' && tier !== 'maintenance'
+}
+
+const featureChoices = (product: PlanProduct, tier: PlanTier): boolean[] => (carriesFeatures(product, tier) ? [false, true] : [false])
 
 /** Every selection on sale. */
 export const PLAN_SELECTIONS: readonly PlanSelection[] = PLAN_PRODUCTS.flatMap((product) =>
   PLAN_TIERS.flatMap((tier) =>
-    PLAN_TERMS.flatMap((term) => featureChoices(product).map((features) => ({ product, tier, term, features }))),
+    PLAN_TERMS.flatMap((term) => featureChoices(product, tier).map((features) => ({ product, tier, term, features }))),
   ),
 )
 

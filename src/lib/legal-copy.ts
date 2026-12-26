@@ -23,7 +23,7 @@ export type LegalCopy = {
 }
 
 /** Last revision of each document (ISO date shown on the page). */
-export const LEGAL_UPDATED: Record<LegalPageId, string> = { terms: '2026-12-26', privacy: '2026-12-16' }
+export const LEGAL_UPDATED: Record<LegalPageId, string> = { terms: '2026-12-26', privacy: '2026-12-26' }
 
 /** Support inbox named in the HELP instructions, per locale. */
 export const SMS_SUPPORT_EMAIL: Record<Locale, string> = {
@@ -46,7 +46,7 @@ const SMS_PROGRAM_SECTION: CopySource<LegalSection> = {
       'Mensagens de marketing: dicas de marketing digital, novos serviços e ofertas especiais da Advanced Digital Marketing LTDA, até 4 mensagens por mês.',
     ),
     L(
-      'Transactional messages: replies to your enquiry, call and meeting reminders, project updates and account alerts. How often you receive them depends on your activity with us.',
+      'Transactional messages: replies to your inquiry, call and meeting reminders, project updates and account alerts. How often you receive them depends on your activity with us.',
       'Mensagens transacionais: respostas à sua solicitação, lembretes de chamadas e reuniões, atualizações de projetos e alertas de conta. A frequência depende da sua interação conosco.',
     ),
     L('Message and data rates may apply. Message frequency varies by subscription type.', 'Podem ser cobradas tarifas de mensagens e dados. A frequência varia conforme o tipo de inscrição.'),
@@ -107,8 +107,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
             'Você administra seu site no TinaCMS, o sistema de gestão de conteúdo por trás dele. Ele faz o trabalho do WordPress com um editor mais simples: você monta páginas arrastando e soltando seções e edita os textos, as imagens e as páginas do seu site por conta própria. Todos os planos de site incluem esse acesso.',
           ),
           L(
-            'Apps are a separate product with their own plans. We build them in Svelte, a framework that compiles to small, fast code. You can choose Next.js instead at a higher monthly price, because it is more complex to build and maintain. Every app plan has an optional add-on, billed monthly with the plan, that lets you add new features to your app freely.',
-            'Apps são um produto separado, com planos próprios. Nós os construímos em Svelte, um framework que compila para um código pequeno e rápido. Você pode escolher Next.js por um preço mensal maior, porque ele é mais complexo de construir e manter. Todo plano de app tem um adicional opcional, cobrado mensalmente junto com o plano, que permite adicionar novas funcionalidades ao seu app livremente.',
+            'Apps are a separate product with their own plans. We build them in Svelte, a framework that compiles to small, fast code. You can choose Next.js instead at a higher monthly price, because it is more complex to build and maintain. The New Screens and Design Changes app plans have an optional add-on, billed monthly with the plan, that lets you add new features to your app freely.',
+            'Apps são um produto separado, com planos próprios. Nós os construímos em Svelte, um framework que compila para um código pequeno e rápido. Você pode escolher Next.js por um preço mensal maior, porque ele é mais complexo de construir e manter. Os planos de app com Novas Telas e com Mudanças de Design têm um adicional opcional, cobrado mensalmente junto com eles, que permite adicionar novas funcionalidades ao seu app livremente.',
           ),
         ],
       },
@@ -163,8 +163,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('What we collect', 'O que coletamos'),
         paragraphs: [
           L(
-            'From the contact form: your name, email address, the service you asked about, and, if you opt in to SMS, your mobile number and which message types you agreed to, with the time of each consent.',
-            'Pelo formulário de contato: seu nome, e-mail, o serviço sobre o qual perguntou e, se optar por SMS, seu número de celular e os tipos de mensagem que aceitou, com o horário de cada consentimento.',
+            'From the contact form: your name, email address, the service you asked about, your message, if you write one, and, if you opt in to SMS, your mobile number and which message types you agreed to, with the time of each consent.',
+            'Pelo formulário de contato: seu nome, e-mail, o serviço sobre o qual perguntou, sua mensagem, se escrever uma, e, se optar por SMS, seu número de celular e os tipos de mensagem que aceitou, com o horário de cada consentimento.',
           ),
           L(
             'From checkout: the services you choose and your email address. You enter your card and billing details on Stripe’s own checkout page; we never see or store your card number.',
