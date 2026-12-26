@@ -69,7 +69,7 @@ Sim. Escrevemos cada correção para o seu desenvolvedor aplicar, respondemos à
 
 ### Vocês também escrevem conteúdo?
 
-Sim. O Conteúdo SEO traz quatro artigos por mês, a partir de R$ 750 por mês no contrato de 1 ano ou R$ 1.500 mês a mês. Você pode assinar nesta página.
+Sim. O Conteúdo SEO traz quatro artigos por mês, a partir de R$ 750 por mês no contrato de 1 ano ou R$ 1.500 mês a mês. Você pode assinar na página de Preços.
 
 ## Conte qual página está travada
 

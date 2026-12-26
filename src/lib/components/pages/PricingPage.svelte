@@ -13,11 +13,11 @@
   let { locale }: { locale: Locale } = $props()
 
   type PricingCopy = {
-    hero: [string, string]
+    hero: string
     sub: string
   }
   const copy: CopySource<PricingCopy> = {
-    hero: [L('Pricing for', 'Preços de'), L('SEO, GEO and ads.', 'SEO, GEO e anúncios.')],
+    hero: L('Pricing', 'Preços'),
     sub: L(
       'Pick the services you need and see your monthly total before you pay.',
       'Escolha os serviços de que você precisa e veja o total mensal antes de pagar.',
@@ -44,8 +44,7 @@
         <span class="en" data-hero-reveal style="--hero-delay:60ms">{CHROME_COPY[locale].navigation.pricing}</span>
       </div>
       <h1 class="hero-h1">
-        <span class="h-mask"><span class="h-line" data-hero-reveal style="--hero-delay:180ms">{text.hero[0]}</span></span>
-        <span class="h-mask"><span class="h-line" data-hero-reveal style="--hero-delay:270ms"><em>{text.hero[1]}</em></span></span>
+        <span class="h-mask"><span class="h-line" data-hero-reveal style="--hero-delay:180ms">{text.hero}</span></span>
       </h1>
       <div class="hero-row">
         <p class="hero-sub" data-hero-reveal style="--hero-delay:440ms">{text.sub}</p>

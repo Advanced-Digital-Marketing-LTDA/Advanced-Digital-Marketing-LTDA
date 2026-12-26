@@ -67,9 +67,7 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   complete-but-unpaid → truthfully unconfirmed), and only for sessions bound
   to a checkout this server created (reference, amount and currency).
 - **Old prices:** `src/lib/server/retired-checkouts.ts` keeps the amounts of
-  every checkout opened before the December 2026 prices, and of packages opened
-  when SEO Content, Backlinks and GEO cost $400 / R$ 1,000 month to month and
-  Conversion Tracking cost $500 / R$ 1,250, so a payment made at
+  every checkout opened before the December 2026 prices, so a payment made at
   an old amount is still recognized. Existing subscriptions keep the amount
   they started with: Stripe bills the price stored on the subscription.
 - **Webhook:** `POST /api/webhooks/stripe` verifies the `stripe-signature`
