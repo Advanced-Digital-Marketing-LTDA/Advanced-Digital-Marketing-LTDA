@@ -816,6 +816,12 @@ img { display: block; max-width: 100%; }
   .process-step::after { top: 2rem; }
 }
 
+/* Phones: size the menu labels so the longest pair fits beside each other. */
+@media (max-width: 640px) {
+  .editorial-mobile-menu nav a { gap: 0.75rem; font-size: clamp(1.125rem, 6vw, 4rem); }
+  .editorial-mobile-menu nav small { flex-shrink: 0; font-size: clamp(0.75rem, 3.2vw, 1rem); letter-spacing: 0.06em; }
+}
+
 @media (max-width: 700px) {
   :root { --rail-w: 32px; --pad-l: calc(var(--rail-w) + 20px); --pad-r: 20px; }
   body { font-size: 16px; }
