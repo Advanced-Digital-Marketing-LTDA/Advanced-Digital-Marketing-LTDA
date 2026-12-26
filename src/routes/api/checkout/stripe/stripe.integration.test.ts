@@ -95,6 +95,18 @@ describe('POST /api/checkout/stripe', () => {
     expect(body.get('custom_text[submit][message]')).toBeTruthy()
   })
 
+  it('bills the new-features add-on as a second monthly line item', async () => {
+    const plan = 'plan:app:maintenance:annual:features'
+    const response = await POST(requestEvent({ flow: 'plan', plan, idempotencyKey: UUID, locale: 'pt-BR' }))
+    expect(response.status).toBe(200)
+    const body = sentBody()
+    expect(body.get('client_reference_id')).toBe(plan)
+    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('87000')
+    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('58000')
+    expect(body.get('line_items[1][price_data][currency]')).toBe('brl')
+    expect(body.get('line_items[1][price_data][recurring][interval]')).toBe('month')
+  })
+
   it('sends the en-US return URLs and English item names for en-US', async () => {
     await POST(requestEvent(validSubscription))
     const body = sentBody()

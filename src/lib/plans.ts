@@ -8,6 +8,7 @@
  *  - tier: `maintenance`, `pages` (adds new pages) or `design` (adds design changes)
  *  - term: `annual` (1-year minimum term, base price) or `monthly` (no
  *    commitment, base × 2). Both are billed monthly.
+ * Apps can also carry the new-features add-on, priced on top of any tier.
  *
  * Prices are set per locale and charged in that locale's currency: reais on
  * pt-BR, dollars on en-US. The server always derives the amount from this
@@ -50,6 +51,9 @@ export const PRODUCT_SURCHARGE: Record<Locale, Record<PlanProduct, number>> = {
   'pt-BR': { website: 0, app: 580, 'nextjs-app': 1160 },
 }
 
+/** The new-features add-on for apps, per locale on the 1-year term. */
+export const APP_FEATURES_PRICE: Record<Locale, number> = { 'en-US': 100, 'pt-BR': 580 }
+
 /** Month-to-month costs 2× the 1-year-term price. */
 export const MONTH_TO_MONTH_MULTIPLIER = 2
 
@@ -58,18 +62,28 @@ export const ANNUAL_DISCOUNT_PERCENT = Math.round((1 - 1 / MONTH_TO_MONTH_MULTIP
 
 /** AUTHORITATIVE monthly price in the locale's currency: displayed and charged. */
 export function planPrice(locale: Locale, product: PlanProduct, tier: PlanTier, term: PlanTerm): number {
-  const base = PLAN_BASE_PRICE[locale][tier] + PRODUCT_SURCHARGE[locale][product]
-  return term === 'monthly' ? base * MONTH_TO_MONTH_MULTIPLIER : base
+  return priceOnTerm(PLAN_BASE_PRICE[locale][tier] + PRODUCT_SURCHARGE[locale][product], term)
+}
+
+/** Monthly price of the new-features add-on in the locale's currency. */
+export function featuresPrice(locale: Locale, term: PlanTerm): number {
+  return priceOnTerm(APP_FEATURES_PRICE[locale], term)
+}
+
+function priceOnTerm(annualPrice: number, term: PlanTerm): number {
+  return term === 'monthly' ? annualPrice * MONTH_TO_MONTH_MULTIPLIER : annualPrice
 }
 
 type PlanText = {
   names: Record<PlanProduct, Record<PlanTier, string>>
   terms: Record<PlanTerm, { name: string; notice: string }>
+  features: string
 }
 
 /** Plan and term names (single source for UI and checkout titles), plus the
  *  term spelled out for display next to the pay button. */
 const PLAN_TEXT: CopySource<PlanText> = {
+  features: L('New Features', 'Novas Funcionalidades'),
   names: {
     website: {
       maintenance: L('Website', 'Site'),
@@ -122,20 +136,39 @@ export function planTermNotice(locale: Locale, term: PlanTerm): string {
   return planText(locale).terms[term].notice
 }
 
-/** Deterministic checkout reference (Stripe `client_reference_id`), e.g. "plan:website:pages:annual". */
-export function planExternalReference(product: PlanProduct, tier: PlanTier, term: PlanTerm): string {
-  return `plan:${product}:${tier}:${term}`
+/** `features` adds the new-features add-on, which only apps can carry. */
+export type PlanSelection = { product: PlanProduct; tier: PlanTier; term: PlanTerm; features: boolean }
+
+/** Deterministic checkout reference (Stripe `client_reference_id`), e.g.
+ *  "plan:website:pages:annual" or "plan:app:pages:annual:features". */
+export function planExternalReference({ product, tier, term, features }: PlanSelection): string {
+  return `plan:${product}:${tier}:${term}${features ? ':features' : ''}`
 }
 
-export type PlanSelection = { product: PlanProduct; tier: PlanTier; term: PlanTerm }
+/** What Stripe charges each month: the plan, then the add-on when selected. */
+export function planLineItems(locale: Locale, { product, tier, term, features }: PlanSelection): { name: string; unitAmount: number }[] {
+  const plan = { name: planTitle(locale, product, tier, term), unitAmount: planPrice(locale, product, tier, term) }
+  if (!features) return [plan]
+  const addOn = { name: `${planText(locale).features} (${planTermName(locale, term)})`, unitAmount: featuresPrice(locale, term) }
+  return [plan, addOn]
+}
 
-/** Every plan on sale, keyed by its checkout reference. */
-const PLANS_BY_REFERENCE: ReadonlyMap<unknown, PlanSelection> = new Map(
-  PLAN_PRODUCTS.flatMap((product) =>
-    PLAN_TIERS.flatMap((tier) =>
-      PLAN_TERMS.map((term) => [planExternalReference(product, tier, term), { product, tier, term }] as const),
-    ),
+/** AUTHORITATIVE monthly total of a selection: displayed and charged. */
+export function planTotal(locale: Locale, selection: PlanSelection): number {
+  return planLineItems(locale, selection).reduce((sum, item) => sum + item.unitAmount, 0)
+}
+
+const featureChoices = (product: PlanProduct): boolean[] => (product === 'website' ? [false] : [false, true])
+
+/** Every selection on sale. */
+export const PLAN_SELECTIONS: readonly PlanSelection[] = PLAN_PRODUCTS.flatMap((product) =>
+  PLAN_TIERS.flatMap((tier) =>
+    PLAN_TERMS.flatMap((term) => featureChoices(product).map((features) => ({ product, tier, term, features }))),
   ),
+)
+
+const PLANS_BY_REFERENCE: ReadonlyMap<unknown, PlanSelection> = new Map(
+  PLAN_SELECTIONS.map((selection) => [planExternalReference(selection), selection]),
 )
 
 /** The plan a reference names, or undefined when this server never sells it. */
@@ -150,7 +183,7 @@ export function planForReference(reference: unknown): PlanSelection | undefined 
 export function planPriceForReference(reference: string, currency: string | null): number | null {
   const plan = planForReference(reference)
   const locale = LOCALES.find((candidate) => planCurrency(candidate) === currency)
-  return plan && locale ? planPrice(locale, plan.product, plan.tier, plan.term) : null
+  return plan && locale ? planTotal(locale, plan) : null
 }
 
 const brlWholeFormatter = new Intl.NumberFormat('pt-BR', {

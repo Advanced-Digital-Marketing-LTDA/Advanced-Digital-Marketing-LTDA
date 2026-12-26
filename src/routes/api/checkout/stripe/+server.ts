@@ -9,9 +9,8 @@ import {
   planCurrency,
   planExternalReference,
   planForReference,
-  planPrice,
+  planLineItems,
   planTermNotice,
-  planTitle,
 } from '$lib/plans'
 
 // Monthly Stripe Checkout for both locales. Subscription packages are billed in
@@ -80,13 +79,12 @@ function planCheckout(flow: Extract<ValidPayload, { flow: 'plan' }>): CheckoutDe
   // The browser names the plan by its checkout reference.
   const plan = planForReference(flow.plan)
   if (!plan) throw new PricingError('invalid_plan', 'Invalid plan selection')
-  const { product, tier, term } = plan
   return {
     currency: planCurrency(locale),
-    externalReference: planExternalReference(product, tier, term),
-    lineItems: [{ name: planTitle(locale, product, tier, term), unitAmount: planPrice(locale, product, tier, term), quantity: 1 }],
+    externalReference: planExternalReference(plan),
+    lineItems: planLineItems(locale, plan).map((item) => ({ ...item, quantity: 1 })),
     customerEmail: '',
-    submitMessage: planTermNotice(locale, term),
+    submitMessage: planTermNotice(locale, plan.term),
   }
 }
 

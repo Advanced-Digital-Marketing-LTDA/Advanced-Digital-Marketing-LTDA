@@ -24,11 +24,12 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
 - **Pricing:** subscriptions use the catalog's stored USD references or the
   5:1 reference rate (`BRL_USD_REFERENCE_RATE`); the ads fee is
   `max(spendUSD × 10%, $100)` (`adSpendFeeUSD`). Website and app plans use the
-  per-locale table in `src/lib/plans.ts` (`PLAN_BASE_PRICE`, plus `PRODUCT_SURCHARGE` for Svelte and Next.js apps).
+  per-locale table in `src/lib/plans.ts` (`PLAN_BASE_PRICE`, plus `PRODUCT_SURCHARGE` for Svelte and Next.js apps
+  and `APP_FEATURES_PRICE` for the new-features add-on, its own line item).
   All amounts are derived server-side.
 - **Plan term:** prices are for a 1-year minimum term, billed monthly;
   month to month costs 2×. The term is in the line-item name, in the
-  `client_reference_id` (`plan:<website|app|nextjs-app>:<tier>:<annual|monthly>`) and next to
+  `client_reference_id` (`plan:<website|app|nextjs-app>:<tier>:<annual|monthly>`, plus `:features` with the add-on) and next to
   Stripe's pay button (`custom_text[submit][message]`). Stripe does not enforce
   the minimum term; cancellations are handled in the Stripe dashboard.
 - **Locale:** the endpoint accepts `locale: 'en-US'` or `'pt-BR'` and rejects

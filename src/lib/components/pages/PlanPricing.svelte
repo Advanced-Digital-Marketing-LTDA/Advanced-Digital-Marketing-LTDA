@@ -4,7 +4,8 @@
    *
    * One switch picks the term: 1-year (default, shown as a discount against the
    * month-to-month price) or month to month at 2×. Apps get a second switch for
-   * the framework: Svelte (default) or Next.js at a surcharge. Each plan card
+   * the framework: Svelte (default) or Next.js at a surcharge, and a third for
+   * the new-features add-on. Each plan card
    * starts a monthly Stripe Checkout subscription, server-priced in the page's
    * currency (dollars on en-US, reais on pt-BR). Activated by
    * STRIPE_SECRET_KEY — see docs/stripe-checkout.md.
@@ -13,12 +14,14 @@
     ANNUAL_DISCOUNT_PERCENT,
     PLAN_TIERS,
     PLAN_TERMS,
+    featuresPrice,
     formatPlanPrice,
     planExternalReference,
     planName,
     planPrice,
     planTermName,
     planTermNotice,
+    planTotal,
     planTitle,
     type PlanProduct,
     type PlanTier,
@@ -42,6 +45,10 @@
   type PlanCopy = { products: Record<Offer, OfferCopy> } & Record<
     | 'termLabel'
     | 'frameworkLabel'
+    | 'featuresLabel'
+    | 'featuresOff'
+    | 'featuresOn'
+    | 'featuresItem'
     | 'discountBasis'
     | 'perMonth'
     | 'cta'
@@ -115,6 +122,10 @@
     },
     termLabel: L('Term', 'Prazo'),
     frameworkLabel: C('Framework'),
+    featuresLabel: L('New features', 'Novas funcionalidades'),
+    featuresOff: L('Not included', 'Não incluídas'),
+    featuresOn: L('Add', 'Adicionar'),
+    featuresItem: L('Add new features to your app freely', 'Adicione novas funcionalidades ao seu app livremente'),
     discountBasis: L('vs month to month', 'em relação ao mês a mês'),
     perMonth: L('Per month', 'Por mês'),
     cta: L('Subscribe with Stripe', 'Assinar com Stripe'),
@@ -128,6 +139,8 @@
   let term = $state<PlanTerm>('annual')
   let framework = $state<Framework>('app')
   let selected = $derived<PlanProduct>(product === 'app' ? framework : product)
+  let features = $state(false)
+  const selectionOf = (tier: PlanTier, onTerm: PlanTerm) => ({ product: selected, tier, term: onTerm, features })
   let nextjsExtra = $derived(planPrice(locale, 'nextjs-app', 'maintenance', term) - planPrice(locale, 'app', 'maintenance', term))
   let submitting = $state<PlanTier | undefined>(undefined)
   let errorMessage = $state<string | undefined>(undefined)
@@ -143,7 +156,7 @@
     errorMessage = undefined
     submitting = tier
     try {
-      const selection = planExternalReference(selected, tier, term)
+      const selection = planExternalReference(selectionOf(tier, term))
       const result = await fetchCheckoutUrl({ flow: 'plan', plan: selection, idempotencyKey: idempotencyKeyFor(selection), locale })
       if (!result.ok) {
         errorMessage = errorMessageFor(result.errorCode)
@@ -187,6 +200,14 @@
             {/each}
           </div>
         </div>
+        <div class="flip-group">
+          <span class="flip-label">{text.featuresLabel}</span>
+          <div class="flip" role="group" aria-label={text.featuresLabel}>
+            {#each [false, true] as on (on)}
+              <button type="button" aria-pressed={features === on} onclick={() => (features = on)} disabled={submitting !== undefined}>{on ? text.featuresOn : text.featuresOff}{#if on}<span class="plan-off">+{formatPlanPrice(locale, featuresPrice(locale, term))}</span>{/if}</button>
+            {/each}
+          </div>
+        </div>
       {/if}
     </div>
 
@@ -196,16 +217,17 @@
         <article class="opt">
           <h3 class="opt-name">{planName(locale, product, tier)}</h3>
           <p class="opt-price">
-            {#if term === 'annual'}<s class="plan-was">{formatPlanPrice(locale, planPrice(locale, selected, tier, 'monthly'))}</s>{/if}
-            {formatPlanPrice(locale, planPrice(locale, selected, tier, term))}
+            {#if term === 'annual'}<s class="plan-was">{formatPlanPrice(locale, planTotal(locale, selectionOf(tier, 'monthly')))}</s>{/if}
+            {formatPlanPrice(locale, planTotal(locale, selectionOf(tier, term)))}
           </p>
           <p class="opt-per">{text.perMonth} · {planTermName(locale, term)}</p>
           {#if term === 'annual'}<p class="plan-save">-{ANNUAL_DISCOUNT_PERCENT}% {text.discountBasis}</p>{/if}
           <p class="opt-desc">{offer.plans[tier].desc}</p>
           <ul class="opt-list">
             {#each offer.plans[tier].items as item (item)}<li>{item}</li>{/each}
+            {#if features}<li>{text.featuresItem}</li>{/if}
           </ul>
-          <button class="btn btn-solid" type="button" aria-label={`${ctaText}: ${planTitle(locale, selected, tier, term)}`} onclick={() => subscribe(tier)} disabled={submitting !== undefined}>
+          <button class="btn btn-solid" type="button" aria-label={`${ctaText}: ${planTitle(locale, selected, tier, term)}${features ? ` + ${text.featuresLabel}` : ''}`} onclick={() => subscribe(tier)} disabled={submitting !== undefined}>
             {ctaText}
           </button>
         </article>
