@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { handle } from './hooks.server'
 import type { RequestEvent, ResolveOptions } from '@sveltejs/kit'
 
-const template = readFileSync(new URL('./app.html', import.meta.url), 'utf8')
+const template = readFileSync('src/app.html', 'utf8')
 
 async function transform(path: string, html: string): Promise<string | undefined> {
   const url = new URL(path, 'https://example.test')
