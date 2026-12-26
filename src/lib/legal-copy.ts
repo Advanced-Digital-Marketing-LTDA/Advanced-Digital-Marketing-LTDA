@@ -47,6 +47,24 @@ const CONTACT_SECTION: CopySource<LegalSection> = {
   ],
 }
 
+const WEBSITES_SECTION: CopySource<LegalSection> = {
+  heading: L('How we build websites', 'Como construímos sites'),
+  paragraphs: [
+    L(
+      'Every website we build runs on Astro, a web framework that sends mostly finished HTML to the browser and loads JavaScript only where a page needs it. We use it so pages load fast, reach near-perfect Core Web Vitals (Google’s measures of loading speed, responsiveness and visual stability) and are easy to use on phones and computers.',
+      'Todo site que construímos usa o Astro, um framework web que envia ao navegador HTML praticamente pronto e carrega JavaScript só onde a página precisa. Nós o usamos para que as páginas carreguem rápido, alcancem Core Web Vitals quase perfeitos (as métricas do Google para velocidade de carregamento, resposta e estabilidade visual) e sejam fáceis de usar no celular e no computador.',
+    ),
+    L(
+      'You manage your website in TinaCMS, the content management system behind it. It does the job WordPress does, with a simpler editor: you build pages by dragging and dropping sections, and you edit the text, images and pages of your site yourself. Every website plan includes this access.',
+      'Você administra seu site no TinaCMS, o sistema de gestão de conteúdo por trás dele. Ele faz o trabalho do WordPress com um editor mais simples: você monta páginas arrastando e soltando seções e edita os textos, as imagens e as páginas do seu site por conta própria. Todos os planos de site incluem esse acesso.',
+    ),
+    L(
+      'Apps are a separate product with their own plans. We build them in Svelte, a framework that compiles to small, fast code. You can choose Next.js instead at a higher monthly price, because it is more complex to build and maintain. The New Screens and Design Changes app plans have an optional add-on, billed monthly with the plan, that lets you add new features to your app freely.',
+      'Apps são um produto separado, com planos próprios. Nós os construímos em Svelte, um framework que compila para um código pequeno e rápido. Você pode escolher Next.js por um preço mensal maior, porque ele é mais complexo de construir e manter. Os planos de app com Novas Telas e com Mudanças de Design têm um adicional opcional, cobrado mensalmente junto com eles, que permite adicionar novas funcionalidades ao seu app livremente.',
+    ),
+  ],
+}
+
 const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
   terms: {
     label: L('Legal', 'Jurídico'),
@@ -70,23 +88,7 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
           ),
         ],
       },
-      {
-        heading: L('How we build websites', 'Como construímos sites'),
-        paragraphs: [
-          L(
-            'Every website we build runs on Astro, a web framework that sends mostly finished HTML to the browser and loads JavaScript only where a page needs it. We use it so pages load fast, reach near-perfect Core Web Vitals (Google’s measures of loading speed, responsiveness and visual stability) and are easy to use on phones and computers.',
-            'Todo site que construímos usa o Astro, um framework web que envia ao navegador HTML praticamente pronto e carrega JavaScript só onde a página precisa. Nós o usamos para que as páginas carreguem rápido, alcancem Core Web Vitals quase perfeitos (as métricas do Google para velocidade de carregamento, resposta e estabilidade visual) e sejam fáceis de usar no celular e no computador.',
-          ),
-          L(
-            'You manage your website in TinaCMS, the content management system behind it. It does the job WordPress does, with a simpler editor: you build pages by dragging and dropping sections, and you edit the text, images and pages of your site yourself. Every website plan includes this access.',
-            'Você administra seu site no TinaCMS, o sistema de gestão de conteúdo por trás dele. Ele faz o trabalho do WordPress com um editor mais simples: você monta páginas arrastando e soltando seções e edita os textos, as imagens e as páginas do seu site por conta própria. Todos os planos de site incluem esse acesso.',
-          ),
-          L(
-            'Apps are a separate product with their own plans. We build them in Svelte, a framework that compiles to small, fast code. You can choose Next.js instead at a higher monthly price, because it is more complex to build and maintain. The New Screens and Design Changes app plans have an optional add-on, billed monthly with the plan, that lets you add new features to your app freely.',
-            'Apps são um produto separado, com planos próprios. Nós os construímos em Svelte, um framework que compila para um código pequeno e rápido. Você pode escolher Next.js por um preço mensal maior, porque ele é mais complexo de construir e manter. Os planos de app com Novas Telas e com Mudanças de Design têm um adicional opcional, cobrado mensalmente junto com eles, que permite adicionar novas funcionalidades ao seu app livremente.',
-          ),
-        ],
-      },
+      WEBSITES_SECTION,
       {
         heading: L('1-year plans', 'Planos de 1 ano'),
         paragraphs: [
