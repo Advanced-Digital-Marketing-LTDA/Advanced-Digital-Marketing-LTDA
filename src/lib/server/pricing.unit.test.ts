@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
 import { CATALOG_SERVICE_IDS, MAX_MONTHLY_AD_SPEND, SERVICES, type CatalogService, type CatalogServiceId } from '$lib/catalog'
 import { LOCALES } from '$lib/locale'
-import { PLAN_TERMS } from '$lib/plans'
+import { PLAN_TERMS, withEarlyCancel } from '$lib/plans'
 import { PricingError, matchesExpected, packageQuote, packageTotalForReference } from './pricing'
 
 /** Catalog clone with one service made inactive, for the inactive-path tests. */
@@ -54,6 +54,10 @@ describe('packageQuote — reference and contract term', () => {
     expect(contract?.term).toBe('annual')
     expect(contract?.notice).toContain('Backlinks')
     expect(contract?.notice).not.toContain('Conversion Tracking')
+    // Only the 1-year term carries the early-cancellation rule to Stripe's page.
+    const rule = withEarlyCancel('en-US', 'annual', '')
+    expect(contract?.notice).toContain(rule)
+    expect(packageQuote(['backlinks'], {}, 'monthly', 'en-US').contract?.notice).not.toContain(rule)
     expect(packageQuote(['conversion-tracking'], {}, 'annual', 'en-US').contract).toBeUndefined()
   })
 

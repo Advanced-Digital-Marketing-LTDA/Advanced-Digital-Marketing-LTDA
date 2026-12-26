@@ -537,7 +537,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
       'Once you confirm, we will text {phone} only the message types you ticked. Reply STOP to opt out, HELP for help.',
       'Depois da confirmação, enviaremos para {phone} apenas os tipos de mensagem que você marcou. Responda STOP para cancelar, HELP para ajuda.',
     ),
-    submit: L('Yes, sign me up!', 'Sim, quero me cadastrar!'),
+    submit: L('Send my inquiry', 'Enviar solicitação'),
     submitting: L('Sending…', 'Enviando…'),
     noscript: L(
       'JavaScript is off: the form still works — submitting sends your request directly and you will see the server response on this page.',

@@ -1278,6 +1278,8 @@ img { display: block; max-width: 100%; }
 .service-page .opt-list li { display: flex; align-items: baseline; gap: 12px; font-size: 15px; }
 .service-page .opt-list li::before { flex: none; width: 7px; height: 7px; background: var(--index-verm); content: ''; transform: translateY(-1px); }
 .service-page .opt .btn { width: 100%; justify-content: center; margin-top: auto; }
+.service-page .opt .sub-note { margin: auto 0 18px; }
+.service-page .opt .sub-note + .btn { margin-top: 0; }
 .service-page .btn-ghost-ink { border: 1px solid var(--index-hair-i); color: var(--index-ink); }
 @media (hover: hover) and (pointer: fine) { .service-page .btn-ghost-ink:hover { border-color: var(--index-verm); color: var(--index-verm); } }
 .service-page .opt-note { margin-top: 48px; color: var(--index-ink60); font-size: 14px; text-align: center; }

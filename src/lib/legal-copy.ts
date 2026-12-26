@@ -113,6 +113,15 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         ],
       },
       {
+        heading: L('1-year plans', 'Planos de 1 ano'),
+        paragraphs: [
+          L(
+            'A 1-year plan runs for 12 months from your first payment, and we charge your card every month. If you cancel before the 12 months end, the remaining months become due in full. Month-to-month plans have no minimum term.',
+            'O plano de 1 ano dura 12 meses a partir do primeiro pagamento, com cobrança mensal no cartão. Se você cancelar antes do fim dos 12 meses, os meses restantes passam a ser devidos por inteiro. Os planos mês a mês não têm prazo mínimo.',
+          ),
+        ],
+      },
+      {
         heading: L('Contact form', 'Formulário de contato'),
         paragraphs: [
           L(

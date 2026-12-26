@@ -220,6 +220,7 @@
             {#each offer.plans[tier].items as item (item)}<li>{item}</li>{/each}
             {#if features}<li>{text.featuresItem}</li>{/if}
           </ul>
+          <p class="sub-note">{planTermNotice(locale, term)}</p>
           <button class="btn btn-solid" type="button" aria-label={`${ctaText}: ${planTitle(locale, selected, tier, term)}${features ? ` + ${text.featuresLabel}` : ''}`} onclick={() => subscribe(tier)} disabled={submitting !== undefined}>
             {ctaText}
           </button>
@@ -229,6 +230,5 @@
     {#if errorMessage}
       <p class="sub-error" role="alert">{errorMessage}</p>
     {/if}
-    <p class="opt-note" aria-live="polite">{planTermNotice(locale, term)}</p>
   </div>
 </section>

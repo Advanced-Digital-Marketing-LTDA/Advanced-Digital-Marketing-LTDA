@@ -37,6 +37,10 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   `client_reference_id` (`plan:<website|app|nextjs-app>:<tier>:<annual|monthly>`, plus `:features` with the add-on) and next to
   Stripe's pay button (`custom_text[submit][message]`). Stripe does not enforce
   the minimum term; cancellations are handled in the Stripe dashboard.
+- **Cancelling a 1-year term early:** the remaining months become due in full.
+  The Terms page, the text beside each pay button and Stripe's page say so
+  (`withEarlyCancel` in `src/lib/plans.ts`). Nothing charges those months
+  automatically.
 - **Locale:** the endpoint accepts `locale: 'en-US'` or `'pt-BR'` and rejects
   anything else with 400 `invalid_locale`. The locale picks the line-item
   names, the currency, the language of Stripe's page (`locale`: `en` or

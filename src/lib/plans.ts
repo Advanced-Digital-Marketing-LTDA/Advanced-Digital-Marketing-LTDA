@@ -84,6 +84,12 @@ type PlanText = {
   features: string
 }
 
+/** What leaving a 1-year contract early costs, stated beside every pay button that sells one. */
+const EARLY_CANCEL = L(
+  'If you cancel early, we charge the remaining months in full.',
+  'Se você cancelar antes, cobramos os meses restantes por inteiro.',
+)
+
 /** Plan and term names (single source for UI and checkout titles), plus the
  *  term spelled out for display next to the pay button. */
 const PLAN_TEXT: CopySource<PlanText> = {
@@ -109,8 +115,8 @@ const PLAN_TEXT: CopySource<PlanText> = {
     annual: {
       name: L('1-year term', 'Contrato de 1 ano'),
       notice: L(
-        'This plan has a minimum term of 1 year, billed monthly.',
-        'Este plano tem prazo mínimo de 1 ano, com cobrança mensal.',
+        'This is a 1-year contract, billed monthly.',
+        'Este é um contrato de 1 ano, com cobrança mensal.',
       ),
     },
     monthly: {
@@ -137,7 +143,12 @@ export function planTitle(locale: Locale, product: PlanProduct, tier: PlanTier, 
 
 /** The term, spelled out next to the pay button on the site and in Stripe. */
 export function planTermNotice(locale: Locale, term: PlanTerm): string {
-  return planText(locale).terms[term].notice
+  return withEarlyCancel(locale, term, planText(locale).terms[term].notice)
+}
+
+/** `notice`, followed on the 1-year term by what leaving early costs. */
+export function withEarlyCancel(locale: Locale, term: PlanTerm, notice: string): string {
+  return term === 'annual' ? `${notice} ${resolveCopy<string>(EARLY_CANCEL, locale)}` : notice
 }
 
 /** `features` adds the new-features add-on, which only apps can carry. */

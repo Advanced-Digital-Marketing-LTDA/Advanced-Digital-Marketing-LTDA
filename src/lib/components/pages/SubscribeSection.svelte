@@ -24,7 +24,7 @@
   import { parseBRLInput } from '$lib/brl'
   import { parseUSDInput } from '$lib/usd'
   import { checkoutServerError, createIdempotencyKeys, fetchCheckoutUrl } from '$lib/client/checkout'
-  import { planTermName, type PlanTerm } from '$lib/plans'
+  import { planTermName, withEarlyCancel, type PlanTerm } from '$lib/plans'
   import PackagePanel from './PackagePanel.svelte'
   import TermSwitch from './TermSwitch.svelte'
   import type { Locale } from '$lib/locale'
@@ -61,6 +61,7 @@
       total: 'Monthly total',
       cta: 'Subscribe with Stripe',
       submitting: 'Redirecting to Stripe...',
+      contract: 'SEO and GEO on the 1-year term are billed monthly for 12 months.',
       secureNote: 'You will continue in Stripe\u2019s secure environment to complete the payment.',
       selectOne: 'Select at least one service.',
       invalidSpend: 'Enter an amount in dollars, like 5000 or 5,000.',
@@ -73,6 +74,7 @@
       total: 'Total mensal',
       cta: 'Assinar com Stripe',
       submitting: 'Redirecionando para o Stripe...',
+      contract: 'No contrato de 1 ano, SEO e GEO são cobrados todo mês por 12 meses.',
       secureNote: 'Você conclui o pagamento no ambiente seguro do Stripe.',
       selectOne: 'Selecione ao menos um serviço.',
       invalidSpend: 'Informe um valor em reais, como 5000 ou 5.000.',
@@ -128,6 +130,11 @@
     const prices = offers.filter((offer) => selected.has(offer.id)).map(priceOf)
     return prices.reduce((sum, price) => (sum === undefined || price === undefined ? undefined : sum + price), 0)
   })
+
+  /** Whether the package holds a service sold on the 1-year contract. */
+  let onContract = $derived(
+    term === 'annual' && offers.some((offer) => offer.pricing.kind === 'term' && selected.has(offer.id)),
+  )
 
   /** Flags a spend field that holds an unreadable amount; returns whether it is readable. */
   function checkSpend(id: CatalogServiceId): boolean {
@@ -277,6 +284,7 @@
         <p class="sub-error" role="alert">{errorMessage}</p>
       {/if}
 
+      {#if onContract}<p class="sub-note">{withEarlyCancel(locale, term, text.contract)}</p>{/if}
       <button class="btn btn-solid" type="submit" disabled={submitting}>
         {submitting ? text.submitting : text.cta}
       </button>

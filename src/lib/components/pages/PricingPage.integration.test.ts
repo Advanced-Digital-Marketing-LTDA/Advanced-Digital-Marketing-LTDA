@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import { SITE_MOTION } from '$lib/client/site-motion'
 import { LOCALE_ROUTES, LOCALES, type Locale } from '$lib/locale'
+import { withEarlyCancel } from '$lib/plans'
 import { PACKAGE_PRESELECT, type PackagePageId } from '$lib/services'
 import PackageCta from './PackageCta.svelte'
 import PricingPage from './PricingPage.svelte'
@@ -10,11 +11,14 @@ import PricingPage from './PricingPage.svelte'
 const state = vi.hoisted(() => ({ url: new URL('https://example.test/pricing/') }))
 vi.mock('$app/state', () => ({ page: state }))
 
+function pricingBody(locale: Locale, query: string): string {
+  state.url = new URL(`${LOCALE_ROUTES.pricing[locale]}${query}`, 'https://example.test')
+  return render(PricingPage, { props: { locale }, context: new Map([[SITE_MOTION, { state: { hero: 'waiting' } }]]) }).body
+}
+
 /** The positions of the ticked boxes in the list. */
 function tickedAt(locale: Locale, query: string): number[] {
-  state.url = new URL(`${LOCALE_ROUTES.pricing[locale]}${query}`, 'https://example.test')
-  const { body } = render(PricingPage, { props: { locale }, context: new Map([[SITE_MOTION, { state: { hero: 'waiting' } }]]) })
-  const boxes = [...body.matchAll(/<input[^>]*type="checkbox"[^>]*>/g)].map(([box]) => /\schecked(?:[\s>=]|$)/.test(box))
+  const boxes = [...pricingBody(locale, query).matchAll(/<input[^>]*type="checkbox"[^>]*>/g)].map(([box]) => /\schecked(?:[\s>=]|$)/.test(box))
   expect(boxes).toHaveLength(6)
   return boxes.flatMap((checked, i) => (checked ? [i] : []))
 }
@@ -35,5 +39,12 @@ describe.each(LOCALES)('Pricing on %s', (locale) => {
       expect(href.pathname).toBe(LOCALE_ROUTES.pricing[locale])
       expect(tickedAt(locale, href.search), service).toEqual([expected[service]])
     }
+  })
+
+  it('states the contract by the pay button only when a service sold on one is ticked', () => {
+    const form = (query: string) => /<form class="sub-checkout[\s\S]*?<\/form>/.exec(pricingBody(locale, query))?.[0]
+    const rule = withEarlyCancel(locale, 'annual', '')
+    expect(form('?preselect=geo')).toContain(rule)
+    expect(form('?preselect=paid-search')).not.toContain(rule)
   })
 })

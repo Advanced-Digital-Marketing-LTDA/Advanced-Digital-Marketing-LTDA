@@ -18,7 +18,7 @@ import {
 } from '$lib/catalog'
 import type { Locale } from '$lib/locale'
 import { L, resolveCopy, type CopySource } from '$lib/localized-copy'
-import { PLAN_TERMS, isPlanTerm, planTermName, type PlanTerm } from '$lib/plans'
+import { PLAN_TERMS, isPlanTerm, planTermName, withEarlyCancel, type PlanTerm } from '$lib/plans'
 
 export type PricingErrorCode =
   | 'invalid_service'
@@ -128,7 +128,7 @@ function contractOf(services: CatalogService[], term: PlanTerm, locale: Locale):
   const names = services.filter(({ pricing }) => pricing.kind === 'term').map((service) => service.name[locale])
   if (names.length === 0) return undefined
   const notice = resolveCopy<PackageText>(PACKAGE_TEXT, locale).termNotices[term]
-  return { term, notice: `${notice} ${names.join(', ')}.` }
+  return { term, notice: withEarlyCancel(locale, term, `${notice} ${names.join(', ')}.`) }
 }
 
 /** Keeps a sum of amounts at cent precision. */
