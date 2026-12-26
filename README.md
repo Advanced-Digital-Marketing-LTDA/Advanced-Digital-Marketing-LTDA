@@ -28,7 +28,7 @@ npm run dev
 ```
 
 No environment variables are required for the public site. The checkout
-(English and Portuguese pages, billed in USD through Stripe) needs Stripe
+(Stripe: USD on English pages, BRL on Portuguese pages) needs Stripe
 credentials (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and
 `PUBLIC_SITE_URL`) — see `docs/stripe-checkout.md`.
 

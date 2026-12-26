@@ -94,15 +94,13 @@ describe('service option CTA anchors', () => {
   })
 
   it('keeps fixed-price retainer CTAs out of the recurring checkout configurator', () => {
-    // The Build/Paid/Meta/Visibility retainers are fixed-price monthly
+    // The Build and Visibility retainers are fixed-price monthly
     // products the subscription catalog does not contain (the configurator
     // prices the spend-based ads products), so their CTAs
     // must go to the contact form with the subject — never to #subscribe,
     // where the visitor would be quoted a different product.
     const retainerSubjects = [
       'Build retainer inquiry',
-      'Paid retainer inquiry',
-      'Meta retainer inquiry',
       'Visibility retainer inquiry',
     ]
     let checked = 0
@@ -118,7 +116,7 @@ describe('service option CTA anchors', () => {
       }
     }
     // One match per retainer subject per locale — a reworded subject must fail.
-    expect(checked, 'a retainer subject was reworded and dropped out of the guard').toBe(8)
+    expect(checked, 'a retainer subject was reworded and dropped out of the guard').toBe(4)
   })
 
   it('carries the option subject into the contact URL when the anchor resolves to the form', () => {

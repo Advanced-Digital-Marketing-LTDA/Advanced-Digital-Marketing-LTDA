@@ -142,6 +142,9 @@ export type ContactCopy = {
   emailLabel: string
   emailPlaceholder: string
   consentLabel: string
+  topicLabel: string
+  messageLabel: string
+  messagePlaceholder: string
   phoneLabel: string
   phonePlaceholder: string
   phoneHint: string
@@ -172,6 +175,7 @@ export type ContactCopy = {
   phoneRequired: string
   smsConsentRequired: string
   invalidSmsConsent: string
+  invalidMessage: string
   genericError: string
   serverMisconfigured: string
   rateLimited: string
@@ -246,7 +250,7 @@ const META_ADS_SERVICES_CARD: CopySource<HomeService> = {
   jp: C('広告'),
   serviceId: C('meta-ads'),
   title: C('Meta Ads'),
-  line: L('Buy attention while the organic work compounds.', 'Compre atenção enquanto o orgânico compõe.'),
+  line: L('Buy attention while the organic work compounds.', 'Compre atenção enquanto o orgânico cresce.'),
   detail: L(
     'Facebook and Instagram campaigns run against the same keyword and conversion data as your organic strategy. One plan, every channel, no wasted spend.',
     'Campanhas no Facebook e Instagram alinhadas aos mesmos dados de palavras-chave e conversão da sua estratégia orgânica. Um plano, todos os canais, sem desperdício.',
@@ -309,7 +313,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     searchChanging: L('Search is changing', 'A busca está mudando'),
     hero: [L('We make sure', 'Segurança para contratar.'), L('you get', 'Performance para'), L('found.', 'crescer.')],
     heroSub: L(
-      'A São Paulo engineering studio putting US small businesses on top of Google and inside AI answers.',
+      'A São Paulo engineering studio helping US small businesses get found on Google and in AI answers.',
       'Você mantém o controle do negócio. Nós transformamos estratégia, tecnologia e dados em oportunidades comerciais mensuráveis.',
     ),
     book: INQUIRY_CTA,
@@ -366,7 +370,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
         mark: C('参'),
         title: L('US market, Brazil cost', 'Cresça com evidências'),
         text: L(
-          'A team that works your hours and knows the US market, at São Paulo rates. Better work, lower burn, no timezone gymnastics.',
+          'You work directly with the founder, on your hours and with US market experience, at São Paulo rates. Better work, lower burn, no timezone gymnastics.',
           'Aumentamos o investimento somente quando os dados demonstram potencial de retorno.',
         ),
       },
@@ -423,7 +427,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
       ),
       L(
         "The agency's edge is GEO: optimizing not only for Google's classic results, but for the AI answer engines that increasingly decide which businesses get mentioned at all.",
-        'Este site apresenta o trabalho da ADM em português e inglês, e o formulário de contato confirma o e-mail informado. Essa demonstração documenta a operação da empresa, mas não comprova resultados de clientes. A ADM atende empresas diretamente e pode apoiar agências em projetos de busca e web.',
+        'Este site apresenta o trabalho da ADM em português e inglês, e o formulário de contato confirma o e-mail informado. A ADM atende empresas diretamente e pode apoiar agências em projetos de busca e web.',
       ),
     ],
     capabilities: L('Capabilities', 'Capacidades'),
@@ -496,9 +500,12 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     emailLabel: L('Email', 'E-mail'),
     emailPlaceholder: L('you@company.com', 'voce@empresa.com.br'),
     consentLabel: L(
-      'I agree that Advanced Digital Marketing LTDA may use the details I provide to reply to my enquiry, and I consent to being contacted by email. I understand I can withdraw my consent at any time.',
+      'I agree that Advanced Digital Marketing LTDA may use the details I provide to reply to my inquiry, and I consent to being contacted by email. I understand I can withdraw my consent at any time.',
       'Concordo que a Advanced Digital Marketing LTDA utilize os dados informados para responder à minha solicitação e consinto em ser contatado(a) por e-mail. Entendo que posso revogar meu consentimento a qualquer momento.',
     ),
+    topicLabel: L('About', 'Sobre'),
+    messageLabel: L('Message (optional)', 'Mensagem (opcional)'),
+    messagePlaceholder: L('What do you need help with?', 'Com o que você precisa de ajuda?'),
     phoneLabel: L('Mobile number (optional)', 'Celular (opcional)'),
     phonePlaceholder: L('(555) 000-0000', '(11) 91234-5678'),
     phoneHint: L('Only needed if you tick an SMS box below.', 'Só é necessário se você marcar uma caixa de SMS abaixo.'),
@@ -565,6 +572,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
       'Tick an SMS box to receive text messages, or clear the mobile number.',
       'Marque uma caixa de SMS para receber mensagens de texto ou apague o número de celular.',
     ),
+    invalidMessage: L('Keep your message to 1,000 characters.', 'Escreva uma mensagem de até 1.000 caracteres.'),
     genericError: L('Could not send your request. Please try again.', 'Não foi possível enviar sua solicitação. Tente novamente.'),
     serverMisconfigured: L('The contact form is not configured yet. Please try again later.', 'O formulário de contato ainda não está configurado. Tente novamente mais tarde.'),
     rateLimited: L('Too many attempts. Please try again in a few minutes.', 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'),
@@ -579,25 +587,23 @@ export const PAGE_COPY: Record<Locale, PageCopy> = {
 const TECHNICAL_SEO_UI_SOURCE = {
   eyebrow: L('Services / Technical SEO', 'Serviços / SEO técnico'),
   seeOptions: L('See the options', 'Ver as opções'),
-  workflowLabel: L('Engagement workflow', 'Etapas do trabalho'),
-  workflowHeading: L('From diagnosis to validation', 'Do diagnóstico à validação'),
-  diagnose: L('Diagnose the issue', 'Diagnosticar o problema'),
-  diagnoseDetail: L('Start with the page and the evidence.', 'Comece pela página e pelas evidências.'),
-  agree: L('Agree on the work', 'Combinar o trabalho'),
-  agreeDetail: L('Name the scope, owner, and approver.', 'Defina o escopo, o responsável e quem aprova.'),
-  verify: L('Verify the change', 'Verificar a mudança'),
-  verifyDetail: L('Set a check for the expected result.', 'Defina como verificar o resultado esperado.'),
+  workflowLabel: L('How it works', 'Como funciona'),
+  workflowHeading: L('Two weeks to a clear plan', 'Duas semanas até um plano claro'),
+  diagnose: L('Diagnose', 'Diagnosticar'),
+  diagnoseDetail: L('We crawl your site and read your logs.', 'Rastreamos seu site e lemos seus logs.'),
+  agree: L('Agree', 'Combinar'),
+  agreeDetail: L('You approve the plan and the price.', 'Você aprova o plano e o preço.'),
+  verify: L('Fix and check', 'Corrigir e conferir'),
+  verifyDetail: L('We ship each fix and test it live.', 'Publicamos cada correção e testamos no ar.'),
   onPage: L('On this page', 'Nesta página'),
-  scope: L('Scope', 'Escopo'),
-  example: L('Example', 'Exemplo'),
-  deliverables: L('Deliverables', 'Entregáveis'),
+  scope: L('What is included', 'O que está incluído'),
+  deliverables: L('What you receive', 'O que você recebe'),
   pricing: L('Options & pricing', 'Opções e valores'),
   faqs: L('FAQs', 'Perguntas frequentes'),
-  symptoms: L('Start with a real problem', 'Comece por um problema real'),
-  synthetic: L('Synthetic demonstration', 'Demonstração sintética'),
-  inspectable: L('Make the work inspectable', 'Torne o trabalho verificável'),
-  beforeWork: L('Before work begins', 'Antes de começar'),
+  symptoms: L('Problems', 'Problemas'),
+  beforeWork: L('Getting started', 'Para começar'),
   questions: L('Questions', 'Perguntas'),
+  contact: L('Contact', 'Contato'),
 }
 
 type TechnicalSeoUiCopy = { [K in keyof typeof TECHNICAL_SEO_UI_SOURCE]: string }

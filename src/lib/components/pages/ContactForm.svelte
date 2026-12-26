@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PAGE_COPY } from '$lib/constants'
+  import { contactTopic } from '$lib/contact-topic'
   import { submitContactForm } from '$lib/client/contact'
   import { SMS_SUPPORT_EMAIL } from '$lib/legal-copy'
   import { LEGAL_ROUTES } from '$lib/legal-routes'
@@ -13,6 +14,7 @@
 
   let name = $state('')
   let email = $state('')
+  let message = $state('')
   let consent = $state(false)
   let phone = $state('')
   let smsMarketing = $state(false)
@@ -38,6 +40,7 @@
   // the owner notification so the lead names the requested service. The
   // server re-validates it; this is only the prefill.
   let subject = $derived(page.url.searchParams.get('subject')?.trim().slice(0, 120) || undefined)
+  let topic = $derived(contactTopic(locale, subject))
 
   // Mirrors the server's linear shape check in $lib/server/checkout.ts.
   const EMAIL_RE = /^[^\s@]+@[^\s@.]+\.[^\s@]{2,}$/
@@ -65,6 +68,8 @@
         return content.smsConsentRequired
       case 'invalid_sms_consent':
         return content.invalidSmsConsent
+      case 'invalid_message':
+        return content.invalidMessage
       case 'rate_limited':
         return content.rateLimited
       // Configuration/upstream failures are all "not ready yet" for the
@@ -129,6 +134,7 @@
         termsConsent: true,
         locale,
         ...(subject ? { subject } : {}),
+        ...(message.trim() ? { message: message.trim() } : {}),
         ...(wantsSms ? { phone: typedPhone, smsMarketing, smsTransactional } : {}),
       })
       if (!result.ok) {
@@ -168,6 +174,7 @@
       </p>
     </noscript>
   {/if}
+  {#if topic}<p class="contact-form__topic"><b>{content.topicLabel}:</b> {topic}</p>{/if}
   <!-- method/action give a server-handled fallback when JavaScript is off or
        hydration fails: the native POST goes to /api/contact/submit (which
        accepts urlencoded bodies), so the visitor's data never lands in the
@@ -212,6 +219,20 @@
         aria-invalid={errorMessage === content.invalidEmail}
         aria-describedby={errorMessage === content.invalidEmail ? 'contact-form-error' : undefined}
       />
+    </label>
+
+    <label class="contact-form__field">
+      <span>{content.messageLabel}</span>
+      <!-- No maxlength: it would cut a pasted message without a word. The server answers invalid_message. -->
+      <textarea
+        name="message"
+        rows="5"
+        placeholder={content.messagePlaceholder}
+        bind:value={message}
+        disabled={submitting}
+        aria-invalid={errorMessage === content.invalidMessage}
+        aria-describedby={errorMessage === content.invalidMessage ? 'contact-form-error' : undefined}
+      ></textarea>
     </label>
 
     <label class="contact-form__field">

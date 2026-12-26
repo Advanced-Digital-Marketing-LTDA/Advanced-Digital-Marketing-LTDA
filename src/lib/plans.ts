@@ -26,6 +26,10 @@ export type PlanTier = (typeof PLAN_TIERS)[number]
 export const PLAN_TERMS = ['annual', 'monthly'] as const
 export type PlanTerm = (typeof PLAN_TERMS)[number]
 
+export function isPlanTerm(value: unknown): value is PlanTerm {
+  return (PLAN_TERMS as readonly unknown[]).includes(value)
+}
+
 /** Lowercase ISO codes, as the Stripe API takes and returns them. */
 export type CheckoutCurrency = 'usd' | 'brl'
 
@@ -42,17 +46,17 @@ export function planCurrency(locale: Locale): CheckoutCurrency {
 /** Monthly website price per locale on the 1-year term (before the term multiplier). */
 export const PLAN_BASE_PRICE: Record<Locale, Record<PlanTier, number>> = {
   'en-US': { maintenance: 50, pages: 100, design: 150 },
-  'pt-BR': { maintenance: 290, pages: 580, design: 870 },
+  'pt-BR': { maintenance: 125, pages: 250, design: 375 },
 }
 
 /** What each product costs on top of the same website tier, on the 1-year term. */
 export const PRODUCT_SURCHARGE: Record<Locale, Record<PlanProduct, number>> = {
   'en-US': { website: 0, app: 100, 'nextjs-app': 200 },
-  'pt-BR': { website: 0, app: 580, 'nextjs-app': 1160 },
+  'pt-BR': { website: 0, app: 250, 'nextjs-app': 500 },
 }
 
 /** The new-features add-on for apps, per locale on the 1-year term. */
-export const APP_FEATURES_PRICE: Record<Locale, number> = { 'en-US': 100, 'pt-BR': 580 }
+export const APP_FEATURES_PRICE: Record<Locale, number> = { 'en-US': 100, 'pt-BR': 250 }
 
 /** Month-to-month costs 2× the 1-year-term price. */
 export const MONTH_TO_MONTH_MULTIPLIER = 2
@@ -176,13 +180,18 @@ export function planForReference(reference: unknown): PlanSelection | undefined 
   return PLANS_BY_REFERENCE.get(reference)
 }
 
+/** The locale whose pages charge in a currency, or undefined when none does. */
+export function localeForCurrency(currency: string | null): Locale | undefined {
+  return LOCALES.find((candidate) => planCurrency(candidate) === currency)
+}
+
 /**
  * The monthly price a plan reference carries in a currency, or null
  * when this server never creates that combination.
  */
 export function planPriceForReference(reference: string, currency: string | null): number | null {
   const plan = planForReference(reference)
-  const locale = LOCALES.find((candidate) => planCurrency(candidate) === currency)
+  const locale = localeForCurrency(currency)
   return plan && locale ? planTotal(locale, plan) : null
 }
 
@@ -197,7 +206,7 @@ const usdWholeFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0,
 })
 
-/** Formats a plan price in the locale's currency, whole (e.g. R$ 1.160 / $100). */
+/** Formats a plan price in the locale's currency, whole (e.g. R$ 1.250 / $100). */
 export function formatPlanPrice(locale: Locale, value: number): string {
   return locale === 'pt-BR' ? brlWholeFormatter.format(value) : usdWholeFormatter.format(value)
 }

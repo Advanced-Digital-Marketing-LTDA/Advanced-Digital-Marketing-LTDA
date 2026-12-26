@@ -36,12 +36,21 @@ const sentBody = () =>
 
 const validSubscription = {
   flow: 'subscription',
-  email: 'customer@example.com',
   serviceIds: ['seo-content', 'conversion-tracking'],
   config: {},
+  term: 'annual',
   idempotencyKey: UUID,
   locale: 'en-US',
+  page: '/services/',
+  section: 'subscribe',
 }
+
+/** Page and section a plan checkout starts from. */
+const PLAN_ORIGIN = {
+  'en-US': { page: '/services/web-development/', section: 'builds' },
+  'pt-BR': { page: '/pt-br/servicos/web-development/', section: 'builds' },
+} as const
+const planRequest = (locale: 'en-US' | 'pt-BR', plan: unknown) => ({ flow: 'plan', plan, idempotencyKey: UUID, locale, ...PLAN_ORIGIN[locale] })
 
 describe('POST /api/checkout/stripe', () => {
   beforeEach(() => {
@@ -67,24 +76,24 @@ describe('POST /api/checkout/stripe', () => {
     expect(url).toBe('https://api.stripe.com/v1/checkout/sessions')
     const body = new URLSearchParams(String(init.body))
     expect(body.get('mode')).toBe('subscription')
-    expect(body.get('client_reference_id')).toBe('seo-content+conversion-tracking')
-    expect(body.get('customer_email')).toBe('customer@example.com')
-    // 400 USD + 500 USD at the 5:1 reference / stored USD values.
-    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('40000')
+    expect(body.get('client_reference_id')).toBe('package:seo-content:annual+conversion-tracking')
+    expect(body.get('locale')).toBe('en')
+    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('30000')
     expect(body.get('line_items[1][price_data][unit_amount]')).toBe('50000')
+    expect(body.get('custom_text[submit][message]')).toBeTruthy()
     expect(body.get('line_items[0][price_data][recurring][interval]')).toBe('month')
   })
 
   it.each([
     { locale: 'en-US', product: 'website', tier: 'maintenance', term: 'annual', currency: 'usd', cents: '5000' },
     { locale: 'en-US', product: 'website', tier: 'pages', term: 'monthly', currency: 'usd', cents: '20000' },
-    { locale: 'pt-BR', product: 'website', tier: 'maintenance', term: 'annual', currency: 'brl', cents: '29000' },
-    { locale: 'pt-BR', product: 'website', tier: 'design', term: 'monthly', currency: 'brl', cents: '174000' },
+    { locale: 'pt-BR', product: 'website', tier: 'maintenance', term: 'annual', currency: 'brl', cents: '12500' },
+    { locale: 'pt-BR', product: 'website', tier: 'design', term: 'monthly', currency: 'brl', cents: '75000' },
     { locale: 'en-US', product: 'app', tier: 'design', term: 'annual', currency: 'usd', cents: '25000' },
-    { locale: 'pt-BR', product: 'app', tier: 'maintenance', term: 'monthly', currency: 'brl', cents: '174000' },
-  ])('subscribes to $product $tier ($term) from $locale at $cents $currency cents a month', async ({ locale, product, tier, term, currency, cents }) => {
+    { locale: 'pt-BR', product: 'app', tier: 'maintenance', term: 'monthly', currency: 'brl', cents: '75000' },
+  ] as const)('subscribes to $product $tier ($term) from $locale at $cents $currency cents a month', async ({ locale, product, tier, term, currency, cents }) => {
     // A browser-supplied amount must be ignored.
-    const response = await POST(requestEvent({ flow: 'plan', plan: `plan:${product}:${tier}:${term}`, idempotencyKey: UUID, locale, amount: 1 }))
+    const response = await POST(requestEvent({ ...planRequest(locale, `plan:${product}:${tier}:${term}`), amount: 1 }))
     expect(response.status).toBe(200)
     const body = sentBody()
     expect(body.get('mode')).toBe('subscription')
@@ -97,12 +106,12 @@ describe('POST /api/checkout/stripe', () => {
 
   it('bills the new-features add-on as a second monthly line item', async () => {
     const plan = 'plan:app:maintenance:annual:features'
-    const response = await POST(requestEvent({ flow: 'plan', plan, idempotencyKey: UUID, locale: 'pt-BR' }))
+    const response = await POST(requestEvent(planRequest('pt-BR', plan)))
     expect(response.status).toBe(200)
     const body = sentBody()
     expect(body.get('client_reference_id')).toBe(plan)
-    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('87000')
-    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('58000')
+    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('37500')
+    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('25000')
     expect(body.get('line_items[1][price_data][currency]')).toBe('brl')
     expect(body.get('line_items[1][price_data][recurring][interval]')).toBe('month')
   })
@@ -111,37 +120,59 @@ describe('POST /api/checkout/stripe', () => {
     await POST(requestEvent(validSubscription))
     const body = sentBody()
     expect(body.get('success_url')).toBe('https://advanceddigitalmarketingltda.com/checkout/complete/?session_id={CHECKOUT_SESSION_ID}')
-    expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/services/')
-    expect(body.get('line_items[0][price_data][product_data][name]')).toBe('SEO Content')
+    expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/services/#subscribe')
+    expect(body.get('line_items[0][price_data][product_data][name]')).toContain('SEO Content')
     expect(body.get('line_items[1][price_data][product_data][name]')).toBe('Conversion Tracking')
   })
 
-  it('accepts pt-BR subscriptions: same USD amounts, Portuguese names and pt-BR return URLs', async () => {
-    const response = await POST(requestEvent({ ...validSubscription, locale: 'pt-BR' }))
+  it('charges the chosen term and the fee on the ad spend sent', async () => {
+    const response = await POST(
+      requestEvent({
+        ...validSubscription,
+        serviceIds: ['seo-content', 'paid-search'],
+        config: { 'paid-search': { monthlyAdSpend: 12345.67 } },
+        term: 'monthly',
+      }),
+    )
+    expect(response.status).toBe(200)
+    const body = sentBody()
+    expect(body.get('client_reference_id')).toBe('package:seo-content:monthly+paid-search')
+    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('40000')
+    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('61728')
+  })
+
+  it('charges pt-BR subscriptions in reais, with Portuguese names and pt-BR return URLs', async () => {
+    const response = await POST(requestEvent({ ...validSubscription, locale: 'pt-BR', page: '/pt-br/servicos/technical-seo/' }))
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_1' })
     const body = sentBody()
     expect(body.get('mode')).toBe('subscription')
-    expect(body.get('client_reference_id')).toBe('seo-content+conversion-tracking')
+    expect(body.get('client_reference_id')).toBe('package:seo-content:annual+conversion-tracking')
+    expect(body.get('locale')).toBe('pt-BR')
     expect(body.get('success_url')).toBe('https://advanceddigitalmarketingltda.com/pt-br/checkout/complete/?session_id={CHECKOUT_SESSION_ID}')
-    expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/pt-br/servicos/')
-    expect(body.get('line_items[0][price_data][product_data][name]')).toBe('Conteúdo SEO')
+    expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/pt-br/servicos/technical-seo/#subscribe')
+    expect(body.get('line_items[0][price_data][product_data][name]')).toContain('Conteúdo SEO')
     expect(body.get('line_items[1][price_data][product_data][name]')).toBe('Rastreamento de Conversões')
-    expect(body.get('line_items[0][price_data][currency]')).toBe('usd')
-    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('40000')
-    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('50000')
+    expect(body.get('line_items[0][price_data][currency]')).toBe('brl')
+    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('75000')
+    expect(body.get('line_items[1][price_data][unit_amount]')).toBe('125000')
   })
 
-  it('rejects invalid flows, emails and idempotency keys with 400', async () => {
+  it('rejects invalid flows, terms, return pages and idempotency keys with 400', async () => {
     const cases = [
-      [{ flow: 'nope', idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
-      [{ ...validSubscription, email: 'nope' }, 'invalid_email'],
+      [{ ...validSubscription, flow: 'nope' }, 'invalid_plan'],
+      [{ ...validSubscription, term: 'weekly' }, 'invalid_term'],
+      [{ ...validSubscription, term: undefined }, 'invalid_term'],
+      [{ ...validSubscription, page: undefined }, 'invalid_return_page'],
+      [{ ...validSubscription, page: 'https://evil.example.com/' }, 'invalid_return_page'],
+      [{ ...validSubscription, page: '/pt-br/servicos/' }, 'invalid_return_page'],
+      [{ ...validSubscription, section: 'faq' }, 'invalid_return_page'],
       [{ ...validSubscription, idempotencyKey: 'not-a-uuid' }, 'invalid_idempotency_key'],
-      [{ flow: 'subscription', email: 'a@b.com', serviceIds: [], config: {}, idempotencyKey: UUID, locale: 'en-US' }, 'no_services_selected'],
-      [{ flow: 'plan', plan: 'plan:hovercraft:pages:annual', idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
-      [{ flow: 'plan', plan: 'plan:website:pages:weekly', idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
-      [{ flow: 'plan', plan: { toString: 1 }, idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
-      [{ flow: 'plan', idempotencyKey: UUID, locale: 'en-US' }, 'invalid_plan'],
+      [{ ...validSubscription, serviceIds: [] }, 'no_services_selected'],
+      [planRequest('en-US', 'plan:hovercraft:pages:annual'), 'invalid_plan'],
+      [planRequest('en-US', 'plan:website:pages:weekly'), 'invalid_plan'],
+      [planRequest('en-US', { toString: 1 }), 'invalid_plan'],
+      [planRequest('en-US', undefined), 'invalid_plan'],
       [{ ...validSubscription, locale: 'fr-FR' }, 'invalid_locale'],
       [{ ...validSubscription, locale: 'pt-br' }, 'invalid_locale'],
       [{ ...validSubscription, locale: 'pt' }, 'invalid_locale'],

@@ -165,7 +165,6 @@ export const BLOG_INDEX_COPY = {
     title: L('Ideas for the answer engines.', 'Ideias para os mecanismos de resposta.'),
     intro: L('Working notes on search, AI visibility, paid media, and the systems that turn attention into demand.', 'Notas sobre busca, visibilidade em IA, mídia paga e sistemas digitais.'),
     review: L('Review', 'Avaliação'), read: L('Read the review', 'Leia a avaliação'), guide: L('Read the guide', 'Leia o guia'), guideLabel: L('Guide', 'Guia'),
-    more: L('', 'Mais artigos estão disponíveis em inglês no blog.'),
   }
 
 export const BLOG_ARTICLE_COPY = {

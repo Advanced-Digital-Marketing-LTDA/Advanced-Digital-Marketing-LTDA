@@ -25,10 +25,13 @@ export function isValidEmail(value: unknown): value is string {
  * shared with the contact form (`publicSiteOrigin()` in site-url.ts) and is
  * loud when it falls back to the canonical origin — see site-url.ts.
  */
+import { CHECKOUT_SECTIONS } from '$lib/client/checkout'
 import { SERVICES_INDEX_ROUTES, type Locale } from '$lib/locale'
+import { normalizePath } from '$lib/path'
+import { SERVICE_ROUTES } from '$lib/services'
 import { publicSiteOrigin } from './site-url.ts'
 
-/** Stripe return page per locale (the cancel URL is the services index). */
+/** Stripe return page per locale. */
 const STRIPE_SUCCESS_PATHS: Record<Locale, string> = {
   'en-US': '/checkout/complete/',
   'pt-BR': '/pt-br/checkout/complete/',
@@ -38,11 +41,23 @@ const STRIPE_SUCCESS_PATHS: Record<Locale, string> = {
 // the return page needs it to verify the payment.
 const STRIPE_SESSION_QUERY = '?session_id={CHECKOUT_SESSION_ID}'
 
-/** Locale-aware success/cancel URLs for the Stripe hosted checkout. */
-export function stripeCheckoutUrls(locale: Locale): { successUrl: string; cancelUrl: string } {
+/**
+ * The page and section a buyer left, as a site path, or undefined when the
+ * browser names anything but a page of that locale with a checkout section.
+ */
+export function checkoutReturnPath(locale: Locale, page: unknown, section: unknown): string | undefined {
+  if (typeof page !== 'string') return undefined
+  const routes = [SERVICES_INDEX_ROUTES[locale], ...Object.values(SERVICE_ROUTES).map((route) => route[locale])]
+  const route = routes.find((candidate) => normalizePath(candidate) === normalizePath(page))
+  const anchor = CHECKOUT_SECTIONS.find((candidate) => candidate === section)
+  return route && anchor ? `${route}#${anchor}` : undefined
+}
+
+/** Success and cancel URLs for the Stripe hosted checkout. */
+export function stripeCheckoutUrls(locale: Locale, returnPath: string): { successUrl: string; cancelUrl: string } {
   const origin = publicSiteOrigin()
   return {
     successUrl: new URL(STRIPE_SUCCESS_PATHS[locale], origin).toString() + STRIPE_SESSION_QUERY,
-    cancelUrl: new URL(SERVICES_INDEX_ROUTES[locale], origin).toString(),
+    cancelUrl: new URL(returnPath, origin).toString(),
   }
 }

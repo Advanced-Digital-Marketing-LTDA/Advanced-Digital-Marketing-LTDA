@@ -12,6 +12,7 @@
  * `ServiceId`) — the names deliberately do not collide.
  */
 import type { Locale } from '$lib/locale'
+import type { PlanTerm } from '$lib/plans'
 
 export const CATALOG_SERVICE_IDS = [
   'seo-content',
@@ -24,22 +25,17 @@ export const CATALOG_SERVICE_IDS = [
 export type CatalogServiceId = (typeof CATALOG_SERVICE_IDS)[number]
 
 /**
- * Paid-ads management rule (spec §2): the monthly management fee for an ads
- * service is `max(monthlyAdSpend × rate, minimum)`. The minimum is R$ 500
- * (US$ 100 reference) and the fee is always recomputed on the server.
+ * Paid-ads management rule: the monthly management fee for an ads service is
+ * `max(monthlyAdSpend × rate, minimum)`, in the page's currency. The fee is
+ * always recomputed on the server.
  */
 export const ADS_SPEND_RULE = {
-  rate: 0.1,
-  minimumBRL: 500,
-  minimumUSD: 100,
-} as const
+  rate: 0.05,
+  minimum: { 'en-US': 100, 'pt-BR': 250 },
+} as const satisfies { rate: number; minimum: Record<Locale, number> }
 
-/**
- * Display-only BRL→USD conversion at the catalog's reference rate (5:1).
- * Every fixed price and the ads minimum are stored at 5:1 (R$ 500 ↔ US$ 100),
- * so the same rate converts an ad-spend fee for the en-US display.
- */
-export const BRL_USD_REFERENCE_RATE = 5
+/** Reais per dollar in the price tables: option cards store reais and show dollars at this rate. */
+export const BRL_USD_REFERENCE_RATE = 2.5
 
 /**
  * Upper bound for a monthly ad-spend figure (BRL or USD input), shared by the
@@ -49,7 +45,10 @@ export const BRL_USD_REFERENCE_RATE = 5
 export const MAX_MONTHLY_AD_SPEND = 1_000_000
 
 export type ServicePricing =
-  | { kind: 'fixed'; monthlyBRL: number; monthlyUSD?: number }
+  /** One price on the 1-year term, another month to month. */
+  | { kind: 'term'; monthly: Record<Locale, Record<PlanTerm, number>> }
+  /** One monthly price. */
+  | { kind: 'fixed'; monthly: Record<Locale, number> }
   | { kind: 'ads-spend' }
   | { kind: 'quote' }
 
@@ -57,9 +56,21 @@ export type CatalogService = {
   id: CatalogServiceId
   name: Record<Locale, string>
   description: Record<Locale, string>
-  /** BRL is authoritative for checkout; USD is a display reference only. */
+  /** Prices are set per locale and charged in that locale's currency. */
   pricing: ServicePricing
   active: boolean
+}
+
+/** Monthly price of the SEO services sold on a term. */
+export const SEO_TERM_PRICING = {
+  kind: 'term',
+  monthly: { 'en-US': { annual: 300, monthly: 400 }, 'pt-BR': { annual: 750, monthly: 1000 } },
+} as const satisfies ServicePricing
+
+/** What the 1-year term saves against month to month on those services, in whole percent. */
+export function termDiscountPercent(locale: Locale): number {
+  const { annual, monthly } = SEO_TERM_PRICING.monthly[locale]
+  return Math.round((1 - annual / monthly) * 100)
 }
 
 export const SERVICES: Record<CatalogServiceId, CatalogService> = {
@@ -72,7 +83,7 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
       'pt-BR':
         'Quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos.',
     },
-    pricing: { kind: 'fixed', monthlyBRL: 2000, monthlyUSD: 400 },
+    pricing: SEO_TERM_PRICING,
     active: true,
   },
   backlinks: {
@@ -84,7 +95,7 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
       'pt-BR':
         'Autoridade conquistada em sites relevantes, com a fonte e a justificativa reportadas para cada inserção.',
     },
-    pricing: { kind: 'fixed', monthlyBRL: 3000, monthlyUSD: 600 },
+    pricing: SEO_TERM_PRICING,
     active: true,
   },
   'conversion-tracking': {
@@ -96,7 +107,7 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
       'pt-BR':
         'Rastreamento de conversões implementado, testado e mantido: auditoria e dicionário de eventos no primeiro mês, depois checagem mensal dos dados, correções e um relatório.',
     },
-    pricing: { kind: 'fixed', monthlyBRL: 2500, monthlyUSD: 500 },
+    pricing: { kind: 'fixed', monthly: { 'en-US': 500, 'pt-BR': 1250 } },
     active: true,
   },
   'paid-search': {
@@ -104,9 +115,9 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
     name: { 'en-US': 'Google Ads Management', 'pt-BR': 'Gestão de Google Ads' },
     description: {
       'en-US':
-        'Google Ads managed against the same keyword map as your organic strategy. Fee: 10% of monthly ad spend, R$ 500 minimum.',
+        'Google Ads managed against the same keyword map as your organic strategy. Fee: 5% of monthly ad spend, $100 minimum.',
       'pt-BR':
-        'Google Ads gerenciado contra o mesmo mapa de palavras-chave da sua estratégia orgânica. Mensalidade: 10% do investimento mensal em anúncios, mínimo de R$ 500.',
+        'Google Ads gerenciado com o mesmo mapa de palavras-chave da sua estratégia orgânica. Mensalidade: 5% do investimento mensal em anúncios, mínimo de R$\u00a0250.',
     },
     pricing: { kind: 'ads-spend' },
     active: true,
@@ -116,9 +127,9 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
     name: { 'en-US': 'Meta Ads Management', 'pt-BR': 'Gestão de Meta Ads' },
     description: {
       'en-US':
-        'Facebook and Instagram campaigns managed against the same conversion data as your organic strategy. Fee: 10% of monthly ad spend, R$ 500 minimum.',
+        'Facebook and Instagram campaigns managed against the same conversion data as your organic strategy. Fee: 5% of monthly ad spend, $100 minimum.',
       'pt-BR':
-        'Campanhas no Facebook e Instagram gerenciadas contra os mesmos dados de conversão da sua estratégia orgânica. Mensalidade: 10% do investimento mensal, mínimo de R$ 500.',
+        'Campanhas no Facebook e Instagram gerenciadas contra os mesmos dados de conversão da sua estratégia orgânica. Mensalidade: 5% do investimento mensal em anúncios, mínimo de R$\u00a0250.',
     },
     pricing: { kind: 'ads-spend' },
     active: true,
@@ -152,66 +163,46 @@ export function isSubscribable(service: CatalogService): boolean {
   return service.active && service.pricing.kind !== 'quote'
 }
 
-/**
- * Monthly management fee for an ads service, in BRL:
- * `max(monthlyAdSpend × 10%, R$ 500)`, rounded to cents.
- */
-export function adSpendFeeBRL(monthlyAdSpend: number): number {
-  const fee = Math.max(monthlyAdSpend * ADS_SPEND_RULE.rate, ADS_SPEND_RULE.minimumBRL)
+/** Monthly management fee for an ads service in the locale's currency, rounded to cents. */
+export function adSpendFee(locale: Locale, monthlyAdSpend: number): number {
+  const fee = Math.max(monthlyAdSpend * ADS_SPEND_RULE.rate, ADS_SPEND_RULE.minimum[locale])
   return Math.round(fee * 100) / 100
 }
 
-/**
- * Monthly management fee for an ads service, in USD (Stripe en-US checkout):
- * `max(monthlyAdSpendUSD × 10%, US$ 100)` — the USD twin of the BRL rule at
- * the catalog's 5:1 reference rate.
- */
-export function adSpendFeeUSD(monthlyAdSpendUSD: number): number {
-  const fee = Math.max(monthlyAdSpendUSD * ADS_SPEND_RULE.rate, ADS_SPEND_RULE.minimumUSD)
-  return Math.round(fee * 100) / 100
+/** What a service costs a month in the locale's currency: displayed and charged. */
+export function monthlyPrice(
+  pricing: Exclude<ServicePricing, { kind: 'quote' }>,
+  locale: Locale,
+  term: PlanTerm,
+  monthlyAdSpend: number,
+): number {
+  switch (pricing.kind) {
+    case 'term':
+      return pricing.monthly[locale][term]
+    case 'fixed':
+      return pricing.monthly[locale]
+    case 'ads-spend':
+      return adSpendFee(locale, monthlyAdSpend)
+  }
 }
 
-const brlFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
-const usdFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
-
-export function formatBRL(value: number): string {
-  return brlFormatter.format(value)
+/** Whole amounts without cents; cents only when the amount has them. */
+const PRICE_FORMAT = { style: 'currency', trailingZeroDisplay: 'stripIfInteger' } as const
+const priceFormatters: Record<Locale, Intl.NumberFormat> = {
+  'en-US': new Intl.NumberFormat('en-US', { ...PRICE_FORMAT, currency: 'USD' }),
+  'pt-BR': new Intl.NumberFormat('pt-BR', { ...PRICE_FORMAT, currency: 'BRL' }),
 }
 
-export function formatUSD(value: number): string {
-  return usdFormatter.format(value)
+/** Formats an amount that is already in the locale's currency. */
+export function formatPrice(locale: Locale, amount: number): string {
+  return priceFormatters[locale].format(amount)
 }
-
-/**
- * Formats a price in the locale's currency: BRL on pt-BR pages, USD on en-US
- * pages. `usd` is the stored USD reference when one exists; otherwise the BRL
- * amount is converted at `BRL_USD_REFERENCE_RATE` (display only — checkout is
- * always priced in BRL server-side).
- */
-export function formatPrice(locale: Locale, brl: number, usd?: number): string {
-  return locale === 'pt-BR' ? formatBRL(brl) : formatUSD(usd ?? brl / BRL_USD_REFERENCE_RATE)
-}
-
-const brlWholeFormatter = new Intl.NumberFormat('pt-BR', {
-  style: 'currency',
-  currency: 'BRL',
-  maximumFractionDigits: 0,
-})
-const usdWholeFormatter = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
-})
 
 /**
- * Formats an option-card price (src/lib/services.ts) in the locale's
- * currency: BRL on pt-BR pages, the USD reference at the 5:1 rate on en-US
- * pages. Whole values, matching the option-card style. BRL is authoritative —
- * option prices are stored once as `priceBRL` so the two locales can never
- * drift apart again.
+ * Formats an option-card price (src/lib/services.ts). Option prices are stored
+ * once as `priceBRL`, so the two locales can never drift apart; en-US pages
+ * show the dollar amount at the reference rate.
  */
 export function formatOptionPrice(locale: Locale, priceBRL: number): string {
-  return locale === 'pt-BR'
-    ? brlWholeFormatter.format(priceBRL)
-    : usdWholeFormatter.format(priceBRL / BRL_USD_REFERENCE_RATE)
+  return formatPrice(locale, locale === 'pt-BR' ? priceBRL : priceBRL / BRL_USD_REFERENCE_RATE)
 }

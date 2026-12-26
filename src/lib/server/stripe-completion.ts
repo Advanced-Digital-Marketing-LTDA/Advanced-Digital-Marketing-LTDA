@@ -7,10 +7,9 @@
 import { StripeError, getCheckoutSession, type CheckoutSessionStatus } from './stripe.ts'
 import { ClientAddressError, clientIpAddress } from './client-ip.ts'
 import { checkRateLimit, rateLimitKey } from './rate-limit.ts'
-import { authoritativeSubscriptionTotalUSD } from './pricing.ts'
-import { retiredCheckoutTotalUSD } from './retired-checkouts.ts'
-import { getService } from '$lib/catalog'
-import { planPriceForReference } from '$lib/plans'
+import { matchesExpected, packageTotalForReference } from './pricing.ts'
+import { retiredCheckoutTotal } from './retired-checkouts.ts'
+import { localeForCurrency, planPriceForReference } from '$lib/plans'
 
 export type StripeCompletionState =
   | { state: 'missing' }
@@ -133,27 +132,21 @@ function claimIfBound(session: CheckoutSessionStatus, kind: string, claim: strin
 }
 
 /**
- * True only when a session is bound to a checkout this server created:
- * the client_reference_id must be a website or app plan reference with the exact
- * server-derived amount in USD or BRL, or a valid catalog subscription package
- * (fixed-price amounts must match exactly; ads-spend amounts must sit at or
- * above the US$ 100 floor) in USD. A paid session for anything else never
- * shows the success claim.
+ * True only when a session is bound to a checkout this server created: its
+ * reference, currency and amount must belong to a website or app plan, a
+ * catalog package, or a checkout opened before a price or product was retired.
+ * Fixed prices must match exactly; packages with an ads service must sit at or
+ * above the minimum fee. A paid session for anything else never shows the
+ * success claim.
  */
-function isSiteStripeSession(session: CheckoutSessionStatus): boolean {
-  if (session.clientReferenceId === null || session.amountTotal === null) return false
-  const reference = session.clientReferenceId
+function isSiteStripeSession({ clientReferenceId, amountTotal, currency }: CheckoutSessionStatus): boolean {
+  if (clientReferenceId === null || amountTotal === null) return false
+  if (planPriceForReference(clientReferenceId, currency) === amountTotal) return true
 
-  const planPrice = planPriceForReference(reference, session.currency)
-  if (planPrice !== null) return session.amountTotal === planPrice
-
-  return session.currency === 'usd' && subscriptionAmountMatches(reference, session.amountTotal)
-}
-
-/** Fixed-price packages must match exactly; packages with ads spend must sit at or above the floor. */
-function subscriptionAmountMatches(reference: string, amountTotal: number): boolean {
-  const floor = authoritativeSubscriptionTotalUSD(reference) ?? retiredCheckoutTotalUSD(reference)
-  if (floor === null) return false
-  const hasAdsSpend = reference.split('+').some((id) => getService(id)?.pricing.kind === 'ads-spend')
-  return hasAdsSpend ? amountTotal >= floor : amountTotal === floor
+  const locale = localeForCurrency(currency)
+  const candidates = [
+    locale ? packageTotalForReference(clientReferenceId, locale) : null,
+    retiredCheckoutTotal(clientReferenceId, currency),
+  ]
+  return candidates.some((expected) => expected !== null && matchesExpected(expected, amountTotal))
 }

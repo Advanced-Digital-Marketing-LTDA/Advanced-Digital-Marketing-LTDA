@@ -2,26 +2,29 @@
   /**
    * Mix-and-match monthly subscription configurator (spec §3).
    *
-   * Both locales run the same checkout flow — select services, enter ad spend
-   * (US$), email, and redirect to Stripe Checkout, billed in USD (activated by
-   * STRIPE_SECRET_KEY; see docs/stripe-checkout.md). Only the copy differs.
+   * Both locales run the same checkout flow — select services, pick the term,
+   * enter ad spend, and redirect to Stripe Checkout, billed in the page's
+   * currency (activated by STRIPE_SECRET_KEY; see docs/stripe-checkout.md).
    *
    * The total shown here is a client-side mirror for display only. The server
    * independently recalculates every price; a manipulated browser total can
    * never change what Stripe bills.
    */
   import { untrack } from 'svelte'
+  import { page } from '$app/state'
   import {
     CATALOG_SERVICE_IDS,
     SERVICES,
-    adSpendFeeUSD,
-    formatUSD,
-    isSubscribable,
+    formatPrice,
+    monthlyPrice,
+    termDiscountPercent,
     type CatalogServiceId,
   } from '$lib/catalog'
-  import { BRL_USD_REFERENCE_RATE } from '$lib/catalog'
+  import { parseBRLInput } from '$lib/brl'
   import { parseUSDInput } from '$lib/usd'
   import { checkoutServerError, createIdempotencyKeys, fetchCheckoutUrl } from '$lib/client/checkout'
+  import { planTermName, type PlanTerm } from '$lib/plans'
+  import TermSwitch from './TermSwitch.svelte'
   import type { Locale } from '$lib/locale'
 
   let {
@@ -29,14 +32,20 @@
     preselect = [],
   }: { locale: Locale; preselect?: CatalogServiceId[] } = $props()
 
-  const subscribable = CATALOG_SERVICE_IDS.filter((id) => isSubscribable(SERVICES[id]))
-  const adsIds = subscribable.filter((id) => SERVICES[id].pricing.kind === 'ads-spend')
+  const offers = CATALOG_SERVICE_IDS.flatMap((id) => {
+    const { active, name, description, pricing } = SERVICES[id]
+    return active && pricing.kind !== 'quote' ? [{ id, name, description, pricing }] : []
+  })
+  type Offer = (typeof offers)[number]
+  const adsIds = offers.filter((offer) => offer.pricing.kind === 'ads-spend').map((offer) => offer.id)
 
   // Seed the selection once from the (static) preselect prop. Toggling after
   // mount is fully user-controlled; preselect never changes per page.
   let selected = $state<Set<CatalogServiceId>>(initialSelectionFor())
   let spends = $state<Partial<Record<CatalogServiceId, string>>>({})
-  let email = $state('')
+  /** Ads services whose spend field was left with an amount we cannot read. */
+  let spendErrors = $state<Set<CatalogServiceId>>(new Set())
+  let term = $state<PlanTerm>('annual')
   let submitting = $state(false)
   let errorMessage = $state<string | undefined>(undefined)
   let idempotencyKeyFor = createIdempotencyKeys()
@@ -47,34 +56,28 @@
       heading: 'Build your monthly package.',
       lead: 'Pick the services you want and watch the monthly total update as you go. You will complete the payment on Stripe in USD.',
       adSpendLabel: 'Monthly ad spend (US$)',
-      adSpendHint: '10% of spend, $100 minimum',
+      adSpendHint: '5% of spend, $100 minimum',
       perMonth: '/mo',
       total: 'Monthly total',
-      emailLabel: 'Email',
-      emailPlaceholder: 'you@company.com',
       cta: 'Subscribe with Stripe',
       submitting: 'Redirecting to Stripe...',
       secureNote: 'You will continue in Stripe\u2019s secure environment to complete the payment.',
       selectOne: 'Select at least one service.',
-      invalidEmail: 'Enter a valid email address.',
-      invalidSpend: 'Enter a valid monthly ad spend for the ads services.',
+      invalidSpend: 'Enter an amount in dollars, like 5000 or 5,000.',
     },
     'pt-BR': {
       kicker: 'Assine',
       heading: 'Monte seu pacote mensal.',
-      lead: 'Escolha os serviços e veja o total mensal na hora. Você paga pelo Stripe, em dólares americanos (USD).',
-      adSpendLabel: 'Investimento mensal em anúncios (US$)',
-      adSpendHint: '10% do investimento, mínimo de US$ 100',
+      lead: 'Escolha os serviços e veja o total mensal na hora. Você paga pelo Stripe, em reais.',
+      adSpendLabel: 'Investimento mensal em anúncios (R$)',
+      adSpendHint: '5% do investimento, mínimo de R$\u00a0250',
       perMonth: '/mês',
       total: 'Total mensal',
-      emailLabel: 'E-mail',
-      emailPlaceholder: 'voce@empresa.com.br',
       cta: 'Assinar com Stripe',
       submitting: 'Redirecionando para o Stripe...',
       secureNote: 'Você conclui o pagamento no ambiente seguro do Stripe.',
       selectOne: 'Selecione ao menos um serviço.',
-      invalidEmail: 'Informe um e-mail válido.',
-      invalidSpend: 'Informe um valor de investimento mensal válido para os anúncios.',
+      invalidSpend: 'Informe um valor em reais, como 5000 ou 5.000.',
     },
   } as const
 
@@ -82,7 +85,7 @@
 
   /** One-time seed of the checkbox state from the static preselect prop. */
   function initialSelectionFor(): Set<CatalogServiceId> {
-    return new Set(preselect.filter((id) => isSubscribable(SERVICES[id])))
+    return new Set(preselect.filter((id) => offers.some((offer) => offer.id === id)))
   }
 
   // Reseed when the route's preselect changes: in-app navigation between two
@@ -98,42 +101,50 @@
         // quote a stale amount. A fresh package also needs a fresh idempotency
         // key.
         spends = {}
+        spendErrors = new Set()
         errorMessage = undefined
         idempotencyKeyFor = createIdempotencyKeys()
       }
     })
   })
 
-  /** Parses a US$ ad-spend input (both locales bill USD) — the SAME parser
-   *  must validate and price, so an entry the checkout would reject can never
-   *  silently price as 0. */
-  function parseSpend(value: string): number | undefined {
-    return parseUSDInput(value)
+  /** Monthly ad spend typed for a service: 0 when blank (the minimum fee
+   *  applies), undefined when it cannot be read as an amount. */
+  function spendOf(id: CatalogServiceId): number | undefined {
+    const value = spends[id]?.trim()
+    if (!value) return 0
+    return locale === 'pt-BR' ? parseBRLInput(value) : parseUSDInput(value)
   }
 
-  function spendOf(id: CatalogServiceId): number {
-    const value = spends[id]
-    if (value === undefined) return 0
-    return parseSpend(value) ?? 0
+  /** Monthly price of one service, or undefined while its ad spend is unreadable. */
+  function priceOf({ id, pricing }: Offer): number | undefined {
+    const spend = spendOf(id)
+    return spend === undefined ? undefined : monthlyPrice(pricing, locale, term, spend)
   }
 
-  /** Monthly USD amount of one service — the checkout currency on every locale. */
-  function monthlyUSDOf(id: CatalogServiceId): number {
-    const pricing = SERVICES[id].pricing
-    if (pricing.kind === 'fixed') return pricing.monthlyUSD ?? pricing.monthlyBRL / BRL_USD_REFERENCE_RATE
-    // ads-spend services show their live fee (or the minimum).
-    return adSpendFeeUSD(spendOf(id))
+  const display = (amount: number | undefined): string => (amount === undefined ? '…' : formatPrice(locale, amount))
+
+  // Client-side display total in the checkout currency. The server
+  // independently reprices everything; this is display only.
+  let totalAmount = $derived.by(() => {
+    const prices = offers.filter((offer) => selected.has(offer.id)).map(priceOf)
+    return prices.reduce((sum, price) => (sum === undefined || price === undefined ? undefined : sum + price), 0)
+  })
+
+  /** Flags a spend field that holds an unreadable amount; returns whether it is readable. */
+  function checkSpend(id: CatalogServiceId): boolean {
+    const readable = spendOf(id) !== undefined
+    const next = new Set(spendErrors)
+    if (readable) next.delete(id)
+    else next.add(id)
+    spendErrors = next
+    return readable
   }
 
-  function priceOf(id: CatalogServiceId): { amount: string } {
-    return { amount: formatUSD(monthlyUSDOf(id)) }
+  function typeSpend(id: CatalogServiceId, value: string) {
+    spends[id] = value
+    if (spendErrors.has(id)) checkSpend(id)
   }
-
-  // Client-side display total in the checkout currency (USD on every locale).
-  // The server independently reprices everything; this is display only.
-  let totalAmount = $derived(
-    subscribable.reduce((sum, id) => (selected.has(id) ? sum + monthlyUSDOf(id) : sum), 0),
-  )
 
   function toggle(id: CatalogServiceId) {
     const next = new Set(selected)
@@ -145,10 +156,6 @@
     selected = next
   }
 
-  function isValidEmail(value: string): boolean {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
-  }
-
   let genericError = $derived(
     locale === 'pt-BR'
       ? 'Não foi possível iniciar o pagamento pelo Stripe. Tente novamente.'
@@ -157,8 +164,6 @@
 
   function errorMessageFor(code: string | undefined): string {
     switch (code) {
-      case 'invalid_email':
-        return text.invalidEmail
       case 'invalid_ad_spend':
         return text.invalidSpend
       case 'invalid_service':
@@ -182,21 +187,14 @@
       errorMessage = text.selectOne
       return
     }
-    for (const id of adsIds) {
-      if (selected.has(id) && parseSpend(spends[id] ?? '') === undefined) {
-        errorMessage = text.invalidSpend
-        return
-      }
-    }
-    if (!isValidEmail(email)) {
-      errorMessage = text.invalidEmail
-      return
-    }
+    // Every unreadable field is flagged, each beside its own input.
+    const unreadable = adsIds.filter((id) => selected.has(id)).filter((id) => !checkSpend(id))
+    if (unreadable.length > 0) return
 
     submitting = true
     try {
-      const serviceIds = subscribable.filter((id) => selected.has(id))
-      const config: Record<string, { monthlyAdSpend: number }> = {}
+      const serviceIds = offers.map((offer) => offer.id).filter((id) => selected.has(id))
+      const config: Partial<Record<CatalogServiceId, { monthlyAdSpend: number | undefined }>> = {}
       for (const id of adsIds) {
         if (selected.has(id)) config[id] = { monthlyAdSpend: spendOf(id) }
       }
@@ -205,17 +203,8 @@
       // a retry after a lost response must not bind the customer to a stale
       // package, while retrying the SAME payload reuses the key so Stripe's
       // Idempotency-Key dedupes it.
-      const fingerprint = `${email.trim()}|${serviceIds.join(',')}|${JSON.stringify(config)}`
-
-      // Both locales bill USD through the same Stripe checkout.
-      const result = await fetchCheckoutUrl({
-        flow: 'subscription',
-        email: email.trim(),
-        serviceIds,
-        config,
-        idempotencyKey: idempotencyKeyFor(fingerprint),
-        locale,
-      })
+      const payload = { flow: 'subscription', serviceIds, config, term, locale, page: page.url.pathname, section: 'subscribe' }
+      const result = await fetchCheckoutUrl({ ...payload, idempotencyKey: idempotencyKeyFor(JSON.stringify(payload)) })
       if (!result.ok) {
         errorMessage = errorMessageFor(result.errorCode)
         return
@@ -240,15 +229,15 @@
     <h2 class="shear">{text.heading}</h2>
     <p class="sec-lead rise">{text.lead}</p>
 
+    <div class="build-flips">
+      <TermSwitch {locale} discountPercent={termDiscountPercent(locale)} disabled={submitting} bind:term />
+    </div>
+
     <div class="sub-list">
-      {#each subscribable as id (id)}
-        {@const service = SERVICES[id]}
-        {@const price = priceOf(id)}
+      {#each offers as offer (offer.id)}
+        {@const id = offer.id}
         <div class="sub-row" class:on={selected.has(id)}>
           <label class="sub-check">
-            <!-- Selection is a display-only calculator on every locale (the
-                 checkout form itself only renders on pt-BR); disabling it on
-                 en-US made the ad-spend total impossible to explore there. -->
             <input
               type="checkbox"
               checked={selected.has(id)}
@@ -256,14 +245,15 @@
               disabled={submitting}
             />
             <span class="sub-name">
-              <b>{service.name[locale]}</b>
-              <i>{service.description[locale]}</i>
+              <b>{offer.name[locale]}</b>
+              <i>{offer.description[locale]}</i>
             </span>
           </label>
           <span class="sub-price">
-            <b>{price.amount}</b>
+            <b>{display(priceOf(offer))}</b>
+            {#if offer.pricing.kind === 'term'}<small>{planTermName(locale, term)}</small>{/if}
           </span>
-          {#if service.pricing.kind === 'ads-spend' && selected.has(id)}
+          {#if offer.pricing.kind === 'ads-spend' && selected.has(id)}
             <label class="sub-spend">
               <span>{text.adSpendLabel}</span>
               <input
@@ -271,10 +261,14 @@
                 inputmode="decimal"
                 placeholder="0"
                 value={spends[id] ?? ''}
-                oninput={(e) => (spends[id] = (e.currentTarget as HTMLInputElement).value)}
+                oninput={(e) => typeSpend(id, e.currentTarget.value)}
+                onchange={() => checkSpend(id)}
+                aria-invalid={spendErrors.has(id)}
+                aria-describedby={spendErrors.has(id) ? `spend-error-${id}` : undefined}
                 disabled={submitting}
               />
               <small>{text.adSpendHint}</small>
+              {#if spendErrors.has(id)}<strong class="sub-error" id={`spend-error-${id}`} role="alert">{text.invalidSpend}</strong>{/if}
             </label>
           {/if}
         </div>
@@ -283,22 +277,10 @@
 
     <div class="sub-total" aria-live="polite" aria-atomic="true">
       <span>{text.total}</span>
-      <b>{formatUSD(totalAmount)}<small>{text.perMonth}</small></b>
+      <b>{display(totalAmount)}<small>{text.perMonth}</small></b>
     </div>
 
     <form class="sub-checkout" onsubmit={(e) => { e.preventDefault(); submit() }}>
-        <label class="sub-email">
-          <span>{text.emailLabel}</span>
-          <input
-            type="email"
-            autocomplete="email"
-            placeholder={text.emailPlaceholder}
-            value={email}
-            oninput={(e) => (email = (e.currentTarget as HTMLInputElement).value)}
-            disabled={submitting}
-          />
-        </label>
-
         {#if errorMessage}
           <p class="sub-error" role="alert">{errorMessage}</p>
         {/if}

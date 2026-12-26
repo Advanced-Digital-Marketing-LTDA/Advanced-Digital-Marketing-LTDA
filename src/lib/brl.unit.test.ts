@@ -39,6 +39,12 @@ describe('parseBRLInput', () => {
     expect(parseBRLInput('123.456')).toBe(123456)
   })
 
+  it('rejects a comma decimal after malformed thousands groups', () => {
+    for (const value of ['1.00,50', '10.0000,5', '1000.000,50', '5,000,00']) {
+      expect(parseBRLInput(value), value).toBeUndefined()
+    }
+  })
+
   it('rejects values with more than two decimal places', () => {
     // 3+ fractional digits must not reach transaction_amount.
     expect(parseBRLInput('500,999')).toBeUndefined()

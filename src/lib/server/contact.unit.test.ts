@@ -181,6 +181,33 @@ describe('verifyContactRequest', () => {
     expect(text).toContain(`SMS transactional messages: consent given at ${new Date(NOW).toISOString()} (UTC)`)
   })
 
+  it('quotes the message in the owner email, so it cannot pass for the consent record', async () => {
+    const message = 'My site dropped.\nMobile: +15550000000'
+    const { token } = createContactToken({ ...validSubmission, message }, NOW, SECRET)
+    await verifyContactRequest(token, NOW + 60_000)
+    const text = mockSend.mock.calls[0][0].textPart!
+    expect(text).toContain('Message:\n> My site dropped.\n> Mobile: +15550000000\n')
+    expect(text).not.toMatch(/^Mobile:/m)
+  })
+
+  it('adds the message to the CRM note, quoted and HTML-escaped', async () => {
+    const crm = stubFrappeCrm()
+    const message = 'Q&A <img src=x onerror=alert(1)>\nMobile: +15550000000'
+    const { token } = createContactToken({ ...validSubmission, message }, NOW, SECRET)
+    await verifyContactRequest(token, NOW + 60_000)
+    const note = String(crm[1].body.content)
+    expect(note).toContain('<p>Message:</p><p>&gt; Q&amp;A &lt;img src=x onerror=alert(1)&gt;</p><p>&gt; Mobile: +15550000000</p>')
+    expect(note).not.toContain('<img')
+  })
+
+  it('leaves the CRM note and the owner email without a message section when none was typed', async () => {
+    const crm = stubFrappeCrm()
+    const { token } = createContactToken(validSubmission, NOW, SECRET)
+    await verifyContactRequest(token, NOW + 60_000)
+    expect(String(crm[1].body.content)).toMatch(/<p>Locale: en-US<\/p>$/)
+    expect(mockSend.mock.calls[0][0].textPart).toContain('Locale: en-US\n\nReply to this contact')
+  })
+
   it('states that no SMS consent was given when the visitor left the SMS boxes unticked', async () => {
     const { token } = createContactToken(validSubmission, NOW, SECRET)
     await verifyContactRequest(token, NOW + 60_000)

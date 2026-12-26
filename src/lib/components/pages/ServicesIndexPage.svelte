@@ -2,7 +2,7 @@
   import { getContext, onMount } from 'svelte'
   import { SITE_MOTION, type SiteMotion } from '$lib/client/site-motion'
   import { setupReveals } from '$lib/client/reveal'
-  import { SERVICES, formatPrice, getService, type CatalogServiceId } from '$lib/catalog'
+  import { SERVICES, formatOptionPrice, formatPrice, getService, monthlyPrice, type CatalogServiceId } from '$lib/catalog'
   import {
     SERVICE_CONTENT,
     SERVICE_IDS,
@@ -24,22 +24,22 @@
       kicker: 'Services',
       heading: 'Every channel, one standard of work.',
       sub: 'Search visibility, paid media, web and AI automation. Subscribe monthly to the mix that fits, or engage per project — monthly subscriptions are billed securely through Stripe.',
-      perMonth: 'per month',
+      sectionHeading: 'Pick a service',
+      month: 'month',
       monthly: 'Monthly subscription',
       quoteOnly: 'Quote only',
-      perProject: 'Per project',
-      adsLine: '10% of ad spend ($100 min)',
+      adsLine: '5% of ad spend ($100 min)',
       view: 'View service',
     },
     'pt-BR': {
       kicker: 'Serviços',
       heading: 'Todo canal, um padrão de trabalho.',
       sub: 'Visibilidade em busca, mídia paga, web e automação com IA. Assine mensalmente a combinação que faz sentido para você, ou contrate por projeto — o Stripe cobra as assinaturas mensais com segurança.',
-      perMonth: 'por mês',
+      sectionHeading: 'Escolha um serviço',
+      month: 'mês',
       monthly: 'Assinatura mensal',
       quoteOnly: 'Sob consulta',
-      perProject: 'Por projeto',
-      adsLine: '10% do investimento (mín. R$ 500)',
+      adsLine: '5% do investimento (mín. R$\u00a0250)',
       view: 'Ver serviço',
     },
   } as const
@@ -61,36 +61,43 @@
 
   type SubscriptionDisplay = { name: string; detail: string }
 
+  const perMonth = (price: string): string => `${price}/${text.month}`
+
+  /** The lowest monthly price of a catalog service: the 1-year term, or the ads fee rule. */
+  function catalogPrice(id: CatalogServiceId): string {
+    const { pricing } = SERVICES[id]
+    if (pricing.kind === 'quote') return text.quoteOnly
+    if (pricing.kind === 'ads-spend') return text.adsLine
+    return perMonth(formatPrice(locale, monthlyPrice(pricing, locale, 'annual', 0)))
+  }
+
   function subscriptionDisplays(id: ServiceId): SubscriptionDisplay[] {
     if (id === 'web-development') {
       return PLAN_TIERS.map((plan) => ({
         name: planName(locale, 'website', plan),
-        detail: `${formatPlanPrice(locale, planPrice(locale, 'website', plan, 'annual'))}/${text.perMonth}`,
+        detail: perMonth(formatPlanPrice(locale, planPrice(locale, 'website', plan, 'annual'))),
       }))
     }
-    return SERVICE_SUBSCRIPTIONS[id].map((sid: CatalogServiceId) => {
-      const service = SERVICES[sid]
-      const name = service.name[locale]
-      if (service.pricing.kind === 'ads-spend') return { name, detail: text.adsLine }
-      if (service.pricing.kind === 'fixed') {
-        return { name, detail: `${formatPrice(locale, service.pricing.monthlyBRL, service.pricing.monthlyUSD)}/${text.perMonth}` }
-      }
-      return { name, detail: text.quoteOnly }
-    })
+    return SERVICE_SUBSCRIPTIONS[id].map((sid) => ({ name: SERVICES[sid].name[locale], detail: catalogPrice(sid) }))
   }
+
+  /** The option a page sells on a 1-year term, whose price opens the card. */
+  const termOption = (id: ServiceId) => SERVICE_CONTENT[locale][id].options.find((option) => option.monthToMonthBRL !== undefined)
 
   function packagePrice(id: ServiceId): string | undefined {
     if (id === 'web-development') {
-      return `${planSummary.from} ${formatPlanPrice(locale, planPrice(locale, 'website', 'maintenance', 'annual'))}/${text.perMonth}`
+      return `${planSummary.from} ${perMonth(formatPlanPrice(locale, planPrice(locale, 'website', 'maintenance', 'annual')))}`
     }
-    const subs = SERVICE_SUBSCRIPTIONS[id]
-    if (subs.length === 0) return undefined
-    if (subs.some((sid) => SERVICES[sid].pricing.kind === 'ads-spend')) return text.adsLine
-    const total = subs.reduce((sum, sid) => {
-      const pricing = SERVICES[sid].pricing
-      return pricing.kind === 'fixed' ? sum + pricing.monthlyBRL : sum
-    }, 0)
-    return `${formatPrice(locale, total)}/${text.perMonth}`
+    const price = termOption(id)?.priceBRL
+    if (price) return `${planSummary.from} ${perMonth(formatOptionPrice(locale, price))}`
+    const [first] = SERVICE_SUBSCRIPTIONS[id]
+    return first && catalogPrice(first)
+  }
+
+  /** The line under the price: what the buyer pays for and on which term. */
+  function pricingNote(id: ServiceId): string {
+    if (isQuoteOnly(id)) return SERVICE_CONTENT[locale][id].options[0].per
+    return id === 'web-development' || termOption(id) ? planSummary.annualTerm : text.monthly
   }
 
   function isQuoteOnly(id: ServiceId): boolean {
@@ -120,7 +127,7 @@
     <div class="kanji ink-stroke" style="left:-6vw;bottom:-10%" aria-hidden="true">業務</div>
     <div class="sec-inner">
       <span class="sec-jp rise">{text.kicker}<span class="font-jp">業務</span></span>
-      <h2 class="shear">{#each words(text.heading) as word, i}<span class="w">{word}{i < words(text.heading).length - 1 ? ' ' : ''}</span>{/each}</h2>
+      <h2 class="shear">{#each words(text.sectionHeading) as word, i}<span class="w">{word}{i < words(text.sectionHeading).length - 1 ? ' ' : ''}</span>{/each}</h2>
       <div class="opt-grid">
         {#each SERVICE_IDS as id (id)}
           {@const content = SERVICE_CONTENT[locale][id]}
@@ -134,7 +141,7 @@
             {:else if isQuoteOnly(id)}
               <p class="opt-price">{text.quoteOnly}</p>
             {/if}
-            <p class="opt-per">{id === 'web-development' ? planSummary.annualTerm : displays.length > 0 ? text.monthly : (isQuoteOnly(id) ? text.quoteOnly : text.perProject)}</p>
+            <p class="opt-per">{pricingNote(id)}</p>
             <p class="opt-desc">{content.sub}</p>
             {#if displays.length > 0}
               <ul class="opt-list">

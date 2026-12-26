@@ -22,6 +22,10 @@ export type CheckoutFetchResult = { ok: true; checkoutUrl: string } | { ok: fals
 /** The one checkout endpoint: every locale pays through Stripe. */
 export const CHECKOUT_ENDPOINT = '/api/checkout/stripe'
 
+/** Page sections a checkout starts from; Stripe's back link returns to them. */
+export const CHECKOUT_SECTIONS = ['subscribe', 'builds', 'apps'] as const
+export type CheckoutSection = (typeof CHECKOUT_SECTIONS)[number]
+
 /**
  * One idempotency key per payload. A retry of the SAME payload reuses the key,
  * so Stripe dedupes it instead of creating a second payable checkout when the

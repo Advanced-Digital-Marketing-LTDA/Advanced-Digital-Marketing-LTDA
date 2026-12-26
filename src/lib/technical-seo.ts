@@ -6,7 +6,6 @@ export type TechnicalSeoContent = {
   symptoms: CopySection
   scopeHeading: string
   scope: CopySection[]
-  example: CopySection
   deliverables: CopySection
   access: CopySection
   faqHeading: string

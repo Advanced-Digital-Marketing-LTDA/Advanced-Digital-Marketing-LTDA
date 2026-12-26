@@ -1,17 +1,20 @@
 import { describe, expect, it } from 'vitest'
+import fc from 'fast-check'
 import {
   ADS_SPEND_RULE,
+  MAX_MONTHLY_AD_SPEND,
   CATALOG_SERVICE_IDS,
   SERVICES,
-  adSpendFeeBRL,
-  formatBRL,
+  adSpendFee,
   formatOptionPrice,
   formatPrice,
-  formatUSD,
   getService,
   isServiceId,
   isSubscribable,
+  monthlyPrice,
+  termDiscountPercent,
 } from './catalog'
+import { LOCALES } from './locale'
 import { SERVICE_CONTENT } from './services'
 
 describe('catalog integrity', () => {
@@ -45,10 +48,18 @@ describe('isServiceId', () => {
 })
 
 describe('catalog pricing (user-defined)', () => {
-  it('stores the agreed BRL prices with USD display references', () => {
-    expect(SERVICES['seo-content'].pricing).toEqual({ kind: 'fixed', monthlyBRL: 2000, monthlyUSD: 400 })
-    expect(SERVICES.backlinks.pricing).toEqual({ kind: 'fixed', monthlyBRL: 3000, monthlyUSD: 600 })
-    expect(SERVICES['conversion-tracking'].pricing).toEqual({ kind: 'fixed', monthlyBRL: 2500, monthlyUSD: 500 })
+  it('charges less on the 1-year term than month to month for the SEO services', () => {
+    for (const id of ['seo-content', 'backlinks'] as const) {
+      expect(SERVICES[id].pricing).toEqual({
+        kind: 'term',
+        monthly: { 'en-US': { annual: 300, monthly: 400 }, 'pt-BR': { annual: 750, monthly: 1000 } },
+      })
+    }
+    expect(LOCALES.map(termDiscountPercent)).toEqual([25, 25])
+  })
+
+  it('charges one price for Conversion Tracking', () => {
+    expect(SERVICES['conversion-tracking'].pricing).toEqual({ kind: 'fixed', monthly: { 'en-US': 500, 'pt-BR': 1250 } })
   })
 
   it('prices ads services by the ad-spend rule', () => {
@@ -61,28 +72,42 @@ describe('catalog pricing (user-defined)', () => {
   })
 
   it('exposes the ad-spend rule constants', () => {
-    expect(ADS_SPEND_RULE).toEqual({ rate: 0.1, minimumBRL: 500, minimumUSD: 100 })
+    expect(ADS_SPEND_RULE).toEqual({ rate: 0.05, minimum: { 'en-US': 100, 'pt-BR': 250 } })
   })
 })
 
-describe('adSpendFeeBRL', () => {
-  it('applies the R$ 500 minimum below 10% of spend', () => {
-    expect(adSpendFeeBRL(3000)).toBe(500) // 10% = 300 < 500
-    expect(adSpendFeeBRL(5000)).toBe(500) // 10% = 500 == minimum
+describe('adSpendFee', () => {
+  it.each([
+    { locale: 'en-US' as const, spend: 0, fee: 100 },
+    { locale: 'en-US' as const, spend: 2000, fee: 100 },
+    { locale: 'en-US' as const, spend: 2001, fee: 100.05 },
+    { locale: 'en-US' as const, spend: 12345.67, fee: 617.28 },
+    { locale: 'pt-BR' as const, spend: 0, fee: 250 },
+    { locale: 'pt-BR' as const, spend: 5000, fee: 250 },
+    { locale: 'pt-BR' as const, spend: 10000, fee: 500 },
+  ])('charges $fee for a spend of $spend on $locale', ({ locale, spend, fee }) => {
+    expect(adSpendFee(locale, spend)).toBe(fee)
   })
 
-  it('charges 10% of spend above the minimum', () => {
-    expect(adSpendFeeBRL(10000)).toBe(1000)
-    expect(adSpendFeeBRL(15000)).toBe(1500)
+  it('never falls below the minimum, never drops as spend grows, and has at most two decimals', () => {
+    const spends = fc.double({ min: 0, max: MAX_MONTHLY_AD_SPEND, noNaN: true })
+    fc.assert(
+      fc.property(fc.constantFrom(...LOCALES), spends, spends, (locale, a, b) => {
+        const [low, high] = [Math.min(a, b), Math.max(a, b)].map((spend) => adSpendFee(locale, spend))
+        expect(low).toBeGreaterThanOrEqual(ADS_SPEND_RULE.minimum[locale])
+        expect(high).toBeGreaterThanOrEqual(low)
+        expect(Number(low.toFixed(2))).toBe(low)
+      }),
+    )
   })
+})
 
-  it('rounds fractional fees to cents', () => {
-    expect(adSpendFeeBRL(12345.67)).toBe(1234.57) // 1234.567 → 1234.57
-    expect(adSpendFeeBRL(999.99)).toBe(500) // below minimum, still rounded
-  })
-
-  it('still charges the minimum for zero spend', () => {
-    expect(adSpendFeeBRL(0)).toBe(500)
+describe('monthlyPrice', () => {
+  it('follows the term only for services sold on one, and the spend only for ads', () => {
+    expect(monthlyPrice(SERVICES.backlinks.pricing as never, 'en-US', 'annual', 0)).toBe(300)
+    expect(monthlyPrice(SERVICES.backlinks.pricing as never, 'pt-BR', 'monthly', 0)).toBe(1000)
+    expect(monthlyPrice(SERVICES['conversion-tracking'].pricing as never, 'pt-BR', 'monthly', 9000)).toBe(1250)
+    expect(monthlyPrice(SERVICES['meta-ads'].pricing as never, 'en-US', 'monthly', 6000)).toBe(300)
   })
 })
 
@@ -101,56 +126,30 @@ describe('isSubscribable', () => {
   })
 })
 
-describe('formatBRL / formatUSD', () => {
-  it('formats BRL the Brazilian way (R$ 2.650,00)', () => {
-    expect(formatBRL(2650)).toBe('R$\u00A02.650,00')
-  })
-
-  it('formats USD the American way', () => {
-    expect(formatUSD(400)).toBe('$400.00')
-  })
-})
-
 describe('formatPrice', () => {
-  it('shows BRL on pt-BR pages and USD on en-US pages', () => {
-    expect(formatPrice('pt-BR', 300, 60)).toBe('R$\u00A0300,00')
-    expect(formatPrice('en-US', 300, 60)).toBe('$60.00')
-  })
-
-  it('converts BRL to USD at the 5:1 reference rate when no USD reference exists', () => {
-    expect(formatPrice('en-US', 500)).toBe('$100.00')
+  it('formats the locale currency, with cents only when the amount has them', () => {
+    expect(formatPrice('pt-BR', 2650)).toBe('R$\u00A02.650')
+    expect(formatPrice('pt-BR', 617.5)).toBe('R$\u00A0617,50')
+    expect(formatPrice('en-US', 1000)).toBe('$1,000')
+    expect(formatPrice('en-US', 617.28)).toBe('$617.28')
   })
 })
 
 describe('formatOptionPrice', () => {
-  it('shows whole BRL on pt-BR pages and the whole USD reference on en-US pages', () => {
-    expect(formatOptionPrice('pt-BR', 3500)).toBe('R$\u00A03.500')
-    expect(formatOptionPrice('en-US', 3500)).toBe('$700')
-    expect(formatOptionPrice('en-US', 6800)).toBe('$1,360')
-    expect(formatOptionPrice('pt-BR', 2400)).toBe('R$\u00A02.400')
+  it('shows reais on pt-BR pages and dollars at the 2.5 reference rate on en-US pages', () => {
+    expect(formatOptionPrice('pt-BR', 1450)).toBe('R$\u00A01.450')
+    expect(formatOptionPrice('en-US', 1450)).toBe('$580')
   })
 })
 
 describe('option-card pricing stays in sync with the catalog', () => {
-  it.each(['en-US', 'pt-BR'] as const)('advertises the same content offer that %s checkout charges', (locale) => {
-    const option = SERVICE_CONTENT[locale]['technical-seo'].options.find((item) => item.preselect === 'seo-content')
-    expect(option?.priceBRL).toBe(2000)
-    expect(SERVICES['seo-content'].pricing).toEqual({ kind: 'fixed', monthlyBRL: 2000, monthlyUSD: 400 })
-    expect(option?.per).toBe(locale === 'en-US' ? 'Per month' : 'Por mês')
-    expect(option?.items).toContain(locale === 'en-US' ? '4 articles per month' : '4 artigos por mês')
-  })
-
-  it('keeps the Backlinks option card at the catalog price (one product, one price)', () => {
-    // Codex P1 (3762692710): the Backlinks option card and the Backlinks
-    // subscription are the same product — if they ever diverge again this
-    // test fails loudly instead of billing a different amount than advertised.
-    const option = SERVICE_CONTENT['en-US']['technical-seo'].options.find(
-      (o) => o.name === 'Backlinks',
-    )
-    const catalogPricing = SERVICES.backlinks.pricing
-    expect(option?.priceBRL).toBe(
-      catalogPricing.kind === 'fixed' ? catalogPricing.monthlyBRL : null,
-    )
+  it.each(
+    LOCALES.flatMap((locale) => (['seo-content', 'backlinks'] as const).map((id) => ({ locale, id }))),
+  )('advertises the $id prices that $locale checkout charges', ({ locale, id }) => {
+    const option = SERVICE_CONTENT[locale]['technical-seo'].options.find((item) => item.preselect === id)!
+    const pricing = SERVICES[id].pricing as Exclude<(typeof SERVICES)[typeof id]['pricing'], { kind: 'quote' }>
+    expect(formatOptionPrice(locale, option.priceBRL!)).toBe(formatPrice(locale, monthlyPrice(pricing, locale, 'annual', 0)))
+    expect(formatOptionPrice(locale, option.monthToMonthBRL!)).toBe(formatPrice(locale, monthlyPrice(pricing, locale, 'monthly', 0)))
   })
 
   it('stores the same BRL amount in both locales (no copied currency strings)', () => {

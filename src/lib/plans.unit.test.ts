@@ -15,24 +15,24 @@ import {
 describe('planPrice (user-defined)', () => {
   it('charges the agreed prices on the 1-year term', () => {
     expect(PLAN_TIERS.map((tier) => planPrice('en-US', 'website', tier, 'annual'))).toEqual([50, 100, 150])
-    expect(PLAN_TIERS.map((tier) => planPrice('pt-BR', 'website', tier, 'annual'))).toEqual([290, 580, 870])
+    expect(PLAN_TIERS.map((tier) => planPrice('pt-BR', 'website', tier, 'annual'))).toEqual([125, 250, 375])
   })
 
   it('adds the flat app surcharge to every tier, before the month-to-month doubling', () => {
     expect(PLAN_TIERS.map((tier) => planPrice('en-US', 'app', tier, 'annual'))).toEqual([150, 200, 250])
-    expect(PLAN_TIERS.map((tier) => planPrice('pt-BR', 'app', tier, 'annual'))).toEqual([870, 1160, 1450])
+    expect(PLAN_TIERS.map((tier) => planPrice('pt-BR', 'app', tier, 'annual'))).toEqual([375, 500, 625])
     expect(PLAN_TIERS.map((tier) => planPrice('en-US', 'app', tier, 'monthly'))).toEqual([300, 400, 500])
   })
 
   it('adds the same surcharge again for a Next.js app', () => {
     expect(PLAN_TIERS.map((tier) => planPrice('en-US', 'nextjs-app', tier, 'annual'))).toEqual([250, 300, 350])
-    expect(PLAN_TIERS.map((tier) => planPrice('pt-BR', 'nextjs-app', tier, 'annual'))).toEqual([1450, 1740, 2030])
+    expect(PLAN_TIERS.map((tier) => planPrice('pt-BR', 'nextjs-app', tier, 'annual'))).toEqual([625, 750, 875])
     expect(PLAN_TIERS.map((tier) => planPrice('en-US', 'nextjs-app', tier, 'monthly'))).toEqual([500, 600, 700])
   })
 
   it('doubles the price month to month, so the 1-year discount is 50%', () => {
     expect(PLAN_TIERS.map((tier) => planPrice('en-US', 'website', tier, 'monthly'))).toEqual([100, 200, 300])
-    expect(PLAN_TIERS.map((tier) => planPrice('pt-BR', 'website', tier, 'monthly'))).toEqual([580, 1160, 1740])
+    expect(PLAN_TIERS.map((tier) => planPrice('pt-BR', 'website', tier, 'monthly'))).toEqual([250, 500, 750])
     expect(ANNUAL_DISCOUNT_PERCENT).toBe(50)
   })
 })
@@ -48,7 +48,7 @@ describe('planPriceForReference', () => {
     expect(planPriceForReference('plan:app:maintenance:annual:features', 'usd')).toBe(250)
     expect(planPriceForReference('plan:nextjs-app:design:annual:features', 'usd')).toBe(450)
     expect(planPriceForReference('plan:app:maintenance:monthly:features', 'usd')).toBe(500)
-    expect(planPriceForReference('plan:app:maintenance:annual:features', 'brl')).toBe(1450)
+    expect(planPriceForReference('plan:app:maintenance:annual:features', 'brl')).toBe(625)
   })
 
   it('rejects references and currencies this server never creates', () => {

@@ -7,16 +7,18 @@
  * browser picks services, server prices them, Stripe bills them.
  */
 import {
-  ADS_SPEND_RULE,
-  BRL_USD_REFERENCE_RATE,
   CATALOG_SERVICE_IDS,
   MAX_MONTHLY_AD_SPEND,
-  getService,
+  SERVICES,
+  isServiceId,
   isSubscribable,
+  monthlyPrice,
   type CatalogService,
   type CatalogServiceId,
 } from '$lib/catalog'
 import type { Locale } from '$lib/locale'
+import { L, resolveCopy, type CopySource } from '$lib/localized-copy'
+import { PLAN_TERMS, isPlanTerm, planTermName, type PlanTerm } from '$lib/plans'
 
 export type PricingErrorCode =
   | 'invalid_service'
@@ -25,6 +27,7 @@ export type PricingErrorCode =
   | 'invalid_ad_spend'
   | 'no_services_selected'
   | 'invalid_plan'
+  | 'invalid_term'
 
 export class PricingError extends Error {
   code: PricingErrorCode
@@ -38,7 +41,7 @@ export class PricingError extends Error {
 
 /**
  * Validates a `monthlyAdSpend` configuration value. Accepts a finite number
- * between 0 and MAX_MONTHLY_AD_SPEND (a R$ 0 spend still pays the minimum
+ * between 0 and MAX_MONTHLY_AD_SPEND (a spend of 0 still pays the minimum
  * management fee).
  */
 function isValidAdSpend(value: unknown): value is number {
@@ -46,7 +49,7 @@ function isValidAdSpend(value: unknown): value is number {
 }
 
 /** Extracts and validates the per-service monthly ad spend from the config. */
-export function monthlyAdSpendOf(rawConfig: Record<string, unknown>, id: CatalogServiceId): number {
+function monthlyAdSpendOf(rawConfig: Record<string, unknown>, id: CatalogServiceId): number {
   const perService = rawConfig[id]
   const value =
     typeof perService === 'object' && perService !== null
@@ -58,119 +61,127 @@ export function monthlyAdSpendOf(rawConfig: Record<string, unknown>, id: Catalog
   return value
 }
 
-/** One resolved quote line (currency-agnostic amount; the public quote types
- *  map this to their BRL/USD shape). */
+/** One line of a quote: the amount is monthly, in the locale's currency. */
 export type QuoteItem = { id: CatalogServiceId; name: string; amount: number }
 
+export type Quote = {
+  items: QuoteItem[]
+  total: number
+  externalReference: string
+  /** The contract term, spelled out for the services sold on one. */
+  termNotice?: string
+}
+
+const PACKAGE_PREFIX = 'package:'
+
 /**
- * Shared subscription-quote pipeline (single source of truth for the quote
- * validation and shape; `computeUsdMonthlyQuote` in stripe.ts supplies the
- * USD amounts): validates the selection,
- * iterates the catalog in order (deduplicated), resolves each amount with
- * `resolveAmount`, enforces the zero-total guard, rounds to cents, and builds
- * the reason + deterministic externalReference.
- *
- * Throws `PricingError` with a machine-readable code on any invalid input.
+ * Checkout reference of a package (Stripe `client_reference_id`). Services sold
+ * on a term carry it, e.g. "package:seo-content:annual+paid-search".
  */
-export function buildQuote(
-  serviceIds: unknown,
-  config: unknown,
-  locale: Locale,
-  catalog: Record<CatalogServiceId, CatalogService>,
-  resolveAmount: (id: CatalogServiceId, service: CatalogService, rawConfig: Record<string, unknown>) => number,
-): { items: QuoteItem[]; total: number; reason: string; externalReference: string } {
+function packageReference(ids: readonly CatalogServiceId[], term: PlanTerm): string {
+  const parts = ids.map((id) => (SERVICES[id].pricing.kind === 'term' ? `${id}:${term}` : id))
+  return `${PACKAGE_PREFIX}${parts.join('+')}`
+}
+
+type PackageText = { termNotices: Record<PlanTerm, string> }
+const PACKAGE_TEXT: CopySource<PackageText> = {
+  termNotices: {
+    annual: L('Minimum term of 1 year, billed monthly:', 'Prazo mínimo de 1 ano, com cobrança mensal:'),
+    monthly: L('Month to month, billed monthly:', 'Mês a mês, com cobrança mensal:'),
+  },
+}
+
+/** Throws a `PricingError` for the first selected id that cannot be sold. */
+function validatedSelection(serviceIds: unknown, catalog: Record<CatalogServiceId, CatalogService>): CatalogServiceId[] {
   if (!Array.isArray(serviceIds) || serviceIds.length === 0) {
     throw new PricingError('no_services_selected', 'No services selected')
   }
-
-  const rawConfig = typeof config === 'object' && config !== null ? (config as Record<string, unknown>) : {}
-
   const selection = new Set<CatalogServiceId>()
-  for (const rawId of serviceIds) {
-    if (typeof rawId !== 'string' || !Object.hasOwn(catalog, rawId)) {
-      throw new PricingError('invalid_service', `Unknown service: ${String(rawId)}`)
-    }
-    const id = rawId as CatalogServiceId
+  for (const id of serviceIds) {
+    if (!isServiceId(id)) throw new PricingError('invalid_service', `Unknown service: ${String(id)}`)
     const service = catalog[id]
-    if (!service.active) {
-      throw new PricingError('service_unavailable', `Service unavailable: ${id}`)
-    }
-    if (!isSubscribable(service)) {
-      throw new PricingError('quote_only_service', `Service is quote-only: ${id}`)
-    }
+    if (!service.active) throw new PricingError('service_unavailable', `Service unavailable: ${id}`)
+    if (!isSubscribable(service)) throw new PricingError('quote_only_service', `Service is quote-only: ${id}`)
     selection.add(id)
   }
+  return CATALOG_SERVICE_IDS.filter((id) => selection.has(id))
+}
 
-  const items: QuoteItem[] = []
-  let total = 0
+type SoldPricing = Parameters<typeof monthlyPrice>[0]
 
-  for (const id of CATALOG_SERVICE_IDS) {
-    if (!selection.has(id)) continue
-    const amount = resolveAmount(id, catalog[id], rawConfig)
-    items.push({ id, name: catalog[id].name[locale], amount })
-    total += amount
-  }
+/** A service's pricing, for services that can be sold in a package. */
+function soldPricing({ id, pricing }: CatalogService): SoldPricing {
+  if (pricing.kind === 'quote') throw new PricingError('quote_only_service', `Service is quote-only: ${id}`)
+  return pricing
+}
 
-  if (items.length === 0 || total <= 0) {
-    throw new PricingError('no_services_selected', 'Quote total is zero')
-  }
+/** Keeps a sum of amounts at cent precision. */
+const toCents = (total: number): number => Math.round(total * 100) / 100
 
-  // Money hygiene: keep the total at cent precision for the charged amount.
-  const rounded = Math.round(total * 100) / 100
+/**
+ * Authoritative monthly quote of a package, in the locale's currency: items in
+ * catalog order, deduplicated, with a deterministic checkout reference.
+ *
+ * Throws `PricingError` with a machine-readable code on any invalid input.
+ */
+export function packageQuote(
+  serviceIds: unknown,
+  config: unknown,
+  term: unknown,
+  locale: Locale,
+  catalog: Record<CatalogServiceId, CatalogService> = SERVICES,
+): Quote {
+  const ids = validatedSelection(serviceIds, catalog)
+  if (!isPlanTerm(term)) throw new PricingError('invalid_term', 'Invalid contract term')
+  const rawConfig = typeof config === 'object' && config !== null ? (config as Record<string, unknown>) : {}
+
+  const items = ids.map((id) => {
+    const service = catalog[id]
+    const pricing = soldPricing(service)
+    const name = pricing.kind === 'term' ? `${service.name[locale]} (${planTermName(locale, term)})` : service.name[locale]
+    const adSpend = pricing.kind === 'ads-spend' ? monthlyAdSpendOf(rawConfig, id) : 0
+    return { id, name, amount: monthlyPrice(pricing, locale, term, adSpend) }
+  })
+  const onTerm = ids.filter((id) => catalog[id].pricing.kind === 'term').map((id) => catalog[id].name[locale])
+  const notice = resolveCopy<PackageText>(PACKAGE_TEXT, locale).termNotices[term]
 
   return {
     items,
-    total: rounded,
-    reason: items.map((item) => item.name).join(' + '),
-    externalReference: items.map((item) => item.id).join('+'),
+    total: toCents(items.reduce((sum, item) => sum + item.amount, 0)),
+    externalReference: packageReference(ids, term),
+    termNotice: onTerm.length > 0 ? `${notice} ${onTerm.join(', ')}.` : undefined,
   }
 }
 
 /**
- * Validates a Stripe `client_reference_id` against the subscription catalog
- * and returns the authoritative monthly USD total that a server-created
- * subscription of that package carries: the sum of the fixed USD references
- * (or the 5:1 BRL conversion) plus the US$ 100 minimum fee per ads service —
- * a floor for ads-spend packages, since their fee tracks the customer's
- * spend. Returns `null` for any reference this server never creates (unknown
- * ids, quote-only services, duplicates, or ids out of catalog order —
- * `buildQuote` always emits catalog-ordered, deduplicated references).
+ * What a checkout reference must have charged. `isFloor` marks packages with an
+ * ads service: their fee follows the customer's spend, so the amount is only
+ * the least the server can charge.
+ */
+export type ExpectedTotal = { amount: number; isFloor: boolean }
+
+/** True when a charged amount is one the server could have created. */
+export function matchesExpected(expected: ExpectedTotal, amountTotal: number): boolean {
+  return expected.isFloor ? amountTotal >= expected.amount : amountTotal === expected.amount
+}
+
+/**
+ * The monthly total a package reference carries in the locale's currency, or
+ * null for any reference `packageQuote` never emits (unknown ids, quote-only
+ * services, duplicates, ids out of catalog order, a missing or mixed term).
  *
  * Used by the checkout-completion pages to refuse success claims for paid
  * sessions that are not bound to a checkout this site created.
  */
-export function authoritativeSubscriptionTotalUSD(reference: string): number | null {
-  return authoritativeSubscriptionTotal(reference, (_id, service) => {
-    if (service.pricing.kind === 'fixed') {
-      const usd = service.pricing.monthlyUSD ?? service.pricing.monthlyBRL / BRL_USD_REFERENCE_RATE
-      return Math.round(usd * 100) / 100
-    }
-    return ADS_SPEND_RULE.minimumUSD
-  })
-}
-
-/**
- * Shared reference validator: splits the external_reference, requires a
- * catalog-ordered, deduplicated, subscribable package, accumulates each
- * service's authoritative amount via `resolveAmount`, and rounds the total to
- * cent precision (the same money hygiene as `buildQuote` — a float
- * drift here could refuse a valid paid checkout).
- */
-function authoritativeSubscriptionTotal(
-  reference: string,
-  resolveAmount: (id: CatalogServiceId, service: CatalogService) => number,
-): number | null {
-  const ids = reference.split('+')
-  if (ids.length === 0) return null
-  let total = 0
-  let previousPosition = -1
-  for (const id of ids) {
-    const service = getService(id)
-    if (!service || !isSubscribable(service)) return null
-    const position = CATALOG_SERVICE_IDS.indexOf(id as CatalogServiceId)
-    if (position <= previousPosition) return null
-    previousPosition = position
-    total += resolveAmount(id as CatalogServiceId, service)
+export function packageTotalForReference(reference: string, locale: Locale): ExpectedTotal | null {
+  if (!reference.startsWith(PACKAGE_PREFIX)) return null
+  const named = new Set(reference.slice(PACKAGE_PREFIX.length).split('+').map((part) => part.split(':')[0]))
+  const ids = CATALOG_SERVICE_IDS.filter((id) => named.has(id) && isSubscribable(SERVICES[id]))
+  // Rebuilding the reference rejects every spelling the server never emits.
+  const term = PLAN_TERMS.find((candidate) => packageReference(ids, candidate) === reference)
+  if (!term || ids.length === 0) return null
+  return {
+    amount: toCents(ids.reduce((sum, id) => sum + monthlyPrice(soldPricing(SERVICES[id]), locale, term, 0), 0)),
+    isFloor: ids.some((id) => SERVICES[id].pricing.kind === 'ads-spend'),
   }
-  return Math.round(total * 100) / 100
 }

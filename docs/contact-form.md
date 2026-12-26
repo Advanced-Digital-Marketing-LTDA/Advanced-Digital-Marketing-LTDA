@@ -1,7 +1,7 @@
 # Opt-in Contact Form (double opt-in via Proton Mail)
 
 The contact form at `/contact/` (EN) and `/pt-br/contato/` (PT-BR) collects
-**name + email** with an **explicit opt-in checkbox** and verifies the email
+**name + email** and an optional message, with an **explicit opt-in checkbox** and verifies the email
 address before the request reaches the owner — a double opt-in (DOI) flow.
 Every contact/quote CTA on the site (nav, footer, home hero/service/audit/
 people sections, about, service pages, subscribe and website-build panels)
@@ -11,10 +11,12 @@ points to the contact form page; the form is the single contact channel.
 Visitor submits name + email + consent box on /contact/ (optionally via a
 service-option CTA that carries ?subject=…)
     ↓  POST /api/contact/submit
-Server validates (name, email, consent === true, locale, optional subject)
+Server validates (name, email, consent === true, locale, optional subject
+    and message)
     + rate-limits per IP
     ↓
-Server signs a stateless HMAC token (72h, versioned payload incl. subject)
+Server signs a stateless HMAC token (72h, versioned payload incl. subject
+    and message)
     and sends a verification email
     ↓  SMTP smtp.protonmail.ch:587 (STARTTLS)
 Visitor clicks the link in their inbox
@@ -24,9 +26,10 @@ Server verifies the token signature + expiry
 The verified contact becomes a Frappe CRM lead (name, email, mobile number
     when SMS consent was given) with a note holding the consent record
     (subject, contact consent and each SMS consent with timestamps, locale)
+    and the visitor's message
     ↓
 Owner is emailed the verified contact (name, email, subject, consent
-    timestamp); the verified address is the Reply-To, so the owner's Reply
+    timestamp, message); the verified address is the Reply-To, so the owner's Reply
     reaches the lead directly
 ```
 
@@ -80,6 +83,7 @@ logged server-side by code only (never the recipient address):
 | `consent_required` | 400 | `consent` is not exactly `true` — the opt-in box must be checked |
 | `invalid_locale` | 400 | `locale` is not `en-US` or `pt-BR` (missing/unsupported values are rejected, never defaulted) |
 | `invalid_subject` | 400 | Optional `subject` exceeds 120 chars or contains control characters |
+| `invalid_message` | 400 | Optional `message` exceeds 1,000 chars or contains control characters other than line breaks and tabs |
 | `rate_limited` | 429 | Per-IP window exhausted (10/min, same limiter as checkout) |
 | `client_address_unavailable` | 503 | No platform client IP; refuses loudly instead of pooling clients |
 | `server_misconfigured` | 503 | `CONTACT_FORM_TOKEN_SECRET` missing (the verify page shows a distinct "temporary problem" state, never a misleading invalid-link message) |

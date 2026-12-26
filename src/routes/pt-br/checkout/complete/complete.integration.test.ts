@@ -43,6 +43,7 @@ describe('/pt-br/checkout/complete/ copy (Stripe)', () => {
     expect(body).toContain(`<em>${headline}</em>`)
     expect(body).toContain(subtext)
     expect(body).toContain('href="/pt-br/"')
+    expect(body).toContain('href="/pt-br/contato/"')
     expect(head).toContain('checkout com o Stripe')
     expect(`${head}${body}`).not.toMatch(/mercado ?pago/i)
   })
@@ -54,6 +55,16 @@ describe('/pt-br/checkout/complete/ copy (Stripe)', () => {
     expect(renderState({ state: 'payment_pending', sessionId: 'cs_test_9' }).body).toContain('Referência do pagamento: cs_test_9')
     expect(renderState({ state: 'payment_unconfirmed', sessionId: 'cs_test_9' }).body).not.toContain('Referência do pagamento')
     expect(renderState({ state: 'error' }).body).not.toContain('Referência do pagamento')
+  })
+
+  it.each([
+    ['confirmed', { state: 'confirmed', sessionId: 'cs_test_1', amountTotal: 400, clientReferenceId: 'seo-content' }, true],
+    ['pending', { state: 'payment_pending', sessionId: 'cs_test_1' }, true],
+    ['unconfirmed', { state: 'payment_unconfirmed', sessionId: 'cs_test_1' }, false],
+    ['rate-limited', { state: 'rate_limited' }, false],
+    ['failed', { state: 'error' }, false],
+  ] as const)('thanks the buyer only for an approved or processing payment (%s)', (_label, data, thanked) => {
+    expect(renderState(data).body.includes('Obrigado')).toBe(thanked)
   })
 
   it('titles only a confirmed payment as completed', () => {

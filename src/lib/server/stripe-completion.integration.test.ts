@@ -75,9 +75,16 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
   })
 
   it('confirms every server-created catalog package and plan', async () => {
-    // The website-build and hosting rows were opened before those products were
-    // retired and paid after.
+    // Rows without the "package:" prefix, and the plans at 290, 870 and 1740
+    // reais, were opened before the December 2026 prices and paid after.
     const combos = sessionPatches(`
+      package:seo-content:annual 300 usd
+      package:seo-content:monthly+backlinks:monthly 800 usd
+      package:seo-content:annual+conversion-tracking 2000 brl
+      package:paid-search 100 usd
+      package:paid-search 612.5 brl
+      plan:website:maintenance:annual 125 brl
+      plan:nextjs-app:design:monthly:features 2250 brl
       seo-content 400 usd
       backlinks 600 usd
       plan:website:maintenance:annual 50 usd
@@ -135,6 +142,11 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
           seo-content+seo-content 800 usd
           backlinks+seo-content 1000 usd
           paid-search 99 usd
+          package:seo-content:annual 400 usd
+          package:seo-content:annual 300 brl
+          package:meta-ads 249.99 brl
+          package:hosting 60 usd
+          plan:website:maintenance:annual 126 brl
           unknown-service 900 usd
         `),
       ]

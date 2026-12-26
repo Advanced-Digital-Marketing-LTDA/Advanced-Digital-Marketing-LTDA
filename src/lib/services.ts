@@ -1,6 +1,6 @@
 import type { Locale } from '$lib/locale'
 import { normalizePath } from './path.ts'
-import { isServiceId, type CatalogServiceId } from './catalog'
+import { SEO_TERM_PRICING, isServiceId, type CatalogServiceId } from './catalog'
 import { C, L, resolveCopy, type CopySource } from './localized-copy'
 import { INQUIRY_CTA } from './common-copy'
 
@@ -11,20 +11,24 @@ export type ServiceOption = {
   flag?: string
   jp: string
   name: string
-  /** Price in BRL — the site's authoritative currency. en-US renders the USD
-   *  reference at the catalog's 5:1 rate (BRL_USD_REFERENCE_RATE). `null`
-   *  means no fixed price and renders `priceLabel` instead (e.g. 'Free'). */
+  /** Price in BRL; en-US renders it in dollars at the catalog's reference
+   *  rate (BRL_USD_REFERENCE_RATE). `null` means no fixed price and renders
+   *  `priceLabel` instead (e.g. 'Quote only'). */
   priceBRL: number | null
-  /** Locale label rendered when priceBRL is null (e.g. 'Free', 'Quote only'). */
+  /** Month-to-month price, for services whose `priceBRL` is the 1-year term. */
+  monthToMonthBRL?: number
+  /** Locale label rendered when priceBRL is null (e.g. 'Quote only'). */
   priceLabel?: string
   per: string
   desc: string
   items: string[]
   cta: string
   subject: string
+  /** What the contact form says the request is about, in the page's language. */
+  topic: string
   /** Same-page pricing/checkout section this CTA scrolls to (e.g. '#subscribe').
    *  Unset falls back to the service default and then to the contact form.
-   *  Explicit `null` forces the contact form — for one-time/free options that
+   *  Explicit `null` forces the contact form — for one-time options that
    *  have no pricing section and must never land on the recurring checkout. */
   pricingAnchor?: string | null
   /** Catalog subscription this option's CTA preselects in the configurator
@@ -143,8 +147,8 @@ const SERVICE_META_SOURCE: CopySource<Record<ServiceId, ServiceMeta>> = {
   'technical-seo': {
     title: L('Technical SEO Services | Implementation and QA | ADM', 'SEO técnico e local | Diagnóstico e implementação | ADM'),
     description: L(
-      'Identify crawl, rendering, indexing, template, and content-planning issues. Get a scoped path from diagnosis to implementation and validation.',
-      'Investigue rastreamento, renderização, indexação e URLs canônicas. Defina o escopo, os responsáveis e como validar mudanças de SEO técnico.',
+      'A technical SEO audit of crawling, indexing, Core Web Vitals and structured data. Get a ranked fix list and a 90-day roadmap in two weeks.',
+      'Auditoria de SEO técnico: rastreamento, indexação, Core Web Vitals e dados estruturados. Receba uma lista priorizada e um roteiro de 90 dias em duas semanas.',
     ),
   },
   geo: {
@@ -164,8 +168,8 @@ const SERVICE_META_SOURCE: CopySource<Record<ServiceId, ServiceMeta>> = {
   'paid-search': {
     title: L('Advanced Digital Marketing LTDA | Paid Search', 'Advanced Digital Marketing LTDA | Google Ads'),
     description: L(
-      'Paid search by Advanced Digital Marketing: Google Ads managed against the same keyword map as your organic strategy. One plan, two channels, no wasted spend.',
-      'Google Ads pela Advanced Digital Marketing: gerenciado contra o mesmo mapa de palavras-chave da sua estratégia orgânica. Um plano, dois canais, sem gasto desperdiçado.',
+      'Paid search by Advanced Digital Marketing: Google Ads managed against the same keyword map as your organic strategy. One plan, two channels, one set of numbers.',
+      'Google Ads pela Advanced Digital Marketing: gerenciado com o mesmo mapa de palavras-chave da sua estratégia orgânica. Um plano, dois canais, os mesmos números.',
     ),
   },
   'meta-ads': {
@@ -193,28 +197,28 @@ export const SERVICE_META: Record<Locale, Record<ServiceId, ServiceMeta>> = {
 const SHARED = {
   optionsLabel: L('Options', 'Opções'),
   optionsNote: L(
-    'senior engineers only, weekly written updates, and a straight answer if we are not the right fit.',
-    'apenas engenheiros seniores, atualizações semanais por escrito e uma resposta direta se não formos a escolha certa.',
+    'you work directly with the founder, with weekly written updates and a straight answer if we are not the right fit.',
+    'você trabalha direto com o fundador, com atualizações semanais por escrito e uma resposta direta se não formos a escolha certa.',
   ),
   optionsNoteStrong: L('Every option:', 'Toda opção:'),
   processLabel: L('Process', 'Processo'),
   processHeading: L('How it runs', 'Como o trabalho acontece'),
   contactLabel: L('Contact', 'Contato'),
   contactSub: L(
-    'One email starts it. We reply within one business day with next steps and a straight answer on whether we can help.',
-    'Um e-mail começa tudo. Respondemos em até um dia útil com os próximos passos e uma resposta direta sobre se podemos ajudar.',
+    'One short form starts it. We reply within one business day with next steps and a straight answer on whether we can help.',
+    'Um formulário curto começa tudo. Respondemos em até um dia útil com os próximos passos e uma resposta direta sobre se podemos ajudar.',
   ),
   bookCall: INQUIRY_CTA,
   seeOptions: L('See the options', 'Ver as opções'),
-  flagMostChosen: L('Most chosen', 'Mais escolhido'),
+  flagRecommended: L('Recommended', 'Recomendado'),
   perTwoWeeks: L('One time · 2 weeks', 'Pagamento único · 2 semanas'),
   perFourWeeks: L('One time · 4 weeks', 'Pagamento único · 4 semanas'),
   perMonth: L('Per month', 'Por mês'),
+  perMonthOneYear: L('Per month · 1-year term', 'Por mês · contrato de 1 ano'),
   ctaTalkRetainers: L('Talk retainers', 'Falar sobre mensalidade'),
   itemRoadmap90: L('90-day roadmap, in writing', 'Roteiro de 90 dias, por escrito'),
   itemWastedSpend: L('Wasted spend analysis', 'Análise de gasto desperdiçado'),
   itemPrioritySupport: L('Priority support, same-day answers', 'Suporte prioritário, respostas no mesmo dia'),
-  itemWeeklyReports: L('Weekly spend and lead reporting', 'Relatórios semanais de gasto e leads'),
   stepTitles: {
     audit: L('Audit', 'Diagnóstico'),
     plan: L('Architecture', 'Plano'),
@@ -240,24 +244,36 @@ function engagementSteps(
   ]
 }
 
-/** The four engagement services offer the same R$2,900/month retainer
- *  (billed monthly). Fixed-price retainers are not catalog products, so the
- *  CTA stays in the contact flow with its subject. */
+/** An audit, sold once and delivered in two weeks. */
+const AUDIT_PRICE = { priceBRL: 250, per: SHARED.perTwoWeeks } as const
+
+/** The SEO services sold on a term: the card shows the 1-year price, with the
+ *  month-to-month price under it. */
+const SEO_TERM_PRICE = {
+  priceBRL: SEO_TERM_PRICING.monthly['pt-BR'].annual,
+  monthToMonthBRL: SEO_TERM_PRICING.monthly['pt-BR'].monthly,
+  per: SHARED.perMonthOneYear,
+} as const
+
+/** A fixed-price retainer. Retainers are not catalog products, so the CTA
+ *  stays in the contact flow with its subject. */
 function retainerOption(
+  price: Pick<CopySource<ServiceOption>, 'priceBRL' | 'monthToMonthBRL' | 'per'>,
   name: CopySource<string>,
   desc: CopySource<string>,
   items: CopySource<string>[],
   subject: CopySource<string>,
+  topic: CopySource<string>,
 ): CopySource<ServiceOption> {
   return {
     jp: C('計測'),
     name,
-    priceBRL: 2900,
-    per: SHARED.perMonth,
+    ...price,
     desc,
     items,
     cta: SHARED.ctaTalkRetainers,
     subject,
+    topic,
     pricingAnchor: null,
   }
 }
@@ -268,9 +284,7 @@ const TECHNICAL_SEO_OPTIONS: CopySource<ServiceOption[]> = [
   {
     jp: C('監査'),
     name: L('The Audit', 'A Auditoria'),
-    priceBRL: null,
-    priceLabel: L('Free', 'Grátis'),
-    per: L('No strings attached', 'Sem compromisso'),
+    ...AUDIT_PRICE,
     desc: L(
       'A complete technical diagnosis with a prioritized fix list, so you know exactly what is blocking you and in what order to attack it.',
       'Um diagnóstico técnico completo com uma lista priorizada de correções, para você saber exatamente o que está te bloqueando e em que ordem atacar.',
@@ -284,14 +298,14 @@ const TECHNICAL_SEO_OPTIONS: CopySource<ServiceOption[]> = [
     ],
     cta: L('Start with the audit', 'Começar com a auditoria'),
     subject: C('Audit request'),
+    topic: L('Technical SEO audit', 'Auditoria de SEO técnico'),
     pricingAnchor: null,
   },
   {
-    flag: SHARED.flagMostChosen,
+    flag: SHARED.flagRecommended,
     jp: C('設計'),
     name: L('Content Development', 'Desenvolvimento de Conteúdo'),
-    priceBRL: 2000,
-    per: SHARED.perMonth,
+    ...SEO_TERM_PRICE,
     desc: L(
       'Four articles each month, planned around your buyers’ questions, with writing, on-page editing, and internal links.',
       'Quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos.',
@@ -306,6 +320,7 @@ const TECHNICAL_SEO_OPTIONS: CopySource<ServiceOption[]> = [
     ],
     cta: L('Start content development', 'Começar com conteúdo'),
     subject: C('Content development request'),
+    topic: L('Content development', 'Desenvolvimento de conteúdo'),
     // Clicking one option must seed the configurator with ONLY that
     // service — the service default preselects both SEO options.
     preselect: C('seo-content'),
@@ -313,8 +328,7 @@ const TECHNICAL_SEO_OPTIONS: CopySource<ServiceOption[]> = [
   {
     jp: C('検索'),
     name: C('Backlinks'),
-    priceBRL: 3000,
-    per: SHARED.perMonth,
+    ...SEO_TERM_PRICE,
     desc: L(
       'Authority earned from sites that matter: outreach, digital PR and linkable assets, with the source and the rationale reported for every placement.',
       'Autoridade conquistada de sites que importam: divulgação, relações públicas digitais e ativos linkáveis, com fonte e justificativa reportadas para cada colocação.',
@@ -328,6 +342,7 @@ const TECHNICAL_SEO_OPTIONS: CopySource<ServiceOption[]> = [
     ],
     cta: L('Start link building', 'Começar com link building'),
     subject: C('Backlinks request'),
+    topic: C('Backlinks'),
     preselect: C('backlinks'),
   },
 ]
@@ -357,8 +372,7 @@ export const TECHNICAL_SEO_STEPS: CopySource<ServiceStep[]> = engagementSteps(
 const GEO_AUDIT: CopySource<ServiceOption> = {
   jp: C('監査'),
   name: L('The Citation Audit', 'Auditoria de Citações'),
-  priceBRL: 2400,
-  per: SHARED.perTwoWeeks,
+  ...AUDIT_PRICE,
   desc: L(
     'Where the answer engines already quote you, where they should, and exactly what is blocking it.',
     'Onde os motores de resposta já te citam, onde deveriam e exatamente o que está bloqueando.',
@@ -372,13 +386,15 @@ const GEO_AUDIT: CopySource<ServiceOption> = {
   ],
   cta: L('Start with the citation audit', 'Começar com a auditoria de citações'),
   subject: C('Citation audit request'),
+  topic: L('Citation audit', 'Auditoria de citações'),
 }
 
 // GEO has no subscription configurator (SERVICE_SUBSCRIPTIONS is empty), so the
 // service default '#subscribe' anchor would scroll to nothing — the builder
 // correctly keeps this retainer CTA in the contact flow.
 const GEO_RETAINER: CopySource<ServiceOption> = retainerOption(
-  L('Visibility Retainer', 'Mensal de Visibilidade'),
+  { priceBRL: 750, monthToMonthBRL: 1000, per: SHARED.perMonthOneYear },
+  L('Visibility Retainer', 'Plano Mensal de Visibilidade'),
   L(
     'Continuous entity and content work so your citation share grows, and holds.',
     'Trabalho contínuo de entidades e conteúdo para sua participação em citações crescer e se manter.',
@@ -391,6 +407,7 @@ const GEO_RETAINER: CopySource<ServiceOption> = retainerOption(
     SHARED.itemPrioritySupport,
   ],
   C('Visibility retainer inquiry'),
+  L('Visibility retainer', 'Plano mensal de visibilidade'),
 )
 
 const GEO_STEPS: CopySource<ServiceStep[]> = engagementSteps(
@@ -416,9 +433,8 @@ const GEO_STEPS: CopySource<ServiceStep[]> = engagementSteps(
 
 const WEB_AUDIT: CopySource<ServiceOption> = {
   jp: C('監査'),
-  name: L('The Build Audit', 'Auditoria de Build'),
-  priceBRL: 2400,
-  per: SHARED.perTwoWeeks,
+  name: L('The Build Audit', 'Auditoria do Site'),
+  ...AUDIT_PRICE,
   desc: L(
     'A technical diagnosis of your current site or stack, with the fix list and rebuild options priced.',
     'Um diagnóstico técnico do seu site ou stack atual, com a lista de correções e as opções de reconstrução precificadas.',
@@ -430,18 +446,20 @@ const WEB_AUDIT: CopySource<ServiceOption> = {
     L('Rebuild vs fix recommendation', 'Recomendação entre reconstruir ou corrigir'),
     L('Budget with effort estimates', 'Orçamento com estimativas de esforço'),
   ],
-  cta: L('Start with the build audit', 'Começar com a auditoria de build'),
+  cta: L('Start with the build audit', 'Começar com a auditoria do site'),
   subject: C('Build audit request'),
+  topic: L('Build audit', 'Auditoria do site'),
   // One-time diagnostic — there is no pricing section for it in the
   // website-plan checkout, so it must not inherit '#builds'.
   pricingAnchor: null,
 }
 
-// The R$2,900 build retainer has no catalog entry, so the #subscribe
+// The build retainer has no catalog entry, so the #subscribe
 // configurator cannot sell it. The builder routes the
 // fixed-price retainer to the contact form with its subject.
 const WEB_RETAINER: CopySource<ServiceOption> = retainerOption(
-  L('Build Retainer', 'Mensal de Build'),
+  { priceBRL: 1450, per: SHARED.perMonth },
+  L('Build Retainer', 'Evolução Mensal do Site'),
   L(
     'Continuous development after launch: releases, experiments and CRO iteration.',
     'Desenvolvimento contínuo após o lançamento: releases, experimentos e iteração de conversão.',
@@ -454,6 +472,7 @@ const WEB_RETAINER: CopySource<ServiceOption> = retainerOption(
     SHARED.itemPrioritySupport,
   ],
   C('Build retainer inquiry'),
+  L('Build retainer', 'Evolução mensal do site'),
 )
 
 const WEB_STEPS: CopySource<ServiceStep[]> = engagementSteps(
@@ -480,8 +499,7 @@ const WEB_STEPS: CopySource<ServiceStep[]> = engagementSteps(
 const ADS_AUDIT: CopySource<ServiceOption> = {
   jp: C('監査'),
   name: L('The Account Audit', 'Auditoria de Conta'),
-  priceBRL: 2400,
-  per: SHARED.perTwoWeeks,
+  ...AUDIT_PRICE,
   desc: L(
     'A full account diagnosis: structure, keywords, landing pages and wasted spend, with the fixes ranked.',
     'Um diagnóstico completo da conta: estrutura, palavras-chave, landing pages e gasto desperdiçado, com as correções priorizadas.',
@@ -495,28 +513,9 @@ const ADS_AUDIT: CopySource<ServiceOption> = {
   ],
   cta: L('Start with the account audit', 'Começar com a auditoria de conta'),
   subject: C('Account audit request'),
+  topic: L('Google Ads account audit', 'Auditoria de conta do Google Ads'),
   pricingAnchor: null,
 }
-
-// The R$2,900 fixed-price retainer is not the spend-based 'paid-search'
-// catalog product the #subscribe configurator prices (max(10% × spend,
-// R$ 500)); routing it there would quote a different product. The builder
-// keeps the fixed-price retainer CTA in the contact flow with its subject.
-const ADS_RETAINER: CopySource<ServiceOption> = retainerOption(
-  L('Paid Retainer', 'Mensal de Mídia'),
-  L(
-    'Managed spend with weekly optimization, reported against the organic numbers.',
-    'Gasto gerenciado com otimização semanal, reportado contra os números orgânicos.',
-  ),
-  [
-    L('Weekly optimization cycle', 'Ciclo semanal de otimização'),
-    SHARED.itemWeeklyReports,
-    L('Bid and budget management', 'Gestão de lances e orçamento'),
-    L('New keyword expansion', 'Expansão de novas palavras-chave'),
-    SHARED.itemPrioritySupport,
-  ],
-  C('Paid retainer inquiry'),
-)
 
 const ADS_STEPS: CopySource<ServiceStep[]> = engagementSteps(
   L(
@@ -525,7 +524,7 @@ const ADS_STEPS: CopySource<ServiceStep[]> = engagementSteps(
   ),
   L(
     'One plan across paid and organic: the same keyword map, named owners and a 90-day flight order.',
-    'Um plano para pago e orgânico: o mesmo mapa de palavras-chave, responsáveis definidos e uma ordem de 90 dias.',
+    'Um plano para pago e orgânico: o mesmo mapa de palavras-chave, responsáveis definidos e um plano de 90 dias.',
   ),
   L(
     'Account restructure, landing pages and feeds shipped in weekly releases you can verify yourself.',
@@ -542,8 +541,7 @@ const ADS_STEPS: CopySource<ServiceStep[]> = engagementSteps(
 const META_AUDIT: CopySource<ServiceOption> = {
   jp: C('監査'),
   name: L('The Meta Audit', 'Auditoria Meta'),
-  priceBRL: 2400,
-  per: SHARED.perTwoWeeks,
+  ...AUDIT_PRICE,
   desc: L(
     'A full account diagnosis: structure, audiences, creative, tracking and wasted spend, with the fixes ranked.',
     'Um diagnóstico completo da conta: estrutura, públicos, criativos, rastreamento e gasto desperdiçado, com as correções priorizadas.',
@@ -557,26 +555,9 @@ const META_AUDIT: CopySource<ServiceOption> = {
   ],
   cta: L('Start with the Meta audit', 'Começar com a auditoria Meta'),
   subject: C('Meta audit request'),
+  topic: L('Meta audit', 'Auditoria Meta'),
   pricingAnchor: null,
 }
-
-// Fixed-price retainer: same rule as the Paid Retainer — the configurator
-// only prices the spend-based meta-ads product.
-const META_RETAINER: CopySource<ServiceOption> = retainerOption(
-  L('Meta Retainer', 'Mensal Meta'),
-  L(
-    'Managed spend with weekly optimization, reported against the organic numbers.',
-    'Gasto gerenciado com otimização semanal, reportado contra os números orgânicos.',
-  ),
-  [
-    L('Weekly optimization cycle', 'Ciclo semanal de otimização'),
-    SHARED.itemWeeklyReports,
-    L('Creative rotation and testing', 'Rotação e testes de criativos'),
-    L('Audience expansion', 'Expansão de públicos'),
-    SHARED.itemPrioritySupport,
-  ],
-  C('Meta retainer inquiry'),
-)
 
 const META_STEPS: CopySource<ServiceStep[]> = engagementSteps(
   L(
@@ -585,7 +566,7 @@ const META_STEPS: CopySource<ServiceStep[]> = engagementSteps(
   ),
   L(
     'One plan across paid and organic: the same conversion map, named owners and a 90-day flight order.',
-    'Um plano para pago e orgânico: o mesmo mapa de conversões, responsáveis definidos e uma ordem de 90 dias.',
+    'Um plano para pago e orgânico: o mesmo mapa de conversões, responsáveis definidos e um plano de 90 dias.',
   ),
   L(
     'Campaigns, creative and tracking shipped in weekly releases you can verify yourself.',
@@ -649,8 +630,8 @@ const TECHNICAL_SEO_ENTRY: CopySource<ServiceContent> = {
   optionsLabel: SHARED.optionsLabel,
   optionsHeading: L('Choose how we start.', 'Escolha como começar.'),
   optionsLead: L(
-    'Start with a technical diagnosis, a content subscription, or backlink work. Confirm the deliverables and implementation responsibilities for the option you choose.',
-    'Comece com um diagnóstico técnico, uma assinatura de conteúdo ou trabalho de backlinks. Confirme as entregas e as responsabilidades de implementação da opção escolhida.',
+    'Order the audit once, or subscribe to content or backlinks and pay by the month.',
+    'Peça a auditoria uma única vez ou assine conteúdo ou backlinks e pague por mês.',
   ),
   options: TECHNICAL_SEO_OPTIONS,
   optionsNote: SHARED.optionsNote,
@@ -680,8 +661,8 @@ const GEO_ENTRY: CopySource<ServiceContent> = {
   optionsLabel: SHARED.optionsLabel,
   optionsHeading: L('Get into the answer, not under it.', 'Entre na resposta, não fique embaixo dela.'),
   optionsLead: L(
-    'Two ways to start. Every option ends with citations you can search for and verify yourself, not a report of recommendations.',
-    'Duas formas de começar. Toda opção termina com citações que você mesmo consegue buscar e verificar, não um relatório de recomendações.',
+    'Two ways to start. Every option ends with work you can check yourself.',
+    'Duas formas de começar. Toda opção termina com um trabalho que você mesmo pode conferir.',
   ),
   options: [GEO_AUDIT, GEO_RETAINER],
   optionsNote: SHARED.optionsNote,
@@ -705,13 +686,13 @@ const WEB_DEVELOPMENT_ENTRY: CopySource<ServiceContent> = {
   hero: [L('Built to', 'Construído'), L('rank.', 'para ranquear.')],
   sub: L(
     'Svelte and Astro builds where performance budgets, semantic HTML and structured data are requirements, not afterthoughts. Migrations planned around ranking risk — redirects, QA and monitoring built in.',
-    'Construções em Svelte e Astro onde orçamentos de performance, HTML semântico e dados estruturados são requisitos, não reflexões tardias. Migrações planejadas em torno do risco de ranking — redirecionamentos, QA e monitoramento incluídos.',
+    'Sites em Astro e apps em Svelte, rápidos e fáceis de encontrar no Google desde o primeiro dia. Migrações planejadas em torno do risco de ranking — redirecionamentos, QA e monitoramento incluídos.',
   ),
   optionsLabel: SHARED.optionsLabel,
   optionsHeading: L('Build it right, with search foundations from day one.', 'Construa certo, com fundamentos de busca desde o dia um.'),
   optionsLead: L(
     'Two ways to engage, one standard of work. Every build ships with performance budgets, semantic HTML and structured data included.',
-    'Duas formas de engajar, um padrão de trabalho. Toda construção entrega orçamentos de performance, HTML semântico e dados estruturados incluídos.',
+    'Duas formas de trabalhar com a gente, com o mesmo padrão. Toda construção entrega orçamentos de performance, HTML semântico e dados estruturados incluídos.',
   ),
   options: [WEB_AUDIT, WEB_RETAINER],
   optionsNote: SHARED.optionsNote,
@@ -719,7 +700,7 @@ const WEB_DEVELOPMENT_ENTRY: CopySource<ServiceContent> = {
   processLabel: SHARED.processLabel,
   processHeading: SHARED.processHeading,
   steps: WEB_STEPS,
-  auditCta: L('Start with the build audit', 'Comece com a auditoria de build'),
+  auditCta: L('Start with the build audit', 'Comece com a auditoria do site'),
   contactLabel: SHARED.contactLabel,
   contactHeading: L('Sites built with search foundations from the first commit.', 'Sites construídos com fundamentos de busca desde o primeiro commit.'),
   contactSub: SHARED.contactSub,
@@ -735,16 +716,16 @@ const PAID_SEARCH_ENTRY: CopySource<ServiceContent> = {
   promise: L('Buy the clicks you cannot win yet', 'Compre os cliques que você ainda não consegue ganhar'),
   hero: [L('Own the', 'Seja dono'), L('clicks.', 'dos cliques.')],
   sub: L(
-    'Google Ads managed against the same keyword map as your organic strategy. One plan, two channels, no wasted spend while the organic work compounds.',
-    'Google Ads gerenciado contra o mesmo mapa de palavras-chave da sua estratégia orgânica. Um plano, dois canais, sem gasto desperdiçado enquanto o trabalho orgânico compõe.',
+    'Google Ads managed against the same keyword map as your organic strategy. One plan, two channels, one set of numbers.',
+    'Google Ads gerenciado com o mesmo mapa de palavras-chave da sua estratégia orgânica. Um plano, dois canais, os mesmos números.',
   ),
   optionsLabel: SHARED.optionsLabel,
-  optionsHeading: L('Spend that compounds, not burns.', 'Gasto que compõe, não queima.'),
+  optionsHeading: L('Spend that compounds, not burns.', 'Investimento que rende mês após mês.'),
   optionsLead: L(
     'Two ways to start. Every option runs on the same keyword map as your organic strategy, so the channels reinforce each other.',
     'Duas formas de começar. Toda opção roda no mesmo mapa de palavras-chave da sua estratégia orgânica, para os canais se reforçarem.',
   ),
-  options: [ADS_AUDIT, ADS_RETAINER],
+  options: [ADS_AUDIT],
   optionsNote: SHARED.optionsNote,
   optionsNoteStrong: SHARED.optionsNoteStrong,
   processLabel: SHARED.processLabel,
@@ -766,16 +747,16 @@ const META_ADS_ENTRY: CopySource<ServiceContent> = {
   promise: L('Buy the attention you cannot win yet', 'Compre a atenção que você ainda não consegue ganhar'),
   hero: [L('Reach', 'Alcance'), L('that converts.', 'que converte.')],
   sub: L(
-    'Facebook and Instagram campaigns managed against the same keyword and conversion data as your organic strategy. Audiences, creative and budget in one plan, no wasted spend.',
-    'Campanhas no Facebook e Instagram gerenciadas contra os mesmos dados de palavras-chave e conversão da sua estratégia orgânica. Públicos, criativos e orçamento em um plano, sem desperdício.',
+    'Facebook and Instagram campaigns managed against the same keyword and conversion data as your organic strategy. One plan, two channels, one set of numbers.',
+    'Campanhas no Facebook e Instagram gerenciadas contra os mesmos dados de palavras-chave e conversão da sua estratégia orgânica. Um plano, dois canais, os mesmos números.',
   ),
   optionsLabel: SHARED.optionsLabel,
-  optionsHeading: L('Spend where the eyes are.', 'Gaste onde estão os olhos.'),
+  optionsHeading: L('Spend where the eyes are.', 'Anuncie onde seu público está.'),
   optionsLead: L(
     'Two ways to start. Every option runs on the same conversion and audience data as the rest of your strategy, so the channels reinforce each other.',
     'Duas formas de começar. Toda opção roda nos mesmos dados de conversão e público do restante da sua estratégia, para os canais se reforçarem.',
   ),
-  options: [META_AUDIT, META_RETAINER],
+  options: [META_AUDIT],
   optionsNote: SHARED.optionsNote,
   optionsNoteStrong: SHARED.optionsNoteStrong,
   processLabel: SHARED.processLabel,
@@ -783,7 +764,7 @@ const META_ADS_ENTRY: CopySource<ServiceContent> = {
   steps: META_STEPS,
   auditCta: L('Start with the Meta audit', 'Comece com a auditoria Meta'),
   contactLabel: SHARED.contactLabel,
-  contactHeading: L('Turn scroll into revenue.', 'Transforme o scroll em receita.'),
+  contactHeading: L('Turn scroll into revenue.', 'Transforme atenção em vendas.'),
   contactSub: SHARED.contactSub,
   bookCall: SHARED.bookCall,
   seeOptions: SHARED.seeOptions,
@@ -826,6 +807,7 @@ const AI_AUTOMATION_ENTRY: CopySource<ServiceContent> = {
       ],
       cta: L('Request a quote', 'Solicitar orçamento'),
       subject: C('AI automation quote request'),
+      topic: L('AI automation', 'Automação com IA'),
     },
   ],
   optionsNote: L('a straight answer if we are not the right fit.', 'uma resposta direta se não formos a escolha certa.'),
