@@ -31,7 +31,7 @@ export const PAGE_META: Record<Locale, Record<PageId, { title: string; descripti
     },
     pricing: {
       title: 'Pricing: SEO, GEO and Ads | Advanced Digital Marketing LTDA',
-      description: 'Compare monthly prices for SEO content, backlinks, GEO, conversion tracking and ads management. Pick your services, see the total and pay with Stripe.',
+      description: 'Compare monthly prices for technical SEO, backlinks, GEO, conversion tracking, ads, social media and CRM management. Pick your services, see the total and pay with Stripe.',
     },
     about: {
       title: 'About Andrew Philip Weilbacher | Advanced Digital Marketing LTDA',
@@ -49,7 +49,7 @@ export const PAGE_META: Record<Locale, Record<PageId, { title: string; descripti
     },
     pricing: {
       title: 'Preços de SEO, GEO e Ads | Advanced Digital Marketing LTDA',
-      description: 'Veja os preços mensais de conteúdo SEO, backlinks, GEO, rastreamento de conversões e gestão de anúncios. Monte seu pacote, veja o total e pague no Stripe.',
+      description: 'Veja os preços mensais de SEO técnico, backlinks, GEO, rastreamento de conversões e gestão de anúncios, redes sociais e CRM. Monte seu pacote, veja o total e pague no Stripe.',
     },
     about: {
       title: 'Sobre Andrew Philip Weilbacher | Engenharia de busca em São Paulo',
@@ -127,12 +127,12 @@ export const SERVICES_INDEX_META: Record<Locale, { title: string; description: s
   'en-US': {
     title: 'Services | Advanced Digital Marketing LTDA',
     description:
-      'SEO, GEO, paid media, web and AI automation by Advanced Digital Marketing — subscribe monthly to the mix that fits, or engage per project.',
+      'SEO, GEO, paid media, social media, CRM, web and AI automation by Advanced Digital Marketing — subscribe monthly to the mix that fits, or engage per project.',
   },
   'pt-BR': {
     title: 'Serviços | Advanced Digital Marketing LTDA',
     description:
-      'SEO, GEO, mídia paga, web e automação com IA pela Advanced Digital Marketing — assine mensalmente a combinação que faz sentido para você, ou contrate por projeto.',
+      'SEO, GEO, mídia paga, redes sociais, CRM, web e automação com IA pela Advanced Digital Marketing — assine mensalmente a combinação que faz sentido para você, ou contrate por projeto.',
   },
 }
 

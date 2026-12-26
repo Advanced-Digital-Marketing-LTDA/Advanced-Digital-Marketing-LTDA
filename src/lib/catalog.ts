@@ -21,6 +21,8 @@ export const CATALOG_SERVICE_IDS = [
   'conversion-tracking',
   'paid-search',
   'meta-ads',
+  'social-media-management',
+  'crm-management',
   'ai-automation',
 ] as const
 export type CatalogServiceId = (typeof CATALOG_SERVICE_IDS)[number]
@@ -82,10 +84,16 @@ export type CatalogService = {
   active: boolean
 }
 
-/** Monthly price of the SEO and GEO services sold on a term. */
+/** Monthly price of the technical SEO, GEO, social media and CRM services sold on a term. */
 export const SEO_TERM_PRICING = {
   kind: 'term',
   monthly: { 'en-US': { annual: 300, monthly: 600 }, 'pt-BR': { annual: 750, monthly: 1500 } },
+} as const satisfies ServicePricing
+
+/** Monthly price of Backlinks. */
+export const BACKLINKS_PRICING = {
+  kind: 'term',
+  monthly: { 'en-US': { annual: 600, monthly: 1200 }, 'pt-BR': { annual: 1500, monthly: 3000 } },
 } as const satisfies ServicePricing
 
 /** What the 1-year term saves against month to month on every service sold on a term, in whole percent. */
@@ -94,15 +102,21 @@ export function termDiscountPercent(locale: Locale): number {
   return Math.round((1 - annual / monthly) * 100)
 }
 
+/** An active service sold at the SEO term price. */
+function seoTermService(id: CatalogServiceId, name: Record<Locale, string>, description: Record<Locale, string>): CatalogService {
+  return { id, name, description, pricing: SEO_TERM_PRICING, active: true }
+}
+
 export const SERVICES: Record<CatalogServiceId, CatalogService> = {
+  // Sold as Technical SEO. The id stays, since checkout references and Pricing links carry it.
   'seo-content': {
     id: 'seo-content',
-    name: { 'en-US': 'SEO Content', 'pt-BR': 'Conteúdo SEO' },
+    name: { 'en-US': 'Technical SEO', 'pt-BR': 'SEO Técnico' },
     description: {
       'en-US':
-        'Four articles each month, planned around your buyers’ questions, with writing, on-page editing, and internal links.',
+        'Technical fixes are included. Each month we check your site, rank the problems, and ship fixes in the code. You also get four articles a month, planned around your buyers’ questions, with writing, on-page editing, and internal links.',
       'pt-BR':
-        'Quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos.',
+        'As correções técnicas estão incluídas. Todo mês verificamos seu site, priorizamos os problemas e publicamos correções no código. Você também recebe quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos.',
     },
     pricing: SEO_TERM_PRICING,
     active: true,
@@ -116,7 +130,7 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
       'pt-BR':
         'Autoridade conquistada em sites relevantes, com a fonte e a justificativa reportadas para cada inserção.',
     },
-    pricing: SEO_TERM_PRICING,
+    pricing: BACKLINKS_PRICING,
     active: true,
   },
   geo: {
@@ -167,6 +181,22 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
     pricing: { kind: 'ads-spend' },
     active: true,
   },
+  'social-media-management': seoTermService(
+    'social-media-management',
+    { 'en-US': 'Social Media Management', 'pt-BR': 'Gestão de Redes Sociais' },
+    {
+      'en-US': 'Unlimited post creation and management. Still images are included, and videos are priced separately.',
+      'pt-BR': 'Criação e gestão ilimitadas de posts. Imagens estáticas estão incluídas, e vídeos são cobrados à parte.',
+    },
+  ),
+  'crm-management': seoTermService(
+    'crm-management',
+    { 'en-US': 'CRM Management', 'pt-BR': 'Gestão de CRM' },
+    {
+      'en-US': 'Free Frappe CRM setup, then monthly management with unlimited changes and configuration. Hosting is included.',
+      'pt-BR': 'Implantação grátis do Frappe CRM e gestão mensal com alterações e configurações ilimitadas. Hospedagem incluída.',
+    },
+  ),
   'ai-automation': {
     id: 'ai-automation',
     name: { 'en-US': 'AI Automation', 'pt-BR': 'Automação com IA' },

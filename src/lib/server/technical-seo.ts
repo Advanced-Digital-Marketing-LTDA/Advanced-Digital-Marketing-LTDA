@@ -74,6 +74,6 @@ export const TECHNICAL_SEO_CONTENT = TECHNICAL_SEO_CONTENT_BY_LOCALE['en-US']
 
 export function loadTechnicalSeoPage(locale: Locale, slug: string) {
   return {
-    technicalSeo: resolveServiceSlug(slug) === 'technical-seo' ? TECHNICAL_SEO_CONTENT_BY_LOCALE[locale] : null,
+    technicalSeo: resolveServiceSlug(locale, slug) === 'technical-seo' ? TECHNICAL_SEO_CONTENT_BY_LOCALE[locale] : null,
   }
 }

@@ -76,10 +76,14 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
 
   it('confirms every server-created catalog package and plan', async () => {
     // Rows without the "package:" prefix, and the plans at 290, 870 and 1740
-    // reais, were opened before the December 2026 prices and paid after.
+    // reais, were opened before the December 2026 prices and paid after. So were
+    // the packages with Backlinks at 600 dollars month to month and 750 reais a year.
     const combos = sessionPatches(`
       package:seo-content:annual 300 usd
+      package:seo-content:monthly+backlinks:monthly 1800 usd
       package:seo-content:monthly+backlinks:monthly 1200 usd
+      package:backlinks:annual 1500 brl
+      package:backlinks:annual 750 brl
       package:geo:annual+conversion-tracking:annual 1000 brl
       package:conversion-tracking:monthly 200 usd
       package:paid-search 100 usd
@@ -145,6 +149,8 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
           backlinks+seo-content 1000 usd
           paid-search 99 usd
           package:seo-content:annual 400 usd
+          package:backlinks:annual 599 usd
+          package:backlinks:annual 300 brl
           package:seo-content:annual 300 brl
           package:conversion-tracking:annual 500 usd
           package:conversion-tracking 100 usd

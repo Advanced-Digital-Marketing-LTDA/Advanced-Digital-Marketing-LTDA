@@ -1,7 +1,7 @@
 import type { Locale } from './locale'
 import { C, L, resolveCopy, type CopySource } from './localized-copy'
 import { INQUIRY_CTA } from './common-copy'
-import { TECHNICAL_SEO_STEPS, type ServiceId } from './services'
+import { CRM_SUMMARY, TECHNICAL_SEO_STEPS, type ServiceId } from './services'
 
 /**
  * Browser-side bound for the `/api/checkout/stripe` round-trip.
@@ -259,6 +259,29 @@ const META_ADS_SERVICES_CARD: CopySource<HomeService> = {
   product: C('meta-ads-management'),
 }
 
+const SOCIAL_MEDIA_SERVICES_CARD: CopySource<HomeService> = {
+  jp: C('運用'),
+  serviceId: C('social-media-management'),
+  title: L('Social Media Management', 'Gestão de Redes Sociais'),
+  line: L('Unlimited posts for one monthly price.', 'Posts ilimitados por um preço mensal.'),
+  detail: L(
+    'We create and manage your posts, with no limit on how many. Still images are included at no extra cost. Videos are extra: ask through the contact form and we price them separately.',
+    'Criamos e gerenciamos seus posts, sem limite de quantidade. Imagens estáticas estão incluídas sem custo extra. Vídeos são um extra: peça pelo formulário de contato, com preço à parte.',
+  ),
+  tags: [L('Post creation', 'Criação de posts'), L('Post management', 'Gestão de posts'), L('Still images included', 'Imagens estáticas incluídas'), L('Videos on request', 'Vídeos sob consulta')],
+  product: C('social-media-management'),
+}
+
+const CRM_SERVICES_CARD: CopySource<HomeService> = {
+  jp: C('顧客'),
+  serviceId: C('crm-management'),
+  title: L('CRM Management', 'Gestão de CRM'),
+  line: L('Free Frappe CRM setup, unlimited changes.', 'Implantação grátis do Frappe CRM, alterações ilimitadas.'),
+  detail: CRM_SUMMARY,
+  tags: [L('Free setup', 'Implantação grátis'), L('Unlimited changes', 'Alterações ilimitadas'), L('Unlimited configuration', 'Configurações ilimitadas'), L('Hosting included', 'Hospedagem incluída')],
+  product: C('crm-management'),
+}
+
 type HomepageStepCopy = readonly [CopySource<string>, CopySource<string>]
 
 function numberedHomepageSteps(...steps: HomepageStepCopy[]): CopySource<HomeStep[]> {
@@ -326,7 +349,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     servicesHeading: L('What we do', 'O que fazemos'),
     serviceCta: L('Start with this service', 'Começar com este serviço'),
     serviceFullPage: L('See the full page for', 'Veja a página completa de'),
-    services: [SEO_SERVICES_CARD, GEO_SERVICES_CARD, WEB_DEVELOPMENT_SERVICES_CARD, PAID_SEARCH_SERVICES_CARD, META_ADS_SERVICES_CARD],
+    services: [SEO_SERVICES_CARD, GEO_SERVICES_CARD, WEB_DEVELOPMENT_SERVICES_CARD, PAID_SEARCH_SERVICES_CARD, META_ADS_SERVICES_CARD, SOCIAL_MEDIA_SERVICES_CARD, CRM_SERVICES_CARD],
     processLabel: L('Process', 'Processo'),
     processHeading: L('How it runs', 'Do primeiro contato ao crescimento'),
     // The English homepage reuses the service engagement flow; the Portuguese

@@ -2,9 +2,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import { SITE_MOTION } from '$lib/client/site-motion'
+import { formatPrice } from '$lib/catalog'
 import { LOCALE_ROUTES, LOCALES, type Locale } from '$lib/locale'
 import { withEarlyCancel } from '$lib/plans'
 import { checkoutReturnPath } from '$lib/server/checkout'
+import { packageQuote } from '$lib/server/pricing'
 import { PACKAGE_PRESELECT, type PackagePageId } from '$lib/services'
 import PackageCta from './PackageCta.svelte'
 import PricingPage from './PricingPage.svelte'
@@ -20,7 +22,7 @@ function pricingBody(locale: Locale, query: string): string {
 /** The positions of the ticked boxes in the list. */
 function tickedAt(locale: Locale, query: string): number[] {
   const boxes = [...pricingBody(locale, query).matchAll(/<input[^>]*type="checkbox"[^>]*>/g)].map(([box]) => /\schecked(?:[\s>=]|$)/.test(box))
-  expect(boxes).toHaveLength(6)
+  expect(boxes).toHaveLength(8)
   return boxes.flatMap((checked, i) => (checked ? [i] : []))
 }
 
@@ -34,11 +36,18 @@ describe.each(LOCALES)('Pricing on %s', (locale) => {
   })
 
   it('ticks only the service of the page whose button opened it', () => {
-    const expected: Record<PackagePageId, number> = { 'technical-seo': 0, geo: 2, 'paid-search': 4, 'meta-ads': 5 }
+    const expected: Record<PackagePageId, number> = { 'technical-seo': 0, geo: 2, 'paid-search': 4, 'meta-ads': 5, 'social-media-management': 6, 'crm-management': 7 }
     for (const service of Object.keys(PACKAGE_PRESELECT) as PackagePageId[]) {
       const href = new URL(buttonHref(locale, service)!, 'https://example.test')
       expect(href.pathname).toBe(LOCALE_ROUTES.pricing[locale])
       expect(tickedAt(locale, href.search), service).toEqual([expected[service]])
+    }
+  })
+
+  it.each(['social-media-management', 'crm-management'] as const)('quotes what checkout charges for %s on each term', (service) => {
+    const { body } = render(PackageCta, { props: { locale, service } })
+    for (const term of ['annual', 'monthly'] as const) {
+      expect(body, term).toContain(formatPrice(locale, packageQuote([service], {}, term, locale).total))
     }
   })
 
@@ -57,6 +66,7 @@ describe.each(LOCALES)('Pricing on %s', (locale) => {
     const rule = withEarlyCancel(locale, 'annual', '')
     expect(form('?preselect=geo')).toContain(rule)
     expect(form('?preselect=conversion-tracking')).toContain(rule)
+    expect(form('?preselect=social-media-management')).toContain(rule)
     expect(form('?preselect=paid-search')).not.toContain(rule)
   })
 })
