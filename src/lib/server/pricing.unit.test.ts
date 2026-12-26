@@ -203,6 +203,7 @@ describe('packageTotalForReference — checkout binding', () => {
     'package:seo-content',
     'package:seo-content:weekly',
     'package:conversion-tracking',
+    'package:paid-search:annual',
     'package:seo-content:annual+backlinks:monthly',
     'package:seo-content:annual+seo-content:annual',
     'package:backlinks:annual+seo-content:annual',
