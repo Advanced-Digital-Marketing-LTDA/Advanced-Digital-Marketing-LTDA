@@ -39,7 +39,7 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   `client_reference_id` (`plan:<website|app|nextjs-app>:<tier>:<annual|monthly>`, plus `:features` with the add-on) and next to
   Stripe's pay button (`custom_text[submit][message]`). Stripe does not enforce
   the minimum term; cancellations are handled in the Stripe dashboard.
-- **Cancelling a 1-year term early:** the remaining months become due in full.
+- **Cancelling a 1-year term early:** the remaining months become due in full, except when an individual consumer in Brazil cancels under the 7-day refund in the Terms.
   The Terms page, the text beside each pay button and Stripe's page say so
   (`withEarlyCancel` in `src/lib/plans.ts`). Nothing charges those months
   automatically.
