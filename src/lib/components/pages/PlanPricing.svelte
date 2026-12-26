@@ -13,7 +13,6 @@
   import {
     ANNUAL_DISCOUNT_PERCENT,
     PLAN_TIERS,
-    PLAN_TERMS,
     featuresPrice,
     formatPlanPrice,
     planExternalReference,
@@ -30,7 +29,9 @@
   import type { Locale } from '$lib/locale'
   import { C, L, resolveCopy, type CopySource } from '$lib/localized-copy'
   import { words } from '$lib/text'
-  import { checkoutServerError, createIdempotencyKeys, fetchCheckoutUrl } from '$lib/client/checkout'
+  import { page } from '$app/state'
+  import { checkoutServerError, createIdempotencyKeys, fetchCheckoutUrl, type CheckoutSection } from '$lib/client/checkout'
+  import TermSwitch from './TermSwitch.svelte'
 
   /** What a section sells. An app is then built in one of the FRAMEWORKS. */
   type Offer = 'website' | 'app'
@@ -43,7 +44,6 @@
   type TierCopy = { desc: string; items: string[] }
   type OfferCopy = { kicker: string; heading: string; lead: string; plans: Record<PlanTier, TierCopy> }
   type PlanCopy = { products: Record<Offer, OfferCopy> } & Record<
-    | 'termLabel'
     | 'frameworkLabel'
     | 'featuresLabel'
     | 'featuresOff'
@@ -120,7 +120,6 @@
         },
       },
     },
-    termLabel: L('Term', 'Prazo'),
     frameworkLabel: C('Framework'),
     featuresLabel: L('New features', 'Novas funcionalidades'),
     featuresOff: L('Not included', 'Não incluídas'),
@@ -137,6 +136,7 @@
   let text = $derived(resolveCopy<PlanCopy>(copy, locale))
   let offer = $derived(text.products[product])
   let term = $state<PlanTerm>('annual')
+  let section = $derived<CheckoutSection>(product === 'website' ? 'builds' : 'apps')
   let framework = $state<Framework>('app')
   let selected = $derived<PlanProduct>(product === 'app' ? framework : product)
   let features = $state(false)
@@ -156,8 +156,8 @@
     errorMessage = undefined
     submitting = tier
     try {
-      const selection = planExternalReference(selectionOf(tier, term))
-      const result = await fetchCheckoutUrl({ flow: 'plan', plan: selection, idempotencyKey: idempotencyKeyFor(selection), locale })
+      const payload = { flow: 'plan', plan: planExternalReference(selectionOf(tier, term)), locale, page: page.url.pathname, section }
+      const result = await fetchCheckoutUrl({ ...payload, idempotencyKey: idempotencyKeyFor(JSON.stringify(payload)) })
       if (!result.ok) {
         errorMessage = errorMessageFor(result.errorCode)
         return
@@ -175,7 +175,7 @@
   }
 </script>
 
-<section class="paper-sec build-panel" id={product === 'website' ? 'builds' : 'apps'}>
+<section class="paper-sec build-panel" id={section}>
   <div class="kanji ink-stroke" style="left:-6vw;bottom:-10%" aria-hidden="true">作</div>
   <div class="sec-inner">
     <span class="sec-jp rise">{offer.kicker}<span class="font-jp">作</span></span>
@@ -183,14 +183,7 @@
     <p class="sec-lead rise">{offer.lead}</p>
 
     <div class="build-flips">
-      <div class="flip-group">
-        <span class="flip-label">{text.termLabel}</span>
-        <div class="flip" role="group" aria-label={text.termLabel}>
-          {#each PLAN_TERMS as t (t)}
-            <button type="button" aria-pressed={term === t} onclick={() => (term = t)} disabled={submitting !== undefined}>{planTermName(locale, t)}{#if t === 'annual'}<span class="plan-off">-{ANNUAL_DISCOUNT_PERCENT}%</span>{/if}</button>
-          {/each}
-        </div>
-      </div>
+      <TermSwitch {locale} discountPercent={ANNUAL_DISCOUNT_PERCENT} disabled={submitting !== undefined} bind:term />
       {#if product === 'app'}
         <div class="flip-group">
           <span class="flip-label">{text.frameworkLabel}</span>
@@ -215,7 +208,7 @@
       {#each PLAN_TIERS as tier (tier)}
         {@const ctaText = submitting === tier ? text.submitting : text.cta}
         <article class="opt">
-          <h3 class="opt-name">{planName(locale, product, tier)}</h3>
+          <h3 class="opt-name">{planName(locale, selected, tier)}</h3>
           <p class="opt-price">
             {#if term === 'annual'}<s class="plan-was">{formatPlanPrice(locale, planTotal(locale, selectionOf(tier, 'monthly')))}</s>{/if}
             {formatPlanPrice(locale, planTotal(locale, selectionOf(tier, term)))}
@@ -227,6 +220,7 @@
             {#each offer.plans[tier].items as item (item)}<li>{item}</li>{/each}
             {#if features}<li>{text.featuresItem}</li>{/if}
           </ul>
+          <p class="sub-note">{planTermNotice(locale, term)}</p>
           <button class="btn btn-solid" type="button" aria-label={`${ctaText}: ${planTitle(locale, selected, tier, term)}${features ? ` + ${text.featuresLabel}` : ''}`} onclick={() => subscribe(tier)} disabled={submitting !== undefined}>
             {ctaText}
           </button>
@@ -236,6 +230,5 @@
     {#if errorMessage}
       <p class="sub-error" role="alert">{errorMessage}</p>
     {/if}
-    <p class="opt-note" aria-live="polite">{planTermNotice(locale, term)}</p>
   </div>
 </section>

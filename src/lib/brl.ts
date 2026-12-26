@@ -31,11 +31,23 @@ export function parseBRLInput(value: string): number | undefined {
 }
 
 /**
+ * Reads the dots of a number without commas, or returns `undefined` when they
+ * cannot be interpreted safely ("1.000.50").
+ */
+function joinDotGroups(raw: string): string | undefined {
+  const [intPart, ...groups] = raw.split('.')
+  if (groups.length > 1) {
+    return groups.every((group) => group.length === 3) ? intPart + groups.join('') : undefined
+  }
+  return intPart && groups[0].length === 3 ? intPart + groups[0] : raw
+}
+
+/**
  * Normalizes Brazilian separators to a dot-decimal string, or returns
  * `undefined` for separator patterns that cannot be interpreted safely.
  *
- * - Both separators present: Brazilian convention — dots are thousands
- *   separators, comma is the decimal separator ("10.000,50" → "10000.50").
+ * - Both separators present: Brazilian convention — dots are well-formed
+ *   thousands separators, comma is the decimal separator ("10.000,50" → "10000.50").
  * - Comma only: comma is the decimal separator ("1000,50" → "1000.50").
  * - Dots only: a single dot is ambiguous — exactly 3 digits after it with
  *   digits before it means thousands ("1.000" → "1000"), anything else is a
@@ -48,24 +60,15 @@ function normalizeSeparators(raw: string): string | undefined {
   const hasComma = raw.includes(',')
 
   if (hasDot && hasComma) {
+    // Reject misplaced dots ("1.5,50") instead of reading them as thousands.
+    if (!/^\d{1,3}(?:\.\d{3})+,\d+$/.test(raw)) return undefined
     return raw.replaceAll('.', '').replace(',', '.')
   }
   if (hasComma) {
     return raw.replace(',', '.')
   }
   if (hasDot) {
-    const parts = raw.split('.')
-    if (parts.length > 2) {
-      const thousandsGroups = parts.slice(1)
-      const allThreeDigit = thousandsGroups.every((group) => group.length === 3)
-      if (!allThreeDigit) return undefined
-      return parts.join('')
-    }
-    // Ambiguous single dot: exactly 3 digits after it with digits before it
-    // means thousands ("1.000" → 1000); anything else is a decimal
-    // ("1000.50", "500.00" → 500).
-    const [intPart, decPart] = parts
-    return intPart && decPart.length === 3 ? intPart + decPart : raw
+    return joinDotGroups(raw)
   }
   return raw
 }

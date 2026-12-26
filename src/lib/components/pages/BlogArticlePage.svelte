@@ -4,6 +4,7 @@
   import { SITE_ORIGIN, BLOG_ARTICLE_COPY, LOCALE_ROUTES, localizedPath, type Locale } from '$lib/locale'
   import { resolveCopy } from '$lib/localized-copy'
   import { serverNow } from '$lib/publishing-day'
+  import { longDate } from '$lib/long-date'
   import type { BlogArticle } from '$lib/server/blog'
   import { formatBenchmarkHtml, groupContents, isBenchmarkArticle } from './benchmarkArticle'
 
@@ -84,7 +85,7 @@
 <article class="blog-article">
   <header class="blog-article__header">
     <a class="blog-article__back" href={pt ? "/pt-br/blog/" : "/blog/"}>← Blog</a>
-    <p class="section-label"><span class="font-jp">記事</span> {article.category === 'Review' ? copy.review : article.category === 'Guide' ? copy.guide : article.category} · {article.published}{#if !showReadingEstimate} · {article.readingMinutes} {copy.reading}{/if}</p>
+    <p class="section-label"><span class="font-jp">記事</span> {article.category === 'Review' ? copy.review : article.category === 'Guide' ? copy.guide : article.category} · {longDate(locale, article.published)}{#if !showReadingEstimate} · {article.readingMinutes} {copy.reading}{/if}</p>
     <h1>{article.title}</h1>
     <p class="blog-article__dek">{article.description}</p>
     {#if showReadingEstimate}
@@ -174,7 +175,7 @@
   .benchmark :global(h2.benchmark-project) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin: 4rem 0 1.1rem; padding-top: 1.4rem; border-top: 1px solid var(--ink); font-family: 'ADM Semi', sans-serif; font-size: clamp(1.3rem, 2.2vw, 1.7rem); letter-spacing: -.01em; line-height: 1.2; text-transform: none; }
   .benchmark :global(.benchmark-project__name) { min-width: 0; overflow-wrap: anywhere; }
   .benchmark :global(.benchmark-project__sep) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .benchmark :global(.benchmark-project__score) { display: inline-flex; align-items: baseline; gap: .45rem; padding: .35rem .7rem; background: var(--verm-deep); color: var(--paper); font-family: 'JetBrains Mono', monospace; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .benchmark :global(.benchmark-project__score) { display: inline-flex; align-items: baseline; gap: .45rem; padding: .35rem .7rem; background: var(--verm-deep); color: var(--paper); font-family: 'ADM Semi', sans-serif; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
   .benchmark :global(.benchmark-project__value) { font-size: 1rem; font-weight: 700; letter-spacing: 0; }
   .benchmark :global(.benchmark-threads__label) { margin: 1.6rem 0 .35rem; color: var(--ink-muted); font-family: 'ADM Semi', sans-serif; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
   .benchmark :global(ul.benchmark-threads) { max-width: 72ch; margin: 0 0 1.75rem; padding: 0; border-top: 1px solid var(--ink-faint); list-style: none; }
@@ -194,7 +195,7 @@
     .benchmark :global(.benchmark-table tbody tr:nth-child(even) td),
     .benchmark :global(.benchmark-table tbody tr:hover td) { display: block; position: static; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; white-space: normal; }
     .benchmark :global(.benchmark-table td.benchmark-cell--name) { position: static; min-width: 0; box-shadow: none; grid-column: 1 / 4; order: 0; align-self: center; font-weight: 700; overflow-wrap: anywhere; }
-    .benchmark :global(.benchmark-table td.benchmark-cell--score) { position: static; box-shadow: none; grid-column: 4; order: 1; justify-self: end; align-self: start; padding: .2rem .45rem; background: var(--verm-deep); color: var(--paper); font-family: 'JetBrains Mono', monospace; text-align: right; }
+    .benchmark :global(.benchmark-table td.benchmark-cell--score) { position: static; box-shadow: none; grid-column: 4; order: 1; justify-self: end; align-self: start; padding: .2rem .45rem; background: var(--verm-deep); color: var(--paper); font-family: 'ADM Semi', sans-serif; text-align: right; }
     .benchmark :global(.benchmark-table td.benchmark-cell--category) { min-width: 0; grid-column: 1 / -1; order: 2; margin-top: -.35rem; font-size: .8rem; }
     .benchmark :global(td.benchmark-cell--stat) { order: 3; padding-top: .55rem; border-top: 1px solid var(--ink-faint); font-weight: 600; }
     .benchmark :global(td.benchmark-cell--meta) { order: 4; color: var(--ink-muted); font-size: .78rem; }

@@ -206,6 +206,16 @@ describe('rendered page titles', () => {
     expect(head).not.toContain('rel="canonical"')
     expect(head).toContain('<meta name="robots" content="noindex"')
   })
+
+  it.each([
+    { path: '/missing/', links: ['/', '/services/', '/contact/'] },
+    { path: '/pt-br/missing/', links: ['/pt-br/', '/pt-br/servicos/', '/pt-br/contato/'] },
+  ])('leads out of $path to pages in its language', async ({ path, links }) => {
+    const { response, html } = await page(path)
+    expect(response.status).toBe(404)
+    const hero = /<section class="hero[\s\S]*?<\/section>/.exec(html)![0]
+    expect([...hero.matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual(links)
+  })
 })
 
 describe('rendered accessibility navigation', () => {

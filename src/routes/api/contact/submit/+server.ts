@@ -4,7 +4,7 @@ import type { Locale } from '$lib/locale'
 import { isValidEmail } from '$lib/server/checkout'
 import { parseJsonBody, resolveClientAddress, rateLimitOrError, upstreamErrorResponse, type ParseOutcome } from '$lib/server/api-route'
 import { submitContactRequest } from '$lib/server/contact'
-import { CONTACT_TOKEN_SUBJECT_MAX_LENGTH, ContactTokenError, type ContactSmsOptIn } from '$lib/server/contact-token'
+import { CONTACT_TOKEN_SUBJECT_MAX_LENGTH, ContactTokenError, isValidMessage, type ContactSmsOptIn } from '$lib/server/contact-token'
 import { normalizePhone } from '$lib/phone'
 import { ProtonMailError } from '$lib/server/proton-mail'
 import { containsControlCharacter } from '$lib/server/text'
@@ -43,6 +43,7 @@ interface ValidPayload {
   locale: Locale
   subject?: string
   sms?: ContactSmsOptIn
+  message?: string
 }
 
 /** Validation outcome: the typed payload, or the error code to return. */
@@ -107,6 +108,15 @@ function validateSubject(payload: Record<string, unknown>): { subject?: string }
   return isValidSubject(subject) ? { subject } : { error: 'invalid_subject' }
 }
 
+/** Optional message: absent, or within the message limits. Line breaks are stored as \n. */
+function validateMessage(payload: Record<string, unknown>): { message?: string } | { error: string } {
+  if (payload.message === undefined) return {}
+  if (typeof payload.message !== 'string') return { error: 'invalid_message' }
+  const message = payload.message.trim().replace(/\r\n?/g, '\n')
+  if (!message) return {}
+  return isValidMessage(message) ? { message } : { error: 'invalid_message' }
+}
+
 function validatePayload(payload: Record<string, unknown>): ValidationOutcome {
   const error = contactError(payload)
   if (error) return { error }
@@ -115,7 +125,9 @@ function validatePayload(payload: Record<string, unknown>): ValidationOutcome {
   if ('error' in sms) return sms
   const subject = validateSubject(payload)
   if ('error' in subject) return subject
-  return { payload: { name: trimmedText(payload.name), email: trimmedText(payload.email), locale, ...subject, ...sms } }
+  const message = validateMessage(payload)
+  if ('error' in message) return message
+  return { payload: { name: trimmedText(payload.name), email: trimmedText(payload.email), locale, ...subject, ...sms, ...message } }
 }
 
 /**
@@ -136,6 +148,7 @@ function nativeFormPayload(form: FormData): Record<string, unknown> {
     consent: ticked('consent'),
     termsConsent: ticked('termsConsent'),
     phone: formText(form, 'phone'),
+    message: formText(form, 'message'),
     smsMarketing: ticked('smsMarketing'),
     smsTransactional: ticked('smsTransactional'),
     locale: formText(form, 'locale'),
@@ -211,7 +224,7 @@ async function submitOrError(payload: ValidPayload, native: boolean): Promise<Re
  * POST /api/contact/submit
  *
  * Request:  { name, email, consent: true, termsConsent: true, locale, subject?,
- *            phone?, smsMarketing?, smsTransactional? }
+ *            phone?, smsMarketing?, smsTransactional?, message? }
  * Response: { ok: true, expiresInHours } — the verification email is sent;
  * the client then tells the visitor to check their inbox. A token is never
  * returned to the browser; the verification link only goes out by email.

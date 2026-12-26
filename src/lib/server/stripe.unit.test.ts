@@ -1,21 +1,17 @@
 /**
- * Guards the Stripe Checkout client (src/lib/server/stripe.ts): USD quote
- * derivation at the 5:1 reference rate, Checkout Session creation (form
- * body, auth, URL validation, error mapping) and webhook signature
- * verification.
+ * Guards the Stripe Checkout client (src/lib/server/stripe.ts): Checkout
+ * Session creation (form body, auth, URL validation, error mapping) and webhook
+ * signature verification.
  */
 import { createHmac } from 'node:crypto'
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
-import { SERVICES } from '$lib/catalog'
 import {
-  computeUsdMonthlyQuote,
   createCheckoutSession,
   getCheckoutSession,
   isAllowedCheckoutUrl,
   parseStripeSignatureHeader,
   verifyStripeWebhookSignature,
 } from './stripe'
-import { PricingError } from './pricing'
 
 const sessionResponse = (overrides: Record<string, unknown> = {}) =>
   JSON.stringify({
@@ -24,57 +20,9 @@ const sessionResponse = (overrides: Record<string, unknown> = {}) =>
     ...overrides,
   })
 
-describe('computeUsdMonthlyQuote', () => {
-  it('derives USD amounts from the stored USD references', () => {
-    const quote = computeUsdMonthlyQuote(['seo-content', 'conversion-tracking'], {}, 'en-US')
-    expect(quote.totalUSD).toBe(900)
-    expect(quote.externalReference).toBe('seo-content+conversion-tracking')
-    expect(quote.reason).toBe('SEO Content + Conversion Tracking')
-  })
-
-  it('applies the USD ad-spend rule with the $100 minimum', () => {
-    const above = computeUsdMonthlyQuote(['paid-search'], { 'paid-search': { monthlyAdSpend: 2000 } }, 'en-US')
-    expect(above.totalUSD).toBe(200)
-    const atFloor = computeUsdMonthlyQuote(['meta-ads'], { 'meta-ads': { monthlyAdSpend: 500 } }, 'en-US')
-    expect(atFloor.totalUSD).toBe(100)
-    const zero = computeUsdMonthlyQuote(['meta-ads'], { 'meta-ads': { monthlyAdSpend: 0 } }, 'en-US')
-    expect(zero.totalUSD).toBe(100)
-  })
-
-  it('falls back to the 5:1 reference rate when no USD reference is stored', () => {
-    const catalog = {
-      ...SERVICES,
-      'seo-content': {
-        ...SERVICES['seo-content'],
-        pricing: { kind: 'fixed' as const, monthlyBRL: 2000 },
-      },
-    }
-    const quote = computeUsdMonthlyQuote(['seo-content'], {}, 'en-US', catalog)
-    expect(quote.totalUSD).toBe(400)
-  })
-
-  function codeOf(fn: () => unknown): string | undefined {
-    try {
-      fn()
-    } catch (error) {
-      return (error as { code?: string }).code
-    }
-    return undefined
-  }
-
-  it('rejects invalid selections with the shared quote pipeline codes', () => {
-    expect(codeOf(() => computeUsdMonthlyQuote([], {}, 'en-US'))).toBe('no_services_selected')
-    expect(codeOf(() => computeUsdMonthlyQuote(['nope'], {}, 'en-US'))).toBe('invalid_service')
-    expect(codeOf(() => computeUsdMonthlyQuote(['ai-automation'], {}, 'en-US'))).toBe('quote_only_service')
-    expect(codeOf(() => computeUsdMonthlyQuote(['paid-search'], { 'paid-search': { monthlyAdSpend: 'x' } }, 'en-US'))).toBe(
-      'invalid_ad_spend',
-    )
-    expect(() => computeUsdMonthlyQuote([], {}, 'en-US')).toThrow(PricingError)
-  })
-})
-
 describe('createCheckoutSession', () => {
   const input = {
+    locale: 'en-US' as const,
     currency: 'usd' as const,
     lineItems: [
       { name: 'SEO Content', unitAmount: 400, quantity: 1 },
@@ -83,7 +31,6 @@ describe('createCheckoutSession', () => {
     externalReference: 'seo-content+conversion-tracking',
     successUrl: 'https://advanceddigitalmarketingltda.com/checkout/complete/',
     cancelUrl: 'https://advanceddigitalmarketingltda.com/services/',
-    customerEmail: 'customer@example.com',
     idempotencyKey: '00000000-0000-4000-8000-000000000000',
   }
 
@@ -108,7 +55,9 @@ describe('createCheckoutSession', () => {
     expect(body.get('mode')).toBe('subscription')
     expect(body.get('success_url')).toBe(input.successUrl)
     expect(body.get('client_reference_id')).toBe('seo-content+conversion-tracking')
-    expect(body.get('customer_email')).toBe('customer@example.com')
+    expect(body.get('locale')).toBe('en')
+    // Stripe asks for the email itself.
+    expect(body.has('customer_email')).toBe(false)
     expect(body.get('line_items[0][price_data][currency]')).toBe('usd')
     expect(body.get('line_items[0][price_data][unit_amount]')).toBe('40000')
     expect(body.get('line_items[0][price_data][recurring][interval]')).toBe('month')
@@ -120,6 +69,7 @@ describe('createCheckoutSession', () => {
     vi.stubGlobal('fetch', fetchImpl)
     await createCheckoutSession({
       ...input,
+      locale: 'pt-BR',
       currency: 'brl',
       lineItems: [{ name: 'Site', unitAmount: 290, quantity: 1 }],
       submitMessage: 'Prazo mínimo de 1 ano.',
@@ -128,6 +78,7 @@ describe('createCheckoutSession', () => {
     expect(body.get('line_items[0][price_data][currency]')).toBe('brl')
     expect(body.get('line_items[0][price_data][unit_amount]')).toBe('29000')
     expect(body.get('custom_text[submit][message]')).toBe('Prazo mínimo de 1 ano.')
+    expect(body.get('locale')).toBe('pt-BR')
   })
 
   it('fails loudly with missing_credentials when STRIPE_SECRET_KEY is unset', async () => {
@@ -186,7 +137,8 @@ describe('getCheckoutSession', () => {
             id: 'cs_test_1',
             status: 'complete',
             payment_status: 'paid',
-            customer_email: 'customer@example.com',
+            customer_email: null,
+            customer_details: { email: 'customer@example.com' },
             amount_total: 90000,
             currency: 'usd',
             client_reference_id: 'seo-content+conversion-tracking',

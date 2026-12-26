@@ -6,6 +6,7 @@
  * (program name, message types, frequency, HELP/STOP) come from the same
  * constants the form shows.
  */
+import { longDate } from './long-date'
 import { EMAIL, PORTUGUESE_EMAIL } from './constants'
 import type { LegalPageId } from './legal-routes'
 import type { Locale } from './locale'
@@ -31,7 +32,7 @@ export const SMS_SUPPORT_EMAIL: Record<Locale, string> = {
 }
 
 const updatedLine = (page: LegalPageId) =>
-  L(`Last updated ${LEGAL_UPDATED[page]}`, `Última atualização em ${LEGAL_UPDATED[page]}`)
+  L(`Last updated ${longDate('en-US', LEGAL_UPDATED[page])}`, `Última atualização em ${longDate('pt-BR', LEGAL_UPDATED[page])}`)
 
 const SMS_PROGRAM_SECTION: CopySource<LegalSection> = {
   heading: L('SMS Terms', 'Termos de SMS'),
@@ -112,6 +113,15 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         ],
       },
       {
+        heading: L('1-year plans', 'Planos de 1 ano'),
+        paragraphs: [
+          L(
+            'A 1-year plan runs for 12 months from your first payment, and we charge your card every month. If you cancel before the 12 months end, the remaining months become due in full. Month-to-month plans have no minimum term.',
+            'O plano de 1 ano dura 12 meses a partir do primeiro pagamento, com cobrança mensal no cartão. Se você cancelar antes do fim dos 12 meses, os meses restantes passam a ser devidos por inteiro. Os planos mês a mês não têm prazo mínimo.',
+          ),
+        ],
+      },
+      {
         heading: L('Contact form', 'Formulário de contato'),
         paragraphs: [
           L(
@@ -170,7 +180,7 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('How we use it', 'Como usamos'),
         paragraphs: [
           L(
-            'To reply to your enquiry, to send the messages you agreed to, to deliver services you buy, and to keep the form safe from abuse.',
+            'To reply to your inquiry, to send the messages you agreed to, to deliver services you buy, and to keep the form safe from abuse.',
             'Para responder à sua solicitação, enviar as mensagens que você aceitou, prestar os serviços que você contratar e proteger o formulário contra abusos.',
           ),
         ],
@@ -179,7 +189,7 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('Legal basis (LGPD)', 'Base legal (LGPD)'),
         paragraphs: [
           L(
-            'Under Brazil’s General Data Protection Law (LGPD, Law 13.709/2018), Advanced Digital Marketing LTDA is the controller of your personal data. We rely on your consent for SMS and marketing messages; on the steps needed to answer your enquiry and perform the contract for services you buy; on our legal obligations for payment and tax records; and on our legitimate interest for protecting the form from abuse and remembering your language.',
+            'Under Brazil’s General Data Protection Law (LGPD, Law 13.709/2018), Advanced Digital Marketing LTDA is the controller of your personal data. We rely on your consent for SMS and marketing messages; on the steps needed to answer your inquiry and perform the contract for services you buy; on our legal obligations for payment and tax records; and on our legitimate interest for protecting the form from abuse and remembering your language.',
             'Nos termos da Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018), a Advanced Digital Marketing LTDA é a controladora dos seus dados pessoais. Usamos como base o seu consentimento para mensagens SMS e de marketing; os procedimentos necessários para responder à sua solicitação e executar o contrato dos serviços que você contratar; o cumprimento de obrigações legais para registros de pagamento e fiscais; e o nosso legítimo interesse para proteger o formulário contra abusos e lembrar seu idioma.',
           ),
         ],

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST } from './+server'
+import { CONTACT_MESSAGE_MAX_LENGTH } from '$lib/contact-message'
+import { verifyContactToken } from '$lib/server/contact-token'
 import { ProtonMailError, sendProtonMailMessage } from '$lib/server/proton-mail'
 import { resetRateLimitBuckets } from '$lib/server/rate-limit'
 import { resetProcessedVerifications } from '$lib/server/contact'
@@ -295,6 +297,29 @@ describe('POST /api/contact/submit', () => {
       const response = await POST(requestEvent({ ...validBody, subject }))
       expect(response.status).toBe(400)
       expect(await response.json()).toEqual({ error: 'invalid_subject' })
+    }
+    expect(mockSend).not.toHaveBeenCalled()
+  })
+
+  it('carries the message to the verification link, with line breaks as \\n, for JSON and native posts', async () => {
+    const message = ' My site dropped.\r\nCan you look? '
+    await POST(requestEvent({ ...validBody, message }))
+    await expect(
+      POST(nativeEvent({ name: 'Ada', email: 'ada@example.com', consent: 'on', termsConsent: 'on', locale: 'en-US', message })),
+    ).rejects.toMatchObject({ status: 303, location: '/contact/?sent=1' })
+    for (const [email] of mockSend.mock.calls) {
+      const token = /\?token=(\S+)/.exec(String(email.textPart))?.[1] ?? ''
+      const result = verifyContactToken(token)
+      expect(result).toMatchObject({ status: 'verified', payload: { message: 'My site dropped.\nCan you look?' } })
+    }
+    expect(mockSend).toHaveBeenCalledTimes(2)
+  })
+
+  it('rejects a message over the limit, with control characters or that is not text', async () => {
+    for (const message of ['x'.repeat(CONTACT_MESSAGE_MAX_LENGTH + 1), 'a\u0000b', 5]) {
+      const response = await POST(requestEvent({ ...validBody, message }))
+      expect(response.status).toBe(400)
+      expect(await response.json()).toEqual({ error: 'invalid_message' })
     }
     expect(mockSend).not.toHaveBeenCalled()
   })

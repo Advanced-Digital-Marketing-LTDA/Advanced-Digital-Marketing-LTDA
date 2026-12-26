@@ -1,134 +1,78 @@
-# SEO técnico para investigar problemas e validar correções
+# SEO técnico e local para destravar seu site
 
-Investigue como páginas importantes são rastreadas e interpretadas. Defina quem fará cada ajuste e como verificar o trabalho dentro do escopo combinado.
+Se o Google não consegue carregar, ler ou indexar uma página, seu cliente não a encontra na busca. Percorremos seu site como um rastreador faz, mostramos o que está no caminho e corrigimos no código.
 
-<a href="/pt-br/contato/">Converse com a ADM sobre seu desafio de SEO</a>
+<a href="/pt-br/contato/?subject=Audit%20request">Começar com a auditoria</a>
 
-## Quando vale investigar SEO técnico
+## Problemas que resolvemos
 
-Investigue quando páginas importantes apresentam erros, redirecionamentos inesperados, conteúdo ausente no HTML renderizado, dúvidas de indexação ou canonicalização, falhas em links internos ou mudanças de template. Migrações, alterações de CMS e páginas semelhantes sem responsável claro também podem exigir análise.
+- O Search Console mostra páginas de venda como "Rastreada, mas não indexada no momento".
+- O Google exibe a versão errada de uma página, ou duas páginas suas disputam a mesma busca.
+- Seu cliente lê na tela um texto que não está no HTML que o Google recebe.
+- Suas páginas demoram a abrir no celular e reprovam nos Core Web Vitals.
+- Links internos levam a erros ou passam por vários redirecionamentos.
+- Você vai trocar de site e quer proteger as posições que já tem.
 
-Um aviso de crawler é uma pista, não uma ordem automática para alterar o site. A prioridade depende do público, das evidências, do risco e do acesso autorizado. Os requisitos do Google tornam a página tecnicamente elegível, mas não garantem rastreamento, indexação ou posição. <a href="https://developers.google.com/search/docs/essentials/technical" target="_blank" rel="noopener noreferrer">Consulte os requisitos técnicos do Google</a>.
+## O que a auditoria cobre
 
-## O que pode fazer parte do escopo
+### Rastreamento e renderização
 
-O escopo depende das páginas, do acesso e de quem fará as mudanças.
-
-### Rastreamento, renderização e respostas
-
-Podemos examinar URLs representativas, respostas do servidor, links, recursos e o conteúdo após a renderização. Se estiver no escopo, a análise compara o HTML recebido com o conteúdo esperado e investiga diretivas de rastreamento ou diferenças entre templates.
-
-O Google descreve rastreamento, renderização e indexação como etapas distintas. Uma verificação útil compara a resposta e o resultado renderizado, sem presumir que o uso de JavaScript, por si só, impede a indexação. <a href="https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics" target="_blank" rel="noopener noreferrer">Veja a documentação do Google sobre JavaScript e SEO</a>.
+Rastreamos o site inteiro e lemos os logs do servidor para ver quais páginas o Google pede e o que ele recebe. Depois comparamos o HTML original com a página pronta, e você descobre o que só aparece quando o JavaScript roda.
 
 ### Indexação e URLs canônicas
 
-Podemos conferir se a URL pretendida é rastreável e elegível, se os controles de indexação são intencionais e se canonical, redirecionamentos, links internos e sitemap apontam para o destino esperado. Uma tag canonical é um sinal; o Google pode selecionar outra URL. Por isso, a tag precisa ser avaliada junto aos demais sinais. <a href="https://developers.google.com/search/docs/crawling-indexing/canonicalization" target="_blank" rel="noopener noreferrer">Leia a orientação do Google sobre canonicalização</a>.
+Conferimos quais páginas o Google pode indexar, qual endereço cada uma indica como original e se redirecionamentos, links internos e sitemap apontam para ele. Você vê cada página que envia sinais trocados.
 
-O Search Console mostra dados da última indexação conhecida e oferece um teste ao vivo. O teste ao vivo pode mostrar a renderização e recursos carregados, mas não verifica todas as condições de indexação nem garante inclusão nos resultados. Para consultar dados de uma propriedade, é necessário que o cliente tenha acesso autorizado a ela. <a href="https://support.google.com/webmasters/answer/9012289?hl=pt-BR" target="_blank" rel="noopener noreferrer">Entenda a Inspeção de URL no Search Console</a>.
+### Core Web Vitals, página por página
 
-### Templates e responsabilidade pela implementação
+Você recebe os resultados de carregamento, resposta e estabilidade visual de cada página, com a imagem, o script ou o template que causa a lentidão.
 
-Uma alteração em template pode afetar muitas URLs. Antes de recomendar ou aplicar uma mudança, é importante identificar páginas representativas, quem aprova alterações no site, como elas chegam à produção e como comparar o resultado. Conforme o escopo escrito, a ADM pode implementar, trabalhar com o desenvolvedor do cliente ou entregar diagnóstico e recomendações para a equipe do cliente.
+### Dados estruturados e busca local
 
-O acesso deve corresponder à tarefa. Uma revisão inicial pode começar por URLs públicas e evidências compartilhadas pelo cliente. Repositório, CMS, ambiente de testes, logs ou acesso administrativo só devem ser solicitados quando forem necessários ao trabalho acordado.
+Testamos a marcação que explica ao Google o que é cada página, dos serviços aos dados da empresa, e escrevemos a correção do que está errado ou faltando. Se você atende uma região, comparamos nome, endereço, telefone e área de atendimento no site e no Perfil da Empresa no Google.
 
-#### Verificação de SEO local e perfil da empresa
+## O que você recebe
 
-Uma análise do Perfil da Empresa no Google só se aplica quando estiver no escopo, o negócio for elegível e o proprietário autorizar o acesso. A elegibilidade depende do contato presencial com clientes, com exceções previstas pelo Google. A área de atendimento deve representar os locais realmente atendidos. <a href="https://support.google.com/business/answer/13763036?hl=pt-BR" target="_blank" rel="noopener noreferrer">Consulte os critérios de elegibilidade</a> e <a href="https://support.google.com/business/answer/9157481?hl=pt-BR" target="_blank" rel="noopener noreferrer">as orientações para áreas de atendimento</a>.
+- Uma lista de correções em ordem de prioridade, com as páginas afetadas e o esforço de cada uma.
+- Um relatório de Core Web Vitals, página por página.
+- Uma revisão de dados estruturados e indexação.
+- Um roteiro de 90 dias por escrito, com um responsável por etapa.
 
-| Aspecto | O que precisa ser confirmado | Condição |
-|---|---|---|
-| Elegibilidade | Se há atendimento presencial ao cliente e se o perfil atende às regras do Google | Antes de incluir a revisão no escopo |
-| Área atendida | Se as áreas informadas correspondem ao serviço prestado | De acordo com a operação real do negócio |
-| Acesso e titularidade | Quem é o proprietário e quem está autorizado a administrar o perfil | Autorização expressa do cliente; titularidade permanece com o cliente |
-| Entrega da ADM | Quais verificações ou ajustes foram combinados | Apenas se constarem no escopo aprovado |
+Você escolhe quem faz as mudanças. Podemos publicar no seu código, trabalhar com seu desenvolvedor ou entregar as instruções para a sua equipe. Quando publicamos uma correção, conferimos o resultado na página no ar.
 
-### Planejamento de conteúdo e topicalidade
+## O que precisamos de você
 
-Relacione a pergunta do comprador à página responsável, à aprovação e à implementação. Antes de criar outra URL, confira se uma seção existente atende à mesma necessidade.
+- O endereço do site e acesso de leitura ao Search Console.
+- Os logs do servidor, para a análise de rastreamento.
+- Acesso ao código ou ao CMS, se nós fizermos as correções.
+- O nome de quem aprova mudanças no site.
 
-Registre URL, dependências, responsáveis e critérios de aceite. A tabela mostra como responder “a auditoria inclui implementação?” nesta página e na proposta.
-
-| Pergunta do comprador | Onde esta página responde | Quem aprova e implementa | Como confirmar |
-|---|---|---|---|
-| A auditoria técnica inclui implementação? | `/pt-br/servicos/technical-seo/`: “Templates e responsabilidade pela implementação” e FAQ | A ADM descreve; o responsável do site aprova; ADM ou desenvolvedor implementa conforme a proposta | A auditoria não inclui implementação automaticamente; a proposta identifica diagnóstico, implementação, pareamento ou repasse, responsável e critério de validação |
-
-## Exemplo sintético de uma correção verificável
-
-**Demonstração sintética: não é um caso de cliente, alteração em produção, resultado medido nem evidência sobre um site real.**
-
-**Cenário hipotético:** uma resposta HTTP 200 declara como canonical uma URL de pré-visualização. Isso não é um resultado observado.
-
-```html
-<!-- Antes: canonical aponta para o ambiente de pré-visualização -->
-<link rel="canonical" href="https://preview.example.test/servicos/seo-tecnico/">
-
-<!-- Depois: exemplo de configuração para a URL pública pretendida -->
-<link rel="canonical" href="https://www.example.test/servicos/seo-tecnico/">
-```
-
-Os endereços são reservados para exemplos. Em 9 de outubro de 2026, uma verificação local dos trechos HTML desta página confirmou duas declarações canonical no conjunto antes/depois, uma em cada trecho. A versão “Antes” aponta para o host de pré-visualização; a versão “Depois” corresponde ao host e caminho fictícios esperados e não contém o host de pré-visualização.
-
-| Verificação local | Resultado no trecho de exemplo | Limite |
-|---|---|---|
-| Contagem de canonical | Uma declaração no “Antes” e uma no “Depois” | Contagem estática dos dois trechos HTML |
-| URL pretendida | O trecho “Depois” corresponde ao host e caminho fictícios esperados | Não confirma a canonical escolhida pelo Google |
-| Host de pré-visualização | Presente no “Antes”; ausente no “Depois” | Não houve requisição HTTP, rastreamento nem renderização de site |
-
-Essa verificação cobre somente os trechos HTML fictícios. Não testa HTTP 200, robots, Search Console, clientes ou produção. Em sites reais, confirme os sinais relacionados; uma tag correta não garante a canonical escolhida nem indexação.
-
-## Entregáveis e acompanhamento
-
-Confirme as entregas na proposta. Conforme o escopo, o trabalho pode incluir:
-
-- Referência inicial das URLs ou templates e evidências disponíveis.
-- Lista priorizada de problemas, impacto, ação, dependências e responsáveis.
-- Plano de mudança e validação ou repasse à equipe do cliente, com acessos e verificações pendentes.
-
-| Forma de trabalho | O que a proposta deve definir | Quem aceita ou verifica |
-|---|---|---|
-| Diagnóstico | URLs, evidências, prioridades e limites de acesso | ADM organiza; responsável do cliente confere a entrega com o escopo |
-| Pareamento ou implementação | Mudança, ambiente, implementador e critério de aceite | Cliente aprova; implementador verifica o resultado combinado |
-| Repasse | Recomendações, dependências, acessos e próximos passos | Equipe indicada pelo cliente implementa e verifica conforme os critérios |
-
-Crawler, Search Console, logs, analytics e resultados comerciais respondem a perguntas diferentes. A proposta deve indicar dados disponíveis e limites. O Google não exige arquivo ou marcação especial para a Pesquisa com IA e não garante rastreamento, indexação ou citação. <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" target="_blank" rel="noopener noreferrer">Leia a orientação do Google para a Pesquisa com IA</a>.
-
-## Acesso, escopo e valores
-
-O acesso depende do trabalho. A proposta deve definir URLs, acessos, controle do CMS ou repositório, aprovador da publicação e responsável pela verificação.
-
-| Item | Apresentação | O que considerar |
-|---|---|---|
-| Auditoria técnica | A opção “A Auditoria” é apresentada como **grátis e sem compromisso** | O escopo anunciado inclui rastreamento e análise de logs, relatório de Core Web Vitals por página, revisão de dados estruturados e indexação, lista priorizada com estimativas de esforço e roadmap de 90 dias |
-| Diagnóstico adicional ou implementação | Valor técnico não informado nesta página | URLs, templates e idiomas incluídos; diagnóstico ou implementação; acessos; dependências do desenvolvedor; validação e relatório combinados |
-| Desenvolvimento de conteúdo | Oferta separada: **4 artigos por mês; R$ 2.000/mês ou US$ 400/mês** | Esta oferta não é o preço de diagnóstico ou implementação de SEO técnico |
-
-Confirme escopo, valor e critérios de aceite antes de iniciar. A auditoria não implica implementação.
+Você aprova o plano e o preço antes de mexermos no site.
 
 ## Perguntas frequentes
 
-### A auditoria técnica inclui implementação?
+### Quanto custa uma auditoria de SEO técnico?
 
-Não necessariamente. A proposta deve dizer se inclui somente diagnóstico, implementação pela ADM, trabalho com seu desenvolvedor ou recomendações para a sua equipe aplicar. Confirme o responsável pela mudança e os critérios de validação antes do início.
+R$ 250, em pagamento único. O valor cobre o rastreamento completo, a análise de logs, o relatório de Core Web Vitals, a revisão de dados estruturados e indexação, a lista priorizada e o roteiro de 90 dias.
 
-### Alguém pode garantir que o Google indexará ou posicionará uma página?
+### Quanto tempo leva a auditoria?
 
-Não. Uma revisão técnica pode identificar questões dentro do escopo e verificar mudanças, mas ninguém pode garantir rastreamento, indexação, posição, citações em respostas de IA, tráfego ou receita. <a href="https://developers.google.com/search/docs/essentials/technical" target="_blank" rel="noopener noreferrer">Os requisitos do Google explicam a elegibilidade técnica, não uma garantia de inclusão</a>.
+Duas semanas. No fim, você recebe a lista de correções e o roteiro por escrito.
 
-### Que acesso é necessário?
+### A auditoria inclui as correções?
 
-Depende da tarefa. Um diagnóstico pode começar com URLs públicas e dados do Search Console que o cliente esteja autorizado a compartilhar. Uma implementação pode exigir acesso aprovado ao CMS, repositório, ambiente de testes ou servidor. Confirme os acessos necessários e quem os aprovará no escopo.
+A auditoria entrega o diagnóstico e o plano. Se quiser que a gente faça as correções, enviamos o preço por escrito antes de começar.
 
-### Como o planejamento de conteúdo entra no SEO técnico?
+### Vocês trabalham com meu desenvolvedor?
 
-Ele relaciona a pergunta do comprador à página responsável, ao briefing, à aprovação e à implementação. Também ajuda a identificar dependências técnicas e a evitar páginas duplicadas quando uma seção existente já pode responder à pergunta.
+Sim. Escrevemos cada correção para o seu desenvolvedor aplicar, respondemos às dúvidas e testamos o resultado com ele.
 
-### A ADM pode trabalhar com meu desenvolvedor ou outra agência?
+### Vocês também escrevem conteúdo?
 
-Isso depende do escopo e das responsabilidades combinadas. Antes de começar, defina quem é responsável pelo site, quem aprova as mudanças e se a ADM fará diagnóstico, apoio à implementação ou repasse de recomendações.
+Sim. O Conteúdo SEO traz quatro artigos por mês, a partir de R$ 750 por mês no contrato de 1 ano ou R$ 1.000 mês a mês. Você pode assinar nesta página.
 
-## Fale com a ADM
+## Conte qual página está travada
 
-Conte qual página ou problema investigar e quem aprova mudanças para confirmar o próximo passo e o escopo.
+Envie o endereço e o que você esperava ver no Google. Respondemos em até um dia útil.
 
-<a href="/pt-br/contato/">Converse com a ADM</a> · <a href="mailto:contato@AdvancedDigitalMarketingLTDA.com">contato@AdvancedDigitalMarketingLTDA.com</a>
+<a href="/pt-br/contato/?subject=Audit%20request">Começar com a auditoria</a>

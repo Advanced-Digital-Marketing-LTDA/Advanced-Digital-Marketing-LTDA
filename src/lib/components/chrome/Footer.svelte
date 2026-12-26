@@ -1,11 +1,18 @@
 <script lang="ts">
   import { page } from '$app/state'
-  import { JP } from '$lib/constants'
-  import { CHROME_COPY, homeSectionsForLocale, localeForPath, LOCALE_ROUTES } from '$lib/locale'
+  import { JP, PAGE_COPY } from '$lib/constants'
+  import { LEGAL_ROUTES } from '$lib/legal-routes'
+  import { CHROME_COPY, homeSectionsForLocale, localeForPath, LOCALE_ROUTES, navigationForLocale, SERVICES_INDEX_ROUTES } from '$lib/locale'
 
   let locale = $derived(localeForPath(page.url.pathname))
   let copy = $derived(CHROME_COPY[locale])
   let links = $derived(homeSectionsForLocale(locale).slice(0, 4))
+  let pages = $derived([
+    { to: SERVICES_INDEX_ROUTES[locale], label: copy.servicesAll },
+    ...navigationForLocale(locale).filter((link) => link.to !== LOCALE_ROUTES.home[locale]),
+    { to: LEGAL_ROUTES.terms[locale], label: PAGE_COPY[locale].contact.termsLink },
+    { to: LEGAL_ROUTES.privacy[locale], label: PAGE_COPY[locale].contact.privacyLink },
+  ])
 </script>
 
 <footer class="editorial-footer">
@@ -17,6 +24,7 @@
 
     <div class="editorial-footer__links">
       <ul>{#each links as link (link.to)}<li><a href={link.to}><span class="font-jp">{link.jp}</span>{link.label}</a></li>{/each}</ul>
+      <ul>{#each pages as link (link.to)}<li><a href={link.to}>{link.label}</a></li>{/each}</ul>
     </div>
 
     <div class="editorial-footer__cta">

@@ -1,6 +1,6 @@
 /**
- * Guards the USD ad-spend parser (src/lib/usd.ts): dot-decimal only, max two
- * decimals, no signs/exponents/commas, non-negative, and bounded by the shared
+ * Guards the USD ad-spend parser (src/lib/usd.ts): dot decimals, comma
+ * thousands, max two decimals, no signs/exponents, non-negative, and bounded by the shared
  * MAX_MONTHLY_AD_SPEND — the client-side twin of the server validator.
  */
 import { describe, expect, it } from 'vitest'
@@ -15,9 +15,13 @@ describe('parseUSDInput', () => {
     expect(parseUSDInput(' 500 ')).toBe(500)
   })
 
-  it('rejects comma separators (en-US uses dots)', () => {
-    expect(parseUSDInput('1,000')).toBeUndefined()
-    expect(parseUSDInput('1,000.50')).toBeUndefined()
+  it('accepts commas only as well-formed thousands groups', () => {
+    expect(parseUSDInput('5,000')).toBe(5000)
+    expect(parseUSDInput('1,000.50')).toBe(1000.5)
+    expect(parseUSDInput('1,000,000')).toBe(1_000_000)
+    for (const value of ['5,00', '50,0000', '1,00,000', ',500', '1,000,', '1000,000', '5.000,00']) {
+      expect(parseUSDInput(value), value).toBeUndefined()
+    }
   })
 
   it('rejects more than two decimals instead of silently rounding', () => {

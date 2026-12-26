@@ -25,8 +25,8 @@ This is a SvelteKit 2 / Svelte 5 site using TypeScript, Vite, and Tailwind CSS.
 
 **Tech stack:** Node 24 / npm 11, SvelteKit 2 + Svelte 5 (runes), TypeScript (strict), Vite 6, Tailwind CSS 3 + PostCSS/autoprefixer. Fonts: Fontsource (Archivo, JetBrains Mono, Overpass). Tests: Vitest + fast-check, Stryker for mutation testing. Deployment: Docker + Coolify (adapter-node) behind Bunny CDN.
 
-- `src/routes/` — public pages in English (`en`) and Brazilian Portuguese (`pt-BR`): home, `about/`, `contact/`, the `services/` index + `services/[slug]/` details (and `pt-br/servicos/` variants), plus the `checkout/complete/` return pages (en + pt-BR, both Stripe).
-- API routes run on the Node server: `api/checkout/stripe/` (both locales; packages in USD, website and app plans in the page currency), `api/contact/submit/`, `api/webhooks/*`, `api/health/`.
+- `src/routes/` — public pages in English (`en`) and Brazilian Portuguese (`pt-BR`): home, `pricing/` (the package builder; `pt-br/precos/`), `about/`, `contact/`, the `services/` index + `services/[slug]/` details (and `pt-br/servicos/` variants), plus the `checkout/complete/` return pages (en + pt-BR, both Stripe).
+- API routes run on the Node server: `api/checkout/stripe/` (both locales, charged in the page currency: USD on en, BRL on pt-BR), `api/contact/submit/`, `api/webhooks/*`, `api/health/`.
 - `src/lib/components/` contains reusable `chrome` (navigation and footer), `cyber` (visual effects), and `pages` components.
 - `src/lib/` contains locale logic, constants, client helpers, and tests.
 - `static/` contains public fonts and static assets; `src/lib/assets/` contains imported visual assets.

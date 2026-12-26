@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { SERVICES, type CatalogService, type CatalogServiceId } from '$lib/catalog'
-import { PricingError, authoritativeSubscriptionTotalUSD } from './pricing'
-import { computeUsdMonthlyQuote } from './stripe'
-
-/*
- * The shared quote pipeline (`buildQuote`) is exercised through its checkout
- * caller, `computeUsdMonthlyQuote` (Stripe bills USD on both locales).
- */
-
-const CATALOG = SERVICES as Record<CatalogServiceId, CatalogService>
+import fc from 'fast-check'
+import { CATALOG_SERVICE_IDS, MAX_MONTHLY_AD_SPEND, SERVICES, type CatalogService, type CatalogServiceId } from '$lib/catalog'
+import { LOCALES } from '$lib/locale'
+import { PLAN_TERMS, withEarlyCancel } from '$lib/plans'
+import { PricingError, matchesExpected, packageQuote, packageTotalForReference } from './pricing'
 
 /** Catalog clone with one service made inactive, for the inactive-path tests. */
 function catalogWithInactive(id: CatalogServiceId): Record<CatalogServiceId, CatalogService> {
@@ -20,93 +15,75 @@ const ADS_SPEND = {
   'meta-ads': { monthlyAdSpend: 3000 },
 }
 
-describe('computeUsdMonthlyQuote — totals', () => {
-  it('prices a single fixed service', () => {
-    const quote = computeUsdMonthlyQuote(['seo-content'], {}, 'pt-BR')
-    expect(quote.totalUSD).toBe(400)
-    expect(quote.items).toEqual([{ id: 'seo-content', name: 'Conteúdo SEO', monthlyUSD: 400 }])
+describe('packageQuote — totals', () => {
+  it.each([
+    { locale: 'en-US' as const, term: 'annual', total: 300 },
+    { locale: 'en-US' as const, term: 'monthly', total: 400 },
+    { locale: 'pt-BR' as const, term: 'annual', total: 750 },
+    { locale: 'pt-BR' as const, term: 'monthly', total: 1000 },
+  ])('prices SEO Content, Backlinks and GEO on $locale ($term) at $total each', ({ locale, term, total }) => {
+    for (const id of ['seo-content', 'backlinks', 'geo']) {
+      expect(packageQuote([id], {}, term, locale)).toMatchObject({ total, items: [{ id, amount: total }] })
+    }
   })
 
-  it('sums multiple fixed services', () => {
-    const quote = computeUsdMonthlyQuote(['seo-content', 'backlinks', 'conversion-tracking'], {}, 'pt-BR')
-    expect(quote.totalUSD).toBe(400 + 600 + 500)
-    expect(quote.items.map((item) => item.id)).toEqual(['seo-content', 'backlinks', 'conversion-tracking'])
+  it.each([
+    // 300 × 3 + 500 + max(5% of 10000, 100) + max(5% of 3000, 100)
+    { locale: 'en-US' as const, total: 300 * 3 + 500 + 500 + 150 },
+    // 750 × 3 + 1250 + max(5% of 10000, 250) + max(5% of 3000, 250)
+    { locale: 'pt-BR' as const, total: 750 * 3 + 1250 + 500 + 250 },
+  ])('sums every service on $locale', ({ locale, total }) => {
+    const quote = packageQuote(['seo-content', 'backlinks', 'geo', 'conversion-tracking', 'paid-search', 'meta-ads'], ADS_SPEND, 'annual', locale)
+    expect(quote.total).toBe(total)
   })
 
-  it('applies the ad-spend rule and sums everything (all services)', () => {
-    const quote = computeUsdMonthlyQuote(
-      ['seo-content', 'backlinks', 'conversion-tracking', 'paid-search', 'meta-ads'],
-      ADS_SPEND,
-      'pt-BR',
-    )
-    // 400 + 600 + 500 + max(10%×10000, 100) + max(10%×3000, 100)
-    expect(quote.totalUSD).toBe(400 + 600 + 500 + 1000 + 300)
-  })
-
-  it('charges the US$ 100 minimum for a low ad spend', () => {
-    const quote = computeUsdMonthlyQuote(['meta-ads'], { 'meta-ads': { monthlyAdSpend: 500 } }, 'pt-BR')
-    expect(quote.totalUSD).toBe(100)
-  })
-
-  it('rounds the total to cent precision', () => {
-    const quote = computeUsdMonthlyQuote(
-      ['paid-search'],
-      { 'paid-search': { monthlyAdSpend: 12345.67 } },
-      'pt-BR',
-    )
-    expect(quote.totalUSD).toBe(1234.57)
-  })
-
-  it('charges 10% above the minimum', () => {
-    const quote = computeUsdMonthlyQuote(['paid-search'], { 'paid-search': { monthlyAdSpend: 10000 } }, 'pt-BR')
-    expect(quote.totalUSD).toBe(1000)
+  it('rounds an ads fee to cents', () => {
+    expect(packageQuote(['paid-search'], { 'paid-search': { monthlyAdSpend: 12345.67 } }, 'annual', 'en-US').total).toBe(617.28)
   })
 })
 
-describe('computeUsdMonthlyQuote — reason and external_reference', () => {
-  it('builds a localized, human-readable reason', () => {
-    const quote = computeUsdMonthlyQuote(
-      ['conversion-tracking', 'seo-content'],
-      {},
-      'pt-BR',
-    )
-    expect(quote.reason).toBe('Conteúdo SEO + Rastreamento de Conversões')
+describe('packageQuote — reference and contract term', () => {
+  it('builds a deterministic reference in catalog order, with the term on the services sold on one', () => {
+    const scrambled = packageQuote(['meta-ads', 'seo-content', 'paid-search', 'backlinks', 'seo-content'], ADS_SPEND, 'monthly', 'pt-BR')
+    expect(scrambled.externalReference).toBe('package:seo-content:monthly+backlinks:monthly+paid-search+meta-ads')
+    expect(scrambled.items.map((item) => item.id)).toEqual(['seo-content', 'backlinks', 'paid-search', 'meta-ads'])
   })
 
-  it('uses English names for the en-US locale', () => {
-    const quote = computeUsdMonthlyQuote(['seo-content', 'backlinks'], {}, 'en-US')
-    expect(quote.reason).toBe('SEO Content + Backlinks')
+  it('states the term only for the services sold on one', () => {
+    const { contract } = packageQuote(['backlinks', 'conversion-tracking'], {}, 'annual', 'en-US')
+    expect(contract?.term).toBe('annual')
+    expect(contract?.notice).toContain('Backlinks')
+    expect(contract?.notice).not.toContain('Conversion Tracking')
+    // Only the 1-year term carries the early-cancellation rule to Stripe's page.
+    const rule = withEarlyCancel('en-US', 'annual', '')
+    expect(contract?.notice).toContain(rule)
+    expect(packageQuote(['backlinks'], {}, 'monthly', 'en-US').contract?.notice).not.toContain(rule)
+    expect(packageQuote(['conversion-tracking'], {}, 'annual', 'en-US').contract).toBeUndefined()
   })
 
-  it('builds a deterministic id-based external reference in catalog order', () => {
-    const scrambled = computeUsdMonthlyQuote(
-      ['meta-ads', 'seo-content', 'paid-search', 'conversion-tracking', 'backlinks'],
-      ADS_SPEND,
-      'pt-BR',
-    )
-    expect(scrambled.externalReference).toBe('seo-content+backlinks+conversion-tracking+paid-search+meta-ads')
-    expect(scrambled.reason).toBe(
-      'Conteúdo SEO + Backlinks + Rastreamento de Conversões + Gestão de Google Ads + Gestão de Meta Ads',
-    )
+  it('rejects a term the site does not sell', () => {
+    for (const term of [undefined, '', 'weekly', 'toString', 1, {}]) {
+      expect(() => packageQuote(['seo-content'], {}, term, 'en-US')).toThrowError(expect.objectContaining({ code: 'invalid_term' }))
+    }
   })
 })
 
-describe('computeUsdMonthlyQuote — validation', () => {
+describe('packageQuote — validation', () => {
   it('rejects an empty selection', () => {
-    expect(() => computeUsdMonthlyQuote([], {}, 'pt-BR')).toThrowError(
+    expect(() => packageQuote([], {}, 'annual', 'pt-BR')).toThrowError(
       expect.objectContaining({ code: 'no_services_selected' }),
     )
-    expect(() => computeUsdMonthlyQuote(undefined, {}, 'pt-BR')).toThrowError(
+    expect(() => packageQuote(undefined, {}, 'annual', 'pt-BR')).toThrowError(
       expect.objectContaining({ code: 'no_services_selected' }),
     )
-    expect(() => computeUsdMonthlyQuote('seo-content', {}, 'pt-BR')).toThrowError(
+    expect(() => packageQuote('seo-content', {}, 'annual', 'pt-BR')).toThrowError(
       expect.objectContaining({ code: 'no_services_selected' }),
     )
   })
 
   it('rejects unknown service ids', () => {
     for (const bad of [['nope'], ['seo-content', 'backlinks-evil'], ['seo-content', 42]]) {
-      expect(() => computeUsdMonthlyQuote(bad, {}, 'pt-BR')).toThrowError(
+      expect(() => packageQuote(bad, {}, 'annual', 'pt-BR')).toThrowError(
         expect.objectContaining({ code: 'invalid_service' }),
       )
     }
@@ -116,7 +93,7 @@ describe('computeUsdMonthlyQuote — validation', () => {
     // 'toString' / 'constructor' pass a prototype-chain `in` check but are not
     // catalog services — they must fail as invalid_service, not resolve.
     for (const bad of [['toString'], ['constructor'], ['seo-content', 'hasOwnProperty']]) {
-      expect(() => computeUsdMonthlyQuote(bad, {}, 'pt-BR')).toThrowError(
+      expect(() => packageQuote(bad, {}, 'annual', 'pt-BR')).toThrowError(
         expect.objectContaining({ code: 'invalid_service' }),
       )
     }
@@ -124,17 +101,17 @@ describe('computeUsdMonthlyQuote — validation', () => {
 
   it('rejects inactive services', () => {
     const inactiveCatalog = catalogWithInactive('conversion-tracking')
-    expect(() => computeUsdMonthlyQuote(['conversion-tracking'], {}, 'pt-BR', inactiveCatalog)).toThrowError(
+    expect(() => packageQuote(['conversion-tracking'], {}, 'annual', 'pt-BR', inactiveCatalog)).toThrowError(
       expect.objectContaining({ code: 'service_unavailable' }),
     )
   })
 
   it('rejects quote-only services', () => {
-    expect(() => computeUsdMonthlyQuote(['ai-automation'], {}, 'pt-BR')).toThrowError(
+    expect(() => packageQuote(['ai-automation'], {}, 'annual', 'pt-BR')).toThrowError(
       expect.objectContaining({ code: 'quote_only_service' }),
     )
     // A quote-only service alongside valid ones still fails.
-    expect(() => computeUsdMonthlyQuote(['seo-content', 'ai-automation'], {}, 'pt-BR')).toThrowError(
+    expect(() => packageQuote(['seo-content', 'ai-automation'], {}, 'annual', 'pt-BR')).toThrowError(
       expect.objectContaining({ code: 'quote_only_service' }),
     )
   })
@@ -151,25 +128,25 @@ describe('computeUsdMonthlyQuote — validation', () => {
       { 'paid-search': { monthlyAdSpend: 1_000_001 } },
     ]
     for (const config of badConfigs) {
-      expect(() => computeUsdMonthlyQuote(['paid-search'], config, 'pt-BR')).toThrowError(
+      expect(() => packageQuote(['paid-search'], config, 'annual', 'pt-BR')).toThrowError(
         expect.objectContaining({ code: 'invalid_ad_spend' }),
       )
     }
   })
 
   it('ignores configuration for services that are not selected', () => {
-    const quote = computeUsdMonthlyQuote(['seo-content'], { 'paid-search': { monthlyAdSpend: -5 } }, 'pt-BR')
-    expect(quote.totalUSD).toBe(400)
+    const quote = packageQuote(['seo-content'], { 'paid-search': { monthlyAdSpend: -5 } }, 'annual', 'pt-BR')
+    expect(quote.total).toBe(750)
   })
 
   it('accepts zero ad spend (minimum fee applies)', () => {
-    const quote = computeUsdMonthlyQuote(['meta-ads'], { 'meta-ads': { monthlyAdSpend: 0 } }, 'pt-BR')
-    expect(quote.totalUSD).toBe(100)
+    const quote = packageQuote(['meta-ads'], { 'meta-ads': { monthlyAdSpend: 0 } }, 'annual', 'pt-BR')
+    expect(quote.total).toBe(250)
   })
 
   it('throws PricingError instances with machine-readable codes', () => {
     try {
-      computeUsdMonthlyQuote(['nope'], {}, 'pt-BR')
+      packageQuote(['nope'], {}, 'annual', 'pt-BR')
       expect.unreachable('should have thrown')
     } catch (error) {
       expect(error).toBeInstanceOf(PricingError)
@@ -178,33 +155,49 @@ describe('computeUsdMonthlyQuote — validation', () => {
   })
 })
 
-describe('authoritativeSubscriptionTotalUSD — checkout binding', () => {
-  it('returns the exact monthly total for fixed-price packages', () => {
-    expect(authoritativeSubscriptionTotalUSD('seo-content')).toBe(400)
-    expect(authoritativeSubscriptionTotalUSD('seo-content+backlinks')).toBe(1000)
-    expect(authoritativeSubscriptionTotalUSD('seo-content+backlinks+conversion-tracking')).toBe(1500)
+describe('packageTotalForReference — checkout binding', () => {
+  const sellable = CATALOG_SERVICE_IDS.filter((id) => SERVICES[id].pricing.kind !== 'quote')
+  const adsIds = ['paid-search', 'meta-ads'] as const
+
+  it('recognizes every checkout packageQuote opens', () => {
+    fc.assert(
+      fc.property(
+        fc.uniqueArray(fc.constantFrom(...sellable), { minLength: 1 }),
+        fc.constantFrom(...PLAN_TERMS),
+        fc.constantFrom(...LOCALES),
+        fc.integer({ min: 0, max: MAX_MONTHLY_AD_SPEND }),
+        (ids, term, locale, monthlyAdSpend) => {
+          const config = Object.fromEntries(adsIds.map((id) => [id, { monthlyAdSpend }]))
+          const quote = packageQuote(ids, config, term, locale)
+          const expected = packageTotalForReference(quote.externalReference, locale)
+          expect(expected).not.toBeNull()
+          expect(expected!.isFloor).toBe(adsIds.some((id) => ids.includes(id)))
+          expect(matchesExpected(expected!, quote.total)).toBe(true)
+        },
+      ),
+    )
   })
 
-  it('returns the ad-spend floor for ads-spend packages', () => {
-    // The recorded amount can be higher (fee tracks the customer's spend);
-    // the floor is the minimum fee the server can ever create.
-    expect(authoritativeSubscriptionTotalUSD('paid-search')).toBe(100)
-    expect(authoritativeSubscriptionTotalUSD('meta-ads')).toBe(100)
-    expect(authoritativeSubscriptionTotalUSD('seo-content+paid-search')).toBe(500)
+  it('accepts only the exact amount unless an ads fee can raise it', () => {
+    expect(matchesExpected({ amount: 300, isFloor: false }, 301)).toBe(false)
+    expect(matchesExpected({ amount: 100, isFloor: true }, 101)).toBe(true)
+    expect(matchesExpected({ amount: 100, isFloor: true }, 99)).toBe(false)
   })
 
-  it('rejects references this server never creates', () => {
-    for (const reference of [
-      '',
-      'unknown-service',
-      'ai-automation', // quote-only — never subscribable
-      'seo-content+seo-content', // duplicated id
-      'backlinks+seo-content', // out of catalog order
-      'paid-search+seo-content', // out of catalog order
-      'constructor', // inherited Object.prototype key
-    ]) {
-      expect(authoritativeSubscriptionTotalUSD(reference)).toBeNull()
-    }
+  it.each([
+    '',
+    'package:',
+    'package:unknown-service',
+    'package:ai-automation',
+    'seo-content:annual',
+    'package:seo-content',
+    'package:seo-content:weekly',
+    'package:conversion-tracking:annual',
+    'package:seo-content:annual+backlinks:monthly',
+    'package:seo-content:annual+seo-content:annual',
+    'package:backlinks:annual+seo-content:annual',
+    'package:constructor',
+  ])('rejects %o, which this server never creates', (reference) => {
+    expect(packageTotalForReference(reference, 'en-US')).toBeNull()
   })
 })
-

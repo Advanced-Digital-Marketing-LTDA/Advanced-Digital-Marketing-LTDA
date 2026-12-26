@@ -23,12 +23,8 @@ describe('Portuguese technical SEO Markdown parsing', () => {
 
   it('renders the Portuguese source rather than using the English article', async () => {
     const module = await loadPortuguese(portugueseMarkdown)
-    expect(module.TECHNICAL_SEO_CONTENT_BY_LOCALE?.['pt-BR']).toMatchObject({
-      title: 'SEO técnico para investigar problemas e validar correções',
-      symptoms: { heading: 'Quando vale investigar SEO técnico' },
-      scopeHeading: 'O que pode fazer parte do escopo',
-      faqHeading: 'Perguntas frequentes',
-    })
+    expect(module.TECHNICAL_SEO_CONTENT_BY_LOCALE['pt-BR'].symptoms.heading).toBe('Problemas que resolvemos')
+    expect(module.TECHNICAL_SEO_CONTENT_BY_LOCALE['en-US'].symptoms.heading).toBe('Problems we fix')
   })
 
   it('renders identical Portuguese content with CRLF line endings', async () => {
@@ -41,10 +37,10 @@ describe('Portuguese technical SEO Markdown parsing', () => {
 
   it.each([
     { name: 'missing heading', source: portugueseMarkdown.replace(/^# [^\r\n]+\r?\n/, ''), error: 'page heading' },
-    { name: 'missing section', source: portugueseMarkdown.replace('## Quando vale investigar SEO técnico', '## Outra seção'), error: 'Quando vale investigar SEO técnico' },
-    { name: 'duplicate section', source: `${portugueseMarkdown}\n## Quando vale investigar SEO técnico\n\nRepetida.\n`, error: 'Quando vale investigar SEO técnico' },
-    { name: 'incomplete scope', source: portugueseMarkdown.replace(/^### Planejamento de conteúdo e topicalidade\r?\n/m, ''), error: 'scope or FAQ' },
-    { name: 'incomplete FAQ', source: portugueseMarkdown.replace(/^### Que acesso é necessário\?\r?\n/m, ''), error: 'scope or FAQ' },
+    { name: 'missing section', source: portugueseMarkdown.replace('## Problemas que resolvemos', '## Outra seção'), error: 'Problemas que resolvemos' },
+    { name: 'duplicate section', source: `${portugueseMarkdown}\n## Problemas que resolvemos\n\nRepetida.\n`, error: 'Problemas que resolvemos' },
+    { name: 'incomplete scope', source: portugueseMarkdown.replace(/^### Indexação e URLs canônicas\r?\n/m, ''), error: 'scope or FAQ' },
+    { name: 'incomplete FAQ', source: portugueseMarkdown.replace(/^### Quanto tempo leva a auditoria\?\r?\n/m, ''), error: 'scope or FAQ' },
   ])('rejects $name rather than silently falling back to English', async ({ source, error }) => {
     await expect(loadPortuguese(source.replace(/\r?\n/g, '\r\n'))).rejects.toThrow(error)
   })
@@ -77,22 +73,22 @@ describe('technical SEO Markdown parsing', () => {
     },
     {
       name: 'missing required section',
-      source: markdown.replace('## When technical SEO help is useful', '## Unrecognized section'),
-      error: "Technical SEO copy needs exactly one 'When technical SEO help is useful' section",
+      source: markdown.replace('## Problems we fix', '## Unrecognized section'),
+      error: "Technical SEO copy needs exactly one 'Problems we fix' section",
     },
     {
       name: 'duplicate required section',
-      source: `${markdown}\n## When technical SEO help is useful\n\nDuplicate section.\n`,
-      error: "Technical SEO copy needs exactly one 'When technical SEO help is useful' section",
+      source: `${markdown}\n## Problems we fix\n\nDuplicate section.\n`,
+      error: "Technical SEO copy needs exactly one 'Problems we fix' section",
     },
     {
       name: 'incomplete scope',
-      source: markdown.replace(/^### Content and topical planning\r?\n/m, ''),
+      source: markdown.replace(/^### Structured data\r?\n/m, ''),
       error: 'Technical SEO scope or FAQ sections are incomplete',
     },
     {
       name: 'incomplete FAQ',
-      source: markdown.replace(/^### Can ADM work with an in-house developer or an agency\?\r?\n/m, ''),
+      source: markdown.replace(/^### How long does the audit take\?\r?\n/m, ''),
       error: 'Technical SEO scope or FAQ sections are incomplete',
     },
   ])('rejects $name with CRLF', async ({ source, error }) => {

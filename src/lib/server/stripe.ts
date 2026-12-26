@@ -2,29 +2,19 @@
  * Stripe Checkout client for the site's checkout flows (both locales).
  *
  * The English and Portuguese pages get the same Stripe-hosted checkout.
- * Subscription packages are billed in USD on both; website and app plans are
- * billed in
- * the page's currency (USD or BRL). This module isolates all Stripe API access (raw REST — no
+ * Everything is billed in the page's currency (USD or BRL). This module isolates all Stripe API access (raw REST — no
  * SDK dependency):
  * create a Checkout Session, retrieve one for return-page verification, and
  * verify webhook signatures. Server-only: reads `STRIPE_SECRET_KEY` and
  * `STRIPE_WEBHOOK_SECRET` from the environment.
  *
- * USD amounts are derived server-side from the catalog at the 5:1 reference
- * rate (see `BRL_USD_REFERENCE_RATE`); plan amounts come from their
- * own per-currency table (`src/lib/plans.ts`) — a browser-supplied amount is never accepted.
+ * Amounts are derived server-side: packages from the catalog
+ * (`src/lib/catalog.ts`), plans from their own table (`src/lib/plans.ts`) — a
+ * browser-supplied amount is never accepted.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import {
-  BRL_USD_REFERENCE_RATE,
-  SERVICES,
-  adSpendFeeUSD,
-  type CatalogService,
-  type CatalogServiceId,
-} from '$lib/catalog'
 import type { Locale } from '$lib/locale'
-import type { CheckoutCurrency } from '$lib/plans'
-import { PricingError, buildQuote, monthlyAdSpendOf } from './pricing.ts'
+import type { CheckoutCurrency, PlanTerm } from '$lib/plans'
 
 export const STRIPE_API = 'https://api.stripe.com'
 export const STRIPE_REQUEST_TIMEOUT_MS = 15_000
@@ -82,16 +72,21 @@ export type StripeLineItem = {
   quantity: number
 }
 
+/** The language Stripe shows its hosted page in, per page locale. */
+const STRIPE_LOCALES: Record<Locale, string> = { 'en-US': 'en', 'pt-BR': 'pt-BR' }
+
 export type CreateCheckoutSessionInput = {
+  locale: Locale
   currency: CheckoutCurrency
   lineItems: StripeLineItem[]
   externalReference: string
   successUrl: string
   cancelUrl: string
-  customerEmail: string
   idempotencyKey: string
   /** Text Stripe shows next to the pay button, e.g. the contract term. */
   submitMessage?: string
+  /** Contract term of a service package, saved on the subscription. */
+  term?: PlanTerm
 }
 
 export type StripeSessionCreated = { id: string; checkoutUrl: string }
@@ -100,6 +95,7 @@ export type CheckoutSessionStatus = {
   id: string
   status: string | null
   paymentStatus: string | null
+  /** The address the buyer typed on Stripe's page; null until they do. */
   customerEmail: string | null
   amountTotal: number | null
   currency: string | null
@@ -124,11 +120,12 @@ function lineItemParams(items: StripeLineItem[], currency: CheckoutCurrency): UR
 function sessionParams(input: CreateCheckoutSessionInput): URLSearchParams {
   const params = lineItemParams(input.lineItems, input.currency)
   params.set('mode', 'subscription')
+  params.set('locale', STRIPE_LOCALES[input.locale])
   params.set('success_url', input.successUrl)
   params.set('cancel_url', input.cancelUrl)
   params.set('client_reference_id', input.externalReference)
-  if (input.customerEmail) params.set('customer_email', input.customerEmail)
   if (input.submitMessage) params.set('custom_text[submit][message]', input.submitMessage)
+  if (input.term) params.set('subscription_data[metadata][term]', input.term)
   return params
 }
 
@@ -200,6 +197,12 @@ export async function createCheckoutSession(input: CreateCheckoutSessionInput): 
   return { id, checkoutUrl: url }
 }
 
+/** The email in a session's `customer_details`; null while the buyer has not entered one. */
+function collectedEmail(details: unknown): string | null {
+  if (typeof details !== 'object' || details === null || !('email' in details)) return null
+  return typeof details.email === 'string' ? details.email : null
+}
+
 /** Fetches a Checkout Session and returns a sanitized subset; undefined on 404. */
 export async function getCheckoutSession(sessionId: string): Promise<CheckoutSessionStatus | undefined> {
   const response = await stripeRequest(
@@ -223,55 +226,10 @@ export async function getCheckoutSession(sessionId: string): Promise<CheckoutSes
     id: r.id,
     status: typeof r.status === 'string' ? r.status : null,
     paymentStatus: typeof r.payment_status === 'string' ? r.payment_status : null,
-    customerEmail: typeof r.customer_email === 'string' ? r.customer_email : null,
+    customerEmail: collectedEmail(r.customer_details),
     amountTotal: typeof r.amount_total === 'number' ? r.amount_total / 100 : null,
     currency: typeof r.currency === 'string' ? r.currency : null,
     clientReferenceId: typeof r.client_reference_id === 'string' ? r.client_reference_id : null,
-  }
-}
-
-/**
- * USD subscription quote (Stripe checkout, both locales). Uses the shared
- * quote pipeline's validation and error codes; amounts are derived from the
- * catalog at the 5:1 reference rate or the stored USD reference. Never trusts
- * the browser.
- */
-export type UsdLineItem = { id: CatalogServiceId; name: string; monthlyUSD: number }
-
-export type UsdPriceQuote = {
-  items: UsdLineItem[]
-  totalUSD: number
-  reason: string
-  externalReference: string
-}
-
-/**
- * Computes the authoritative USD monthly quote for the Stripe checkout (both
- * locales; `locale` only picks the item names). Runs the shared quote pipeline
- * (buildQuote — validation, ordering, deduplication, zero-total guard,
- * rounding and the externalReference contract) with a USD amount resolver: stored USD references or the 5:1
- * BRL conversion for fixed services, the US$ fee for ads-spend services.
- */
-export function computeUsdMonthlyQuote(
-  serviceIds: unknown,
-  config: unknown,
-  locale: Locale,
-  catalog: Record<CatalogServiceId, CatalogService> = SERVICES,
-): UsdPriceQuote {
-  const quote = buildQuote(serviceIds, config, locale, catalog, (id, service, rawConfig) => {
-    if (service.pricing.kind === 'fixed') {
-      const usd = service.pricing.monthlyUSD ?? service.pricing.monthlyBRL / BRL_USD_REFERENCE_RATE
-      return Math.round(usd * 100) / 100
-    }
-    if (service.pricing.kind === 'ads-spend') return adSpendFeeUSD(monthlyAdSpendOf(rawConfig, id))
-    // quote-only services never reach this point (rejected in buildQuote).
-    throw new PricingError('quote_only_service', `Service is quote-only: ${id}`)
-  })
-  return {
-    items: quote.items.map((item) => ({ id: item.id, name: item.name, monthlyUSD: item.amount })),
-    totalUSD: quote.total,
-    reason: quote.reason,
-    externalReference: quote.externalReference,
   }
 }
 

@@ -6,17 +6,19 @@ export const SITE_ORIGIN = 'https://advanceddigitalmarketingltda.com'
 export const LOCALES = ['en-US', 'pt-BR'] as const
 export type Locale = (typeof LOCALES)[number]
 
-export const PAGE_IDS = ['home', 'about', 'contact'] as const
+export const PAGE_IDS = ['home', 'pricing', 'about', 'contact'] as const
 export type PageId = (typeof PAGE_IDS)[number]
 
 export const LOCALE_ROUTES: Record<PageId, Record<Locale, string>> = {
   home: { 'en-US': '/', 'pt-BR': '/pt-br/' },
+  pricing: { 'en-US': '/pricing/', 'pt-BR': '/pt-br/precos/' },
   about: { 'en-US': '/about/', 'pt-BR': '/pt-br/sobre/' },
   contact: { 'en-US': '/contact/', 'pt-BR': '/pt-br/contato/' },
 }
 
 export const PAGE_JP: Record<PageId, string> = {
   home: '先進デジタルマーケティング',
+  pricing: '料金',
   about: '運営者',
   contact: '連絡',
 }
@@ -26,6 +28,10 @@ export const PAGE_META: Record<Locale, Record<PageId, { title: string; descripti
     home: {
       title: 'Advanced Digital Marketing LTDA | SEO and GEO engineering',
       description: 'SEO, GEO, paid search, and web engineering for US businesses from São Paulo.',
+    },
+    pricing: {
+      title: 'Pricing: SEO, GEO and Ads | Advanced Digital Marketing LTDA',
+      description: 'Compare monthly prices for SEO content, backlinks, GEO, conversion tracking and ads management. Pick your services, see the total and pay with Stripe.',
     },
     about: {
       title: 'About Andrew Philip Weilbacher | Advanced Digital Marketing LTDA',
@@ -40,6 +46,10 @@ export const PAGE_META: Record<Locale, Record<PageId, { title: string; descripti
     home: {
       title: 'Advanced Digital Marketing LTDA | SEO local e visibilidade em respostas de IA',
       description: 'Engenharia de busca para empresas brasileiras que precisam ser encontradas no Google, no Maps e nas respostas de IA.',
+    },
+    pricing: {
+      title: 'Preços de SEO, GEO e Ads | Advanced Digital Marketing LTDA',
+      description: 'Veja os preços mensais de conteúdo SEO, backlinks, GEO, rastreamento de conversões e gestão de anúncios. Monte seu pacote, veja o total e pague no Stripe.',
     },
     about: {
       title: 'Sobre Andrew Philip Weilbacher | Engenharia de busca em São Paulo',
@@ -69,7 +79,7 @@ export const CHROME_COPY: Record<Locale, {
   languageLabel: string
 }> = {
   'en-US': {
-    navigation: { home: 'Home', about: 'About', contact: 'Contact' },
+    navigation: { home: 'Home', pricing: 'Pricing', about: 'About', contact: 'Contact' },
     services: 'Services',
     servicesAll: 'All services',
     navigationLabel: 'Primary navigation',
@@ -85,7 +95,7 @@ export const CHROME_COPY: Record<Locale, {
     languageLabel: 'Language',
   },
   'pt-BR': {
-    navigation: { home: 'Início', about: 'Sobre', contact: 'Contato' },
+    navigation: { home: 'Início', pricing: 'Preços', about: 'Sobre', contact: 'Contato' },
     services: 'Serviços',
     servicesAll: 'Todos os serviços',
     navigationLabel: 'Navegação principal',
@@ -165,7 +175,6 @@ export const BLOG_INDEX_COPY = {
     title: L('Ideas for the answer engines.', 'Ideias para os mecanismos de resposta.'),
     intro: L('Working notes on search, AI visibility, paid media, and the systems that turn attention into demand.', 'Notas sobre busca, visibilidade em IA, mídia paga e sistemas digitais.'),
     review: L('Review', 'Avaliação'), read: L('Read the review', 'Leia a avaliação'), guide: L('Read the guide', 'Leia o guia'), guideLabel: L('Guide', 'Guia'),
-    more: L('', 'Mais artigos estão disponíveis em inglês no blog.'),
   }
 
 export const BLOG_ARTICLE_COPY = {
@@ -280,6 +289,13 @@ export function languageSwitcherPath(pathname: string, locale: Locale, now = new
   const destination = localizedPath(pathname, locale, now)
   const known = destination !== undefined || LOCALES.some((availableLocale) => localizedPath(pathname, availableLocale, now) !== undefined)
   return known ? destination : LOCALE_ROUTES.home[locale]
+}
+
+/** The query a language switch keeps: the service ticked by the Pricing address. */
+export function languageSwitchQuery(url: URL): string {
+  if (pageForPath(url.pathname) !== 'pricing') return ''
+  const preselect = url.searchParams.get('preselect')
+  return preselect === null ? '' : `?${new URLSearchParams({ preselect })}`
 }
 
 export function absoluteUrl(pathname: string) {

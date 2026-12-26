@@ -1,12 +1,11 @@
 <script lang="ts">
   import { getContext, onMount } from 'svelte'
-  import { page } from '$app/state'
   import { JP } from '$lib/constants'
   import { SITE_MOTION, type SiteMotion } from '$lib/client/site-motion'
   import { setupReveals } from '$lib/client/reveal'
-  import { resolveServicePreselect, SERVICE_CONTENT, SERVICE_SUBSCRIPTIONS, type ServiceId } from '$lib/services'
+  import { isPackagePage, SERVICE_CONTENT, type ServiceId } from '$lib/services'
   import ServiceOptions from './ServiceOptions.svelte'
-  import SubscribeSection from './SubscribeSection.svelte'
+  import PackageCta from './PackageCta.svelte'
   import PlanPricing from './PlanPricing.svelte'
   import GeoServiceDetail from './GeoServiceDetail.svelte'
   import { LOCALE_ROUTES, type Locale } from '$lib/locale'
@@ -19,12 +18,6 @@
   // channel); option cards that have a pricing section keep scrolling to it.
   let contactRoute = $derived(LOCALE_ROUTES.contact[locale])
   const motion = getContext<SiteMotion>(SITE_MOTION)
-
-  // The Technical SEO option CTAs carry ?preselect=<catalog-id>#subscribe so
-  // the configurator seeds ONLY the clicked option instead of the whole
-  // service default set (clicking Content Development must not also preselect
-  // Backlinks). Unknown/unsafe values fall back to the service default.
-  let preselect = $derived(resolveServicePreselect(service, page.url.searchParams.get('preselect')))
 
   onMount(() => {
     motion.registerHero()
@@ -60,11 +53,11 @@
     <GeoServiceDetail contactRoute={contactRoute} />
   {/if}
 
-  {#if SERVICE_SUBSCRIPTIONS[service].length > 0}
-    <SubscribeSection locale={locale} preselect={preselect} />
+  {#if isPackagePage(service)}
+    <PackageCta {locale} {service} />
   {/if}
 
   <section id="process"><div class="kanji" style="right:-5vw;bottom:-14%" aria-hidden="true">工程</div><div class="sec-inner"><span class="sec-jp rise">{content.processLabel}<span class="font-jp">プロセス</span></span><h2 class="shear">{#each words(content.processHeading) as word, i}<span class="w">{word}{i < words(content.processHeading).length - 1 ? ' ' : ''}</span>{/each}</h2><div class="steps">{#each content.steps as step (step.title)}<div class="step rise"><div class="step-in"><span class="step-jp font-jp">{step.jp}</span><span class="step-en">{step.title}</span><p>{step.text}</p></div></div>{/each}</div><div class="proc-cta rise"><a class="btn btn-solid" href={contactRoute}>{content.auditCta}</a></div></div></section>
 
-  <section class="contact" id="contact"><div class="kanji" style="right:-5vw;bottom:-16%" aria-hidden="true">連絡</div><div class="sec-inner"><span class="sec-jp rise" style="color:var(--ink)">{content.contactLabel}<span class="font-jp">連絡</span></span><h2 class="shear">{#each words(content.contactHeading) as word, i}<span class="w">{word}{i < words(content.contactHeading).length - 1 ? ' ' : ''}</span>{/each}</h2><p class="c-sub rise">{content.contactSub}</p><a class="cta-hanko rise" href={contactRoute}><span class="seal font-jp">{JP.seal}</span><span class="txt">{content.bookCall}</span></a><a class="c-mail rise" href={contactRoute}><span>{content.bookCall}</span></a></div></section>
+  <section class="contact" id="contact"><div class="kanji" style="right:-5vw;bottom:-16%" aria-hidden="true">連絡</div><div class="sec-inner"><span class="sec-jp rise" style="color:var(--ink)">{content.contactLabel}<span class="font-jp">連絡</span></span><h2 class="shear">{#each words(content.contactHeading) as word, i}<span class="w">{word}{i < words(content.contactHeading).length - 1 ? ' ' : ''}</span>{/each}</h2><p class="c-sub rise">{content.contactSub}</p><a class="cta-hanko rise" href={contactRoute}><span class="seal font-jp">{JP.seal}</span><span class="txt">{content.bookCall}</span></a></div></section>
 </div>

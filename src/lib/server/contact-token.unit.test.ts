@@ -1,9 +1,12 @@
 import { createHmac } from 'node:crypto'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import fc from 'fast-check'
+import { CONTACT_MESSAGE_MAX_LENGTH } from '$lib/contact-message'
 import {
   CONTACT_TOKEN_TTL_SECONDS,
   CONTACT_TOKEN_VERSION,
   createContactToken,
+  isValidMessage,
   readContactTokenSecret,
   verifyContactToken,
 } from './contact-token'
@@ -245,5 +248,61 @@ describe('SMS opt-in in the token (v3)', () => {
     vi.stubEnv('CONTACT_FORM_TOKEN_SECRET', SECRET)
     const token = encodeSigned([3, 'a@example.com', 'A', 'en-US', NOW_SECONDS, NOW_SECONDS + 60, '', phone, marketing, transactional])
     expect(verifyContactToken(token, NOW)).toEqual({ status: 'invalid' })
+  })
+})
+
+describe('message in the token (v4)', () => {
+  beforeEach(() => vi.stubEnv('CONTACT_FORM_TOKEN_SECRET', SECRET))
+  afterEach(() => vi.unstubAllEnvs())
+
+  const base = { email: 'a@example.com', name: 'A', locale: 'en-US' } as const
+  const signed = (parts: unknown[]) => {
+    const encoded = Buffer.from(JSON.stringify(parts), 'utf8').toString('base64url')
+    return `${encoded}.${createHmac('sha256', SECRET).update(encoded).digest('hex')}`
+  }
+
+  it('carries any valid message through signing and verification unchanged', () => {
+    fc.assert(
+      fc.property(fc.string({ unit: 'grapheme', minLength: 1, maxLength: 200 }), (text) => {
+        fc.pre(isValidMessage(text))
+        const result = verifyContactToken(createContactToken({ ...base, message: text }, NOW, SECRET).token, NOW)
+        expect(result.status === 'verified' && result.payload.message).toBe(text)
+      }),
+    )
+  })
+
+  it('still verifies a v3 link sent before the message existed', () => {
+    const token = signed([3, 'a@example.com', 'A', 'en-US', NOW_SECONDS, NOW_SECONDS + 60, 'Audit', '+15552345678', true, false])
+    expect(verifyContactToken(token, NOW)).toMatchObject({
+      status: 'verified',
+      payload: { subject: 'Audit', sms: { phone: '+15552345678', marketing: true, transactional: false } },
+    })
+  })
+
+  it.each([
+    ['too long', 'x'.repeat(CONTACT_MESSAGE_MAX_LENGTH + 1)],
+    ['with a control character', 'a\u0000b'],
+    ['that is not text', 5],
+    ['that is missing', undefined],
+  ])('rejects a signed v4 token whose message is %s', (_label, message) => {
+    const parts = [4, 'a@example.com', 'A', 'en-US', NOW_SECONDS, NOW_SECONDS + 60, '', '', false, false]
+    expect(verifyContactToken(signed(message === undefined ? parts : [...parts, message]), NOW)).toEqual({ status: 'invalid' })
+  })
+
+  it('rejects a signed v4 token whose SMS fields are inconsistent', () => {
+    const parts = [4, 'a@example.com', 'A', 'en-US', NOW_SECONDS, NOW_SECONDS + 60, '', '', true, false, '']
+    expect(verifyContactToken(signed(parts), NOW)).toEqual({ status: 'invalid' })
+  })
+})
+
+describe('isValidMessage', () => {
+  it('allows line breaks and tabs, up to the limit', () => {
+    expect(isValidMessage('Hello\n\n\tthere')).toBe(true)
+    expect(isValidMessage('x'.repeat(CONTACT_MESSAGE_MAX_LENGTH))).toBe(true)
+  })
+
+  it('rejects longer text and other control characters', () => {
+    expect(isValidMessage('x'.repeat(CONTACT_MESSAGE_MAX_LENGTH + 1))).toBe(false)
+    for (const value of ['\r', '\u0000', '\u001b[31m', '\u007f']) expect(isValidMessage(`a${value}`)).toBe(false)
   })
 })

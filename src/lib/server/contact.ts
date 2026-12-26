@@ -64,6 +64,8 @@ export type ContactSubmitInput = {
   subject?: string
   /** SMS opt-in: present only when the visitor ticked an SMS box and gave a number. */
   sms?: ContactSmsOptIn
+  /** What the visitor wrote in the message box (optional). */
+  message?: string
 }
 
 export type ContactSubmitResult = {
@@ -165,29 +167,30 @@ function ownerNotificationSubject(name: string, email: string, locale: Locale): 
     : `New verified contact: ${name} <${email}>`
 }
 
-function ownerNotificationText(
-  name: string,
-  email: string,
-  issuedAt: number,
-  locale: Locale,
-  subject: string | undefined,
-  sms: ContactSmsOptIn | undefined,
-): string {
+function ownerNotificationText(contact: VerifiedContact): string {
+  const { name, email, locale } = contact
   const next =
     locale === 'pt-BR'
       ? 'Responda a este contato pelo e-mail acima em até um dia útil.'
       : 'Reply to this contact at the address above within one business day.'
   return `Name: ${name}
 Email: ${email}
-${consentRecord(issuedAt, locale, subject, sms)}
+${consentRecord(contact)}
 
 ${next}
 
 — advanceddigitalmarketingltda.com/contact`
 }
 
-/** Subject, contact consent, SMS consents and locale: shared by the owner email and the CRM note. */
-function consentRecord(issuedAt: number, locale: Locale, subject: string | undefined, sms: ContactSmsOptIn | undefined): string {
+/** The visitor's message, quoted so its lines cannot pass for the record above them. */
+function messageLines(message: string | undefined): string {
+  if (!message) return ''
+  const quoted = message.split('\n').map((line) => `> ${line}`).join('\n')
+  return `\nMessage:\n${quoted}`
+}
+
+/** Subject, contact consent, SMS consents, locale and message: shared by the owner email and the CRM note. */
+function consentRecord({ issuedAt, locale, subject, sms, message }: VerifiedContact): string {
   const when = new Date(issuedAt * 1000).toISOString()
   const consent =
     locale === 'pt-BR'
@@ -196,12 +199,12 @@ function consentRecord(issuedAt: number, locale: Locale, subject: string | undef
   const subjectLine = subject ? `Subject: ${subject}\n` : ''
   return `${subjectLine}${consent} at: ${when} (UTC)
 ${smsConsentLines(sms, when)}
-Locale: ${locale}`
+Locale: ${locale}${messageLines(message)}`
 }
 
 /** The consent record as HTML paragraphs for the Frappe CRM note (Text Editor field). */
-function crmNoteHtml(issuedAt: number, locale: Locale, subject: string | undefined, sms: ContactSmsOptIn | undefined): string {
-  return consentRecord(issuedAt, locale, subject, sms)
+function crmNoteHtml(contact: VerifiedContact): string {
+  return consentRecord(contact)
     .split('\n')
     .map((line) => `<p>${escapeHtml(line)}</p>`)
     .join('')
@@ -230,6 +233,7 @@ export async function submitContactRequest(input: ContactSubmitInput): Promise<C
     locale: input.locale,
     ...(input.subject ? { subject: input.subject } : {}),
     ...(input.sms ? { sms: input.sms } : {}),
+    ...(input.message ? { message: input.message } : {}),
   })
   const url = contactVerificationUrl(token, input.locale)
   await sendProtonMailMessage({
@@ -313,6 +317,7 @@ type VerifiedContact = {
   issuedAt: number
   subject: string | undefined
   sms: ContactSmsOptIn | undefined
+  message: string | undefined
 }
 
 /**
@@ -345,7 +350,7 @@ async function deliverToCrm(progress: DeliveryProgress, input: VerifiedContact):
   await addFrappeLeadNote({
     leadName: progress.leadName,
     title: 'Website contact form consent',
-    contentHtml: crmNoteHtml(input.issuedAt, input.locale, input.subject, input.sms),
+    contentHtml: crmNoteHtml(input),
   })
   progress.noted = true
 }
@@ -357,7 +362,7 @@ async function deliverOwnerEmail(progress: DeliveryProgress, input: VerifiedCont
     toEmail: contactOwnerEmail(),
     toName: 'Advanced Digital Marketing',
     subject: ownerNotificationSubject(input.name, input.email, input.locale),
-    textPart: ownerNotificationText(input.name, input.email, input.issuedAt, input.locale, input.subject, input.sms),
+    textPart: ownerNotificationText(input),
     // The owner's normal Reply action must reach the verified lead, not
     // bounce back to the site's own inbox (sender) address.
     replyToEmail: input.email,
@@ -414,13 +419,13 @@ export async function verifyContactRequest(token: string, now: number = Date.now
     if (result.status === 'unconfigured') return { status: 'unconfigured' }
     return { status: 'invalid' }
   }
-  const { name, email, locale, issuedAt, expiresAt, subject, sms } = result.payload
+  const { name, email, locale, issuedAt, expiresAt, subject, sms, message } = result.payload
 
   const hash = createHash('sha256').update(token).digest('hex')
   let notification = inFlightNotifications.get(hash)
   if (notification === undefined) {
     if (markProcessed(token, expiresAt * 1000, now)) {
-      notification = deliverOwnerNotification({ token, name, email, locale, issuedAt, subject, sms })
+      notification = deliverOwnerNotification({ token, name, email, locale, issuedAt, subject, sms, message })
       inFlightNotifications.set(hash, notification)
       // Clear the in-flight entry on BOTH outcomes (success and failure) so a
       // later replay hits the processed-set dedupe on success or retries on

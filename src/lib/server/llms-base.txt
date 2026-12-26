@@ -7,6 +7,7 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 ## Company
 
 - [Home](https://advanceddigitalmarketingltda.com/): SEO, GEO, paid search and web engineering for US businesses, run from São Paulo.
+- [Pricing](https://advanceddigitalmarketingltda.com/pricing/): Monthly prices for SEO content, backlinks, GEO, conversion tracking and ads management.
 - [About](https://advanceddigitalmarketingltda.com/about/): Andrew Weilbacher, founder and lead engineer of Advanced Digital Marketing LTDA.
 - [Contact](https://advanceddigitalmarketingltda.com/contact/): Get in touch about SEO, GEO, paid media or web engineering.
 - [Terms of Service](https://advanceddigitalmarketingltda.com/terms/): Terms for the site, the contact form and the SMS program.
@@ -34,6 +35,7 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 ## Português (pt-BR)
 
 - [Início](https://advanceddigitalmarketingltda.com/pt-br/): Engenharia de busca para empresas brasileiras que precisam ser encontradas no Google, no Maps e nas respostas de IA.
+- [Preços](https://advanceddigitalmarketingltda.com/pt-br/precos/): Preços mensais de conteúdo SEO, backlinks, GEO, rastreamento de conversões e gestão de anúncios.
 - [Sobre](https://advanceddigitalmarketingltda.com/pt-br/sobre/): Andrew Weilbacher, fundador e responsável pela Advanced Digital Marketing LTDA, atua com SEO técnico, GEO, desenvolvimento web e mídia paga.
 - [Contato](https://advanceddigitalmarketingltda.com/pt-br/contato/): Converse sobre como fazer sua empresa aparecer no Google, no Maps e nas respostas de IA.
 - [Termos de Serviço](https://advanceddigitalmarketingltda.com/pt-br/termos/): Termos do site, do formulário de contato e do programa de SMS.

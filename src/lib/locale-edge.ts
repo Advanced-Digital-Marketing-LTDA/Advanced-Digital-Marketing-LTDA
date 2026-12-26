@@ -13,6 +13,8 @@ import { decideLocaleRequest } from './locale.ts'
 /** Same path set the Netlify edge function used (config.path). */
 export const LOCALE_EDGE_PATHS = [
   '/',
+  '/pricing',
+  '/pricing/',
   '/about',
   '/about/',
   '/contact',
@@ -20,6 +22,8 @@ export const LOCALE_EDGE_PATHS = [
   '/services',
   '/services/',
   '/services/*',
+  '/pt-br/precos',
+  '/pt-br/precos/',
   '/pt-br/servicos',
   '/pt-br/servicos/',
   '/pt-br/servicos/*',

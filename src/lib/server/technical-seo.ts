@@ -18,13 +18,12 @@ function sections(source: string, depth: 2 | 3): { intro: string; items: (CopySe
 }
 
 const SECTION_NAMES = {
-  symptoms: L('When technical SEO help is useful', 'Quando vale investigar SEO técnico'),
-  scope: L('What a scoped engagement can cover', 'O que pode fazer parte do escopo'),
-  example: L('A synthetic example of an inspectable fix', 'Exemplo sintético de uma correção verificável'),
-  deliverables: L('Prioritized deliverables and reporting', 'Entregáveis e acompanhamento'),
-  access: L('Access, scope, and fees', 'Acesso, escopo e valores'),
+  symptoms: L('Problems we fix', 'Problemas que resolvemos'),
+  scope: L('What the audit covers', 'O que a auditoria cobre'),
+  deliverables: L('What you receive', 'O que você recebe'),
+  access: L('What we need from you', 'O que precisamos de você'),
   faqs: L('Frequently asked questions', 'Perguntas frequentes'),
-  contact: L('Contact ADM', 'Fale com a ADM'),
+  contact: L('Tell us which page is stuck', 'Conte qual página está travada'),
 }
 
 type SectionNames = { [K in keyof typeof SECTION_NAMES]: string }
@@ -58,7 +57,6 @@ function parseTechnicalSeo(source: string, locale: Locale): TechnicalSeoContent 
     symptoms: publicCopy(names.symptoms),
     scopeHeading: scope.heading,
     scope: scopeItems.map(({ heading, html }) => ({ heading, html })),
-    example: publicCopy(names.example),
     deliverables: publicCopy(names.deliverables),
     access: publicCopy(names.access),
     faqHeading: faqs.heading,

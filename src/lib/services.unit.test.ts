@@ -1,35 +1,36 @@
 /**
  * Guards the option-CTA anchor invariant: one-time and free options must never
- * default into the recurring subscription checkout (#subscribe) or inherit a
+ * default into the recurring package builder (Pricing) or inherit a
  * pricing section that does not contain them (#builds for the one-time web
  * audits) — they resolve to the contact form (with the option's
  * subject when it has one).
  *
- * The resolution uses the same `resolveOptionCtaHref` that `ServicePage.svelte`
+ * The resolution uses the same `resolveOptionCtaHref` that `ServiceOptions.svelte`
  * renders with, so the test guards the real click destination — never the raw
  * data field.
  */
-import { describe, expect, it } from 'vitest'
-import { resolveOptionCtaHref, resolveServicePreselect, SERVICE_CONTENT } from './services'
+import { describe, expect, it, vi } from 'vitest'
+import { CATALOG_SERVICE_IDS, SERVICES, isSubscribable } from './catalog'
+import { preselectedServices, resolveOptionCtaHref, SERVICE_CONTENT } from './services'
 
 const CONTACT_ROUTE = '/contact/'
+const ROUTES = { contact: CONTACT_ROUTE, pricing: '/pricing/' }
 
-describe('service subscription preselection', () => {
-  it.each([
-    { service: 'paid-search' as const, requested: 'meta-ads', expected: ['paid-search'] },
-    { service: 'technical-seo' as const, requested: 'meta-ads', expected: ['seo-content', 'backlinks'] },
-    { service: 'web-development' as const, requested: 'seo-content', expected: [] },
-  ])('rejects $requested on the $service page', ({ service, requested, expected }) => {
-    expect(resolveServicePreselect(service, requested)).toEqual(expected)
+describe('services ticked from the Pricing address', () => {
+  it('ticks exactly the service named, for every service on sale', () => {
+    const onSale = CATALOG_SERVICE_IDS.filter((id) => isSubscribable(SERVICES[id]))
+    expect(onSale.length).toBeGreaterThan(0)
+    for (const id of onSale) expect(preselectedServices(id)).toEqual([id])
   })
 
-  it.each([
-    { service: 'technical-seo' as const, requested: 'seo-content' },
-    { service: 'technical-seo' as const, requested: 'backlinks' },
-    { service: 'paid-search' as const, requested: 'paid-search' },
-    { service: 'meta-ads' as const, requested: 'meta-ads' },
-  ])('accepts the $requested offer on the $service page', ({ service, requested }) => {
-    expect(resolveServicePreselect(service, requested)).toEqual([requested])
+  it('ticks nothing without a service, and warns about one it does not sell', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect(preselectedServices(null)).toEqual([])
+    expect(warn).not.toHaveBeenCalled()
+    const unknown = ['nope', '', 'toString', 'ai-automation', 'seo-content,backlinks']
+    for (const raw of unknown) expect(preselectedServices(raw), raw).toEqual([])
+    expect(warn).toHaveBeenCalledTimes(unknown.length)
+    warn.mockRestore()
   })
 })
 
@@ -42,7 +43,7 @@ describe('service option CTA anchors', () => {
           const isRecurring = option.per.includes('Per month') || option.per.includes('Por mês')
           if (!isRecurring) {
             checked += 1
-            const href = resolveOptionCtaHref(option, service, CONTACT_ROUTE)
+            const href = resolveOptionCtaHref(option, service, ROUTES)
             expect(
               href.startsWith(CONTACT_ROUTE),
               `${locale} · ${service.navLabel} · ${option.name} must resolve to the contact form, not a pricing section (got ${href})`,
@@ -63,11 +64,11 @@ describe('service option CTA anchors', () => {
           const isRecurring = option.per.includes('Per month') || option.per.includes('Por mês')
           if (!isRecurring) {
             checked += 1
-            const href = resolveOptionCtaHref(option, service, CONTACT_ROUTE)
+            const href = resolveOptionCtaHref(option, service, ROUTES)
             expect(
               href,
               `${locale} · ${service.navLabel} · ${option.name} must not link to the recurring checkout`,
-            ).not.toMatch(/^#/)
+            ).not.toMatch(/^#|^\/pricing\//)
           }
         }
       }
@@ -75,65 +76,52 @@ describe('service option CTA anchors', () => {
     expect(checked, 'no one-time option was classified — check the `per` copy match').toBe(12)
   })
 
-  it('preselects only the clicked Technical SEO option in the configurator', () => {
-    // Content Development / Backlinks share the #subscribe panel but are
-    // different catalog services: the CTA must carry the clicked option so
-    // the panel never seeds the other one too (and never the R$5,000
-    // combined package for a single-card click).
+  it.each([
+    { service: 'technical-seo' as const, subject: 'Content development request', id: 'seo-content' },
+    { service: 'technical-seo' as const, subject: 'Backlinks request', id: 'backlinks' },
+    { service: 'geo' as const, subject: 'Visibility retainer inquiry', id: 'geo' },
+  ])('opens Pricing with only $id ticked', ({ service, subject, id }) => {
     for (const locale of ['en-US', 'pt-BR'] as const) {
-      const technicalSeo = SERVICE_CONTENT[locale]['technical-seo']
-      const content = technicalSeo.options.find((o) => o.subject === 'Content development request')!
-      const backlinks = technicalSeo.options.find((o) => o.subject === 'Backlinks request')!
-      expect(resolveOptionCtaHref(content, technicalSeo, CONTACT_ROUTE)).toBe(
-        '?preselect=seo-content#subscribe',
-      )
-      expect(resolveOptionCtaHref(backlinks, technicalSeo, CONTACT_ROUTE)).toBe(
-        '?preselect=backlinks#subscribe',
-      )
+      const content = SERVICE_CONTENT[locale][service]
+      const option = content.options.find((candidate) => candidate.subject === subject)!
+      expect(resolveOptionCtaHref(option, content, ROUTES)).toBe(`/pricing/?preselect=${id}`)
     }
   })
 
-  it('keeps fixed-price retainer CTAs out of the recurring checkout configurator', () => {
-    // The Build/Paid/Meta/Visibility retainers are fixed-price monthly
-    // products the subscription catalog does not contain (the configurator
-    // prices the spend-based ads products), so their CTAs
-    // must go to the contact form with the subject — never to #subscribe,
-    // where the visitor would be quoted a different product.
-    const retainerSubjects = [
-      'Build retainer inquiry',
-      'Paid retainer inquiry',
-      'Meta retainer inquiry',
-      'Visibility retainer inquiry',
-    ]
+  it('keeps the Build retainer CTA out of the package builder', () => {
+    // The Build retainer is a fixed-price monthly product the subscription
+    // catalog does not contain, so its CTA must go to the contact form with
+    // the subject.
+    const retainerSubjects = ['Build retainer inquiry']
     let checked = 0
     for (const locale of ['en-US', 'pt-BR'] as const) {
       for (const service of Object.values(SERVICE_CONTENT[locale])) {
         for (const option of service.options) {
           if (!retainerSubjects.includes(option.subject)) continue
           checked += 1
-          const href = resolveOptionCtaHref(option, service, CONTACT_ROUTE)
+          const href = resolveOptionCtaHref(option, service, ROUTES)
           expect(href.startsWith(CONTACT_ROUTE), `${locale} · ${service.navLabel} · ${option.name} (got ${href})`).toBe(true)
           expect(href).toContain(encodeURIComponent(option.subject))
         }
       }
     }
     // One match per retainer subject per locale — a reworded subject must fail.
-    expect(checked, 'a retainer subject was reworded and dropped out of the guard').toBe(8)
+    expect(checked, 'a retainer subject was reworded and dropped out of the guard').toBe(2)
   })
 
   it('carries the option subject into the contact URL when the anchor resolves to the form', () => {
     // The shared resolver must produce the same href ServicePage renders:
     // explicit null → /contact/?subject=… when the option has one.
     const option = { pricingAnchor: null as string | null, subject: 'Build audit request' }
-    expect(resolveOptionCtaHref(option, { pricingAnchor: '#builds' }, CONTACT_ROUTE)).toBe(
+    expect(resolveOptionCtaHref(option, { pricingAnchor: '#builds' }, ROUTES)).toBe(
       '/contact/?subject=Build%20audit%20request',
     )
-    expect(resolveOptionCtaHref({ ...option, subject: undefined }, { pricingAnchor: '#builds' }, CONTACT_ROUTE)).toBe(
+    expect(resolveOptionCtaHref({ ...option, subject: undefined }, { pricingAnchor: '#builds' }, ROUTES)).toBe(
       '/contact/',
     )
     // Explicit anchor wins over both the service default and the subject.
-    expect(resolveOptionCtaHref({ ...option, pricingAnchor: '#subscribe' }, { pricingAnchor: '#builds' }, CONTACT_ROUTE)).toBe(
-      '#subscribe',
+    expect(resolveOptionCtaHref({ ...option, pricingAnchor: '#options' }, { pricingAnchor: '#builds' }, ROUTES)).toBe(
+      '#options',
     )
   })
 })

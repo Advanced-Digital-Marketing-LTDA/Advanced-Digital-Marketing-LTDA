@@ -29,7 +29,7 @@ container.
    `main` deploy automatically.
 4. **Environment variables** (Application → Environment Variables) — never
    baked into the image; `.env` is excluded via `.dockerignore`:
-   - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (the USD checkout for the
+   - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (the checkout for the
      English and Portuguese pages — see docs/stripe-checkout.md)
    - `PROTON_SMTP_USERNAME` (the custom-domain sending address),
      `PROTON_SMTP_TOKEN` (its Proton Mail SMTP token), optional

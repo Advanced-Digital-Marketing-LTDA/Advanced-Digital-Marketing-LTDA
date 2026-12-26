@@ -1,51 +1,39 @@
 /**
  * Guards the two checkout forms (SubscribeSection, PlanPricing) on
- * both locales: they show the amounts Stripe charges and payment copy that
- * names Stripe. The forms submit through `fetchCheckoutUrl`, which only
- * posts to /api/checkout/stripe (see src/lib/client/checkout.unit.test.ts).
+ * both locales: they show the amounts Stripe charges, in the page's currency.
+ * The forms submit through `fetchCheckoutUrl`, which only posts to
+ * /api/checkout/stripe (see src/lib/client/checkout.unit.test.ts).
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import SubscribeSection from './SubscribeSection.svelte'
 import PlanPricing from './PlanPricing.svelte'
+import { LOCALE_ROUTES, LOCALES } from '$lib/locale'
+import { SERVICE_ROUTES } from '$lib/services'
+import { checkoutReturnPath } from '$lib/server/checkout'
 
-const MERCADO_PAGO = /mercado ?pago/i
+vi.mock('$app/state', () => ({ page: { url: new URL('https://example.test/pricing/') } }))
 
 /** Every displayed price cell and the total of a rendered form. */
 function priceCells(body: string): string[] {
-  return [...body.matchAll(/<span class="sub-price"><b>([^<]*)<\/b>|<div class="sub-total"[^>]*>\s*<span>[^<]*<\/span>\s*<b>([^<]*)</g)].map(
-    (match) => match[1] ?? match[2],
-  )
+  const cells = body.matchAll(/<span class="sub-price">\s*<b>(.*?)<\/b>|<div class="sub-total"[^>]*>\s*<span>[^<]*<\/span>\s*<b>([^<]*)/gs)
+  // The price charged is the last text of its cell, after a struck-through one.
+  return [...cells].map(([, price, total]) => (price ?? total).split('>').slice(-1)[0].trim())
 }
 
-describe('SubscribeSection (Stripe, USD)', () => {
-  it('pt-BR shows USD amounts and Portuguese Stripe copy', () => {
-    const { body } = render(SubscribeSection, { props: { locale: 'pt-BR', preselect: ['seo-content', 'conversion-tracking'] } })
-    expect(body).toContain('<b>Conteúdo SEO</b>')
-    expect(body).toContain('<b>$400.00</b>')
-    expect(body).toContain('<b>$500.00</b>')
-    expect(body).toMatch(/<span>Total mensal<\/span>\s*<b>\$900\.00<small>\/mês<\/small><\/b>/)
-    expect(body).toContain('Você paga pelo Stripe, em dólares americanos (USD).')
-    expect(body).toContain('Assinar com Stripe')
-    expect(body).toContain('Você conclui o pagamento no ambiente seguro do Stripe.')
-    const prices = priceCells(body)
-    expect(prices.length).toBeGreaterThan(1)
-    for (const price of prices) expect(price).toMatch(/^\$[\d,]+\.\d{2}$/)
-    expect(body).not.toMatch(MERCADO_PAGO)
+describe('SubscribeSection (Stripe, page currency)', () => {
+  it.each([
+    { locale: 'en-US' as const, prices: ['$300', '$300', '$300', '$500', '$100', '$100', '$900'] },
+    { locale: 'pt-BR' as const, prices: ['R$\u00A0750', 'R$\u00A0750', 'R$\u00A0750', 'R$\u00A01.250', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A02.250'] },
+  ])('$locale opens on the 1-year prices, with the ads minimum and the total of the selection', ({ locale, prices }) => {
+    const { body } = render(SubscribeSection, { props: { locale, preselect: ['seo-content', 'conversion-tracking', 'paid-search'] } })
+    expect(priceCells(body)).toEqual(prices)
   })
 
-  it('pt-BR shows the US$ ad-spend label and minimum for an ads service', () => {
-    const { body } = render(SubscribeSection, { props: { locale: 'pt-BR', preselect: ['paid-search'] } })
-    expect(body).toContain('Investimento mensal em anúncios (US$)')
-    expect(body).toContain('10% do investimento, mínimo de US$ 100')
-    expect(body).toContain('<b>$100.00</b>')
-  })
-
-  it('en-US keeps its USD amounts and Stripe copy', () => {
-    const { body } = render(SubscribeSection, { props: { locale: 'en-US', preselect: ['seo-content', 'conversion-tracking'] } })
-    expect(body).toMatch(/<span>Monthly total<\/span>\s*<b>\$900\.00<small>\/mo<\/small><\/b>/)
-    expect(body).toContain('Subscribe with Stripe')
-    expect(body).not.toMatch(MERCADO_PAGO)
+  it('asks for a monthly spend only for the selected ads services, and never for an email', () => {
+    const { body } = render(SubscribeSection, { props: { locale: 'en-US', preselect: ['paid-search', 'seo-content'] } })
+    expect(body.match(/inputmode="decimal"/g)).toHaveLength(1)
+    expect(body).not.toContain('type="email"')
   })
 })
 
@@ -53,8 +41,8 @@ describe('PlanPricing (Stripe, page currency)', () => {
   it.each([
     { locale: 'en-US' as const, product: 'website' as const, prices: ['$50', '$100', '$150'] },
     { locale: 'en-US' as const, product: 'app' as const, prices: ['$150', '$200', '$250'] },
-    { locale: 'pt-BR' as const, product: 'website' as const, prices: ['R$\u00A0290', 'R$\u00A0580', 'R$\u00A0870'] },
-    { locale: 'pt-BR' as const, product: 'app' as const, prices: ['R$\u00A0870', 'R$\u00A01.160', 'R$\u00A01.450'] },
+    { locale: 'pt-BR' as const, product: 'website' as const, prices: ['R$\u00A0125', 'R$\u00A0250', 'R$\u00A0375'] },
+    { locale: 'pt-BR' as const, product: 'app' as const, prices: ['R$\u00A0375', 'R$\u00A0500', 'R$\u00A0625'] },
   ])('$locale $product plans open on the 1-year prices', ({ locale, product, prices }) => {
     const { body } = render(PlanPricing, { props: { locale, product } })
     // The crossed-out month-to-month price comes first; the charged price is last.
@@ -62,5 +50,20 @@ describe('PlanPricing (Stripe, page currency)', () => {
       match[1].match(/(?:R\$\u00A0|\$)[\d.,]+/g)?.at(-1),
     )
     expect(shown).toEqual(prices)
+  })
+})
+
+describe('the section Stripe sends a buyer back to', () => {
+  it.each(LOCALES)('exists on the %s page and is accepted by the checkout endpoint', (locale) => {
+    const plans = SERVICE_ROUTES['web-development'][locale]
+    const forms = [
+      { page: plans, section: 'builds', body: render(PlanPricing, { props: { locale, product: 'website' } }).body },
+      { page: plans, section: 'apps', body: render(PlanPricing, { props: { locale, product: 'app' } }).body },
+      { page: LOCALE_ROUTES.pricing[locale], section: 'subscribe', body: render(SubscribeSection, { props: { locale } }).body },
+    ]
+    for (const { page, section, body } of forms) {
+      expect(/<section[^>]*\bid="([^"]+)"/.exec(body)?.[1]).toBe(section)
+      expect(checkoutReturnPath(locale, page, section)).toBe(`${page}#${section}`)
+    }
   })
 })
