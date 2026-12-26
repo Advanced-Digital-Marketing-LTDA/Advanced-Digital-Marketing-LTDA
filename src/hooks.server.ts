@@ -32,7 +32,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   const language = event.url.pathname === '/pt-br' || event.url.pathname.startsWith('/pt-br/') ? 'pt-BR' : 'en'
 
   const response = await resolve(event, {
-    transformPageChunk: ({ html }) => html.replace('<html lang="en">', `<html lang="${language}">`),
+    transformPageChunk: ({ html }) => html.replace('<html lang="en" translate="no">', `<html lang="${language}" translate="no">`),
   })
   if (sensitive) response.headers.set('Referrer-Policy', sensitiveDocumentReferrerPolicy(event.url))
   // The root HTML depends on the language cookie (307 vs 200 above): if Bunny

@@ -809,7 +809,8 @@ img { display: block; max-width: 100%; }
 }
 
 @media (max-width: 900px) {
-  :root { --rail-w: 34px; }
+  :root { --rail-w: 0px; }
+  .site-rail { display: none; }
   .editorial-nav__links, .editorial-nav__actions { display: none; }
   html.nav-enhanced .editorial-menu-button { display: inline-flex; align-items: center; border: 0; background: transparent; cursor: pointer; font-size: 0.72rem; font-variation-settings: 'wght' 650; letter-spacing: 0.14em; padding: 0.6rem 0; text-transform: uppercase; }
   .editorial-menu-button::before { width: 0.55rem; height: 0.55rem; margin-right: 0.6rem; border: 1px solid var(--verm); content: ''; transform: rotate(45deg); }
@@ -838,9 +839,8 @@ img { display: block; max-width: 100%; }
 }
 
 @media (max-width: 700px) {
-  :root { --rail-w: 32px; --pad-l: calc(var(--rail-w) + 20px); --pad-r: 20px; }
+  :root { --pad-l: 20px; --pad-r: 20px; }
   body { font-size: 16px; }
-  .site-rail-label { font-size: 0.58rem; letter-spacing: 0.26em; }
   .editorial-nav__inner { min-height: 60px; padding-top: 0.65rem; padding-bottom: 0.65rem; }
   .editorial-brand { font-size: 0.8rem; }
   .editorial-brand__seal { width: 1.55rem; height: 1.55rem; font-size: 0.82rem; }
@@ -1475,11 +1475,17 @@ img { display: block; max-width: 100%; }
   .blog-article__body { width: min(100% - 2 * var(--pad-l), 100%); }
   .blog-gateway__inner { padding-top: 8rem; padding-bottom: 5rem; }
   .blog-gateway__title { font-size: 10.6vw; }
-  .blog-index-list { grid-template-columns: 1fr; }
+  .blog-index-list { grid-template-columns: minmax(0, 1fr); }
   .blog-card--lead { padding: 1.5rem; }
   .blog-article__header { padding-top: 7rem; padding-bottom: 3rem; }
   .blog-article__body { padding-bottom: 6rem; font-size: 1rem; }
   .blog-article__body table { display: block; overflow-x: auto; white-space: nowrap; }
   .blog-article__body th,
   .blog-article__body td { min-width: 9rem; }
+}
+
+/* Narrow phones: scale the largest headings so their longest word fits. */
+@media (max-width: 375px) {
+  .index-home h2.shear { font-size: 10.6vw; }
+  .blog-card--lead h2 { font-size: 8.5vw; }
 }
