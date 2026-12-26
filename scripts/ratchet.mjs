@@ -7,6 +7,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+// A fixed path, so a program named git earlier in PATH is never run
+const GIT = '/usr/bin/git'
 const BASELINE_FILE = '.ratchet/baseline.json'
 const SELF = ':(exclude,glob)scripts/ratchet*'
 // Same discovery scope as vitest.config.ts
@@ -24,7 +26,7 @@ export const PATTERNS = Object.freeze({
 export function grepCount(pattern, pathspecs, cwd = process.cwd()) {
   let output
   try {
-    output = execFileSync('git', ['grep', '--untracked', '-c', '-E', '-e', pattern, '--', ...pathspecs], {
+    output = execFileSync(GIT, ['grep', '--untracked', '-c', '-E', '-e', pattern, '--', ...pathspecs], {
       cwd,
       encoding: 'utf8',
     })
@@ -74,7 +76,7 @@ function readBaseBaseline(ref, cwd) {
   if (!ref) return null
   if (!/^[\w./-]+$/.test(ref)) throw new Error(`Invalid RATCHET_BASE_REF "${ref}"`)
   try {
-    const text = execFileSync('git', ['show', `${ref}:${BASELINE_FILE}`], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+    const text = execFileSync(GIT, ['show', `${ref}:${BASELINE_FILE}`], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
     return parseBaseline(text, `${ref}:${BASELINE_FILE}`)
   } catch (error) {
     if (!/does not exist|exists on disk, but not in/.test(String(error.stderr))) throw error
