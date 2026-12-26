@@ -125,8 +125,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('Refunds', 'Reembolsos'),
         paragraphs: [
           L(
-            'If you buy online as an individual consumer in Brazil, you can cancel within 7 days of your purchase and we refund the full amount you paid. You agree that we can start work during those 7 days. If we complete all the services you contracted in that time, we do not give a refund. This 7-day refund does not apply to the charge for the remaining months when you end a 1-year plan early. Businesses do not have this 7-day right.',
-            'Se você comprar online como consumidor pessoa física no Brasil, pode cancelar em até 7 dias após a compra, e nós devolvemos o valor total pago. Você concorda que podemos começar o trabalho durante esses 7 dias. Se concluirmos todos os serviços contratados nesse prazo, não haverá reembolso. Esse reembolso de 7 dias não se aplica à cobrança dos meses restantes quando você encerra um plano de 1 ano antes do prazo. Empresas não têm esse direito de 7 dias.',
+            'If you buy online as an individual consumer in Brazil, you can cancel within 7 days of your purchase and we refund the full amount you paid. You agree that we can start work during those 7 days. If we complete all the services you contracted in that time, we do not give a refund. This refund does not apply to the charge for the remaining months when you end a 1-year plan after those 7 days.',
+            'Se você comprar online como consumidor pessoa física no Brasil, pode cancelar em até 7 dias após a compra, e nós devolvemos o valor total pago. Você concorda que podemos começar o trabalho durante esses 7 dias. Se concluirmos todos os serviços contratados nesse prazo, não haverá reembolso. Esse reembolso não se aplica à cobrança dos meses restantes quando você encerra um plano de 1 ano depois desses 7 dias.',
           ),
         ],
       },
