@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import { SITE_MOTION } from '$lib/client/site-motion'
 import { LOCALE_ROUTES, LOCALES, type Locale } from '$lib/locale'
-import { withEarlyCancel } from '$lib/plans'
+import { planTermNotice } from '$lib/plans'
 import { PACKAGE_PRESELECT, type PackagePageId } from '$lib/services'
 import PackageCta from './PackageCta.svelte'
 import PricingPage from './PricingPage.svelte'
@@ -43,7 +43,7 @@ describe.each(LOCALES)('Pricing on %s', (locale) => {
 
   it('states the contract by the pay button only when a service sold on one is ticked', () => {
     const form = (query: string) => /<form class="sub-checkout[\s\S]*?<\/form>/.exec(pricingBody(locale, query))?.[0]
-    const rule = withEarlyCancel(locale, 'annual', '')
+    const rule = planTermNotice(locale, 'annual')
     expect(form('?preselect=geo')).toContain(rule)
     expect(form('?preselect=paid-search')).not.toContain(rule)
   })
