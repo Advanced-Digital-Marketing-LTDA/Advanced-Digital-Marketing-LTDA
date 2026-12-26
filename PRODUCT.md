@@ -33,7 +33,7 @@ certifications, partnerships, or performance claims.
 
 ## Brand Commitments
 
-The site should feel vivid, polished, and trustworthy within a Japanese cyberpunk world. Deep blue surfaces and vermillion red are binding; pure black, cyan, and magenta are not. Japanese text and background kanji must be live markup, the desktop vertical Japanese rail must remain fixed while the visitor scrolls, and `new-hero.png` must not be rendered as a flattened hero. The supplied city photo should lead the site, and About uses only `andrew-portrait-v3-full.png` as Andrew's portrait.
+The site should feel vivid, polished, and trustworthy within a Japanese cyberpunk world. Deep blue surfaces and vermillion red are binding; pure black, cyan, and magenta are not. Japanese text and background kanji must be live markup, the desktop vertical Japanese rail must remain fixed while the visitor scrolls, and `new-hero.png` must not be rendered as a flattened hero. The supplied city photo should lead the site, and About uses only `andrew-new.jpg` as Andrew's portrait.
 
 ## Evidence on Hand
 
