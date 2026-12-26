@@ -95,6 +95,7 @@ export type CheckoutSessionStatus = {
   id: string
   status: string | null
   paymentStatus: string | null
+  /** The address the buyer typed on Stripe's page; null until they do. */
   customerEmail: string | null
   amountTotal: number | null
   currency: string | null
@@ -196,6 +197,12 @@ export async function createCheckoutSession(input: CreateCheckoutSessionInput): 
   return { id, checkoutUrl: url }
 }
 
+/** The email in a session's `customer_details`; null while the buyer has not entered one. */
+function collectedEmail(details: unknown): string | null {
+  if (typeof details !== 'object' || details === null || !('email' in details)) return null
+  return typeof details.email === 'string' ? details.email : null
+}
+
 /** Fetches a Checkout Session and returns a sanitized subset; undefined on 404. */
 export async function getCheckoutSession(sessionId: string): Promise<CheckoutSessionStatus | undefined> {
   const response = await stripeRequest(
@@ -219,7 +226,7 @@ export async function getCheckoutSession(sessionId: string): Promise<CheckoutSes
     id: r.id,
     status: typeof r.status === 'string' ? r.status : null,
     paymentStatus: typeof r.payment_status === 'string' ? r.payment_status : null,
-    customerEmail: typeof r.customer_email === 'string' ? r.customer_email : null,
+    customerEmail: collectedEmail(r.customer_details),
     amountTotal: typeof r.amount_total === 'number' ? r.amount_total / 100 : null,
     currency: typeof r.currency === 'string' ? r.currency : null,
     clientReferenceId: typeof r.client_reference_id === 'string' ? r.client_reference_id : null,
