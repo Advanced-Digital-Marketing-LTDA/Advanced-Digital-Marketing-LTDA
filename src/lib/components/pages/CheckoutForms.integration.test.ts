@@ -11,6 +11,8 @@ import PlanPricing from './PlanPricing.svelte'
 import { LOCALE_ROUTES, LOCALES } from '$lib/locale'
 import { SERVICE_ROUTES } from '$lib/services'
 import { checkoutReturnPath } from '$lib/server/checkout'
+import { packageQuote } from '$lib/server/pricing'
+import { SERVICES, type CatalogServiceId } from '$lib/catalog'
 
 vi.mock('$app/state', () => ({ page: { url: new URL('https://example.test/pricing/') } }))
 
@@ -32,8 +34,32 @@ describe('SubscribeSection (Stripe, page currency)', () => {
 
   it('asks for a monthly spend only for the selected ads services, and never for an email', () => {
     const { body } = render(SubscribeSection, { props: { locale: 'en-US', preselect: ['paid-search', 'seo-content'] } })
-    expect(body.match(/inputmode="decimal"/g)).toHaveLength(1)
+    const asking = body.split('<div class="sub-row').filter((row) => row.includes('inputmode="decimal"'))
+    expect(asking).toHaveLength(1)
+    // The one row that asks is the ticked ads service, at the minimum fee while its spend is blank.
+    expect(asking[0]).toContain(SERVICES['paid-search'].name['en-US'])
+    expect(priceCells(asking[0])[0]).toBe('$100')
     expect(body).not.toContain('type="email"')
+  })
+
+  it.each(LOCALES)('names by the %s pay button only the services on the 1-year term, as Stripe does', (locale) => {
+    const preselect = ['geo', 'conversion-tracking', 'backlinks'] as const
+    const { body } = render(SubscribeSection, { props: { locale, preselect: [...preselect] } })
+    const form = /<form class="sub-checkout[\s\S]*?<\/form>/.exec(body)?.[0]
+    expect(form).toContain(packageQuote(preselect, {}, 'annual', locale).contract?.notice)
+    expect(form).toContain(SERVICES.backlinks.name[locale])
+    expect(form).toContain(SERVICES.geo.name[locale])
+    expect(form).not.toContain(SERVICES['conversion-tracking'].name[locale])
+  })
+
+  it('describes the pay button with the contract note only while the note is shown', () => {
+    const described = (preselect: CatalogServiceId[]) => {
+      const { body } = render(SubscribeSection, { props: { locale: 'en-US', preselect } })
+      const id = /<button[^>]*type="submit"[^>]*aria-describedby="([^"]+)"/.exec(body)?.[1]
+      return [...body.matchAll(/<p[^>]*\bid="([^"]+)"[^>]*>([^<]*)/g)].find((note) => note[1] === id)?.[2]
+    }
+    expect(described(['geo'])).toBe(packageQuote(['geo'], {}, 'annual', 'en-US').contract?.notice)
+    expect(described(['paid-search'])).toBeUndefined()
   })
 })
 
