@@ -1,12 +1,14 @@
 /**
  * Checkouts the site no longer opens: retired products (the one-time website
- * builds and the US$ 60 Hosting service) and everything sold at the prices
- * before December 2026. A customer can still pay a session opened before a
- * change (Stripe sessions stay open for 24 hours) or reload its result page, so
- * the completion pages must recognize the amounts it was opened with.
+ * builds and the US$ 60 Hosting service), everything sold at the prices before
+ * December 2026, and packages at the first December 2026 prices. A customer can
+ * still pay a session opened before a change (Stripe sessions stay open for 24
+ * hours) or reload its result page, so the completion pages must recognize the
+ * amounts it was opened with.
  */
-import { planForReference, type PlanProduct, type PlanTier } from '$lib/plans'
-import type { ExpectedTotal } from './pricing.ts'
+import { SERVICES, type CatalogService, type CatalogServiceId, type ServicePricing } from '$lib/catalog'
+import { localeForCurrency, planForReference, type PlanProduct, type PlanTier } from '$lib/plans'
+import { packageTotalForReference, type ExpectedTotal } from './pricing.ts'
 
 const RETIRED_BUILDS_USD: ReadonlyMap<string, number> = new Map([
   ['website-build:website:new', 750],
@@ -59,8 +61,27 @@ function retiredPlanBRL(reference: string): ExpectedTotal | null {
   return { amount: plan.term === 'monthly' ? annual * RETIRED_MONTH_TO_MONTH_MULTIPLIER : annual, isFloor: false }
 }
 
+/** The first December 2026 package prices, when Conversion Tracking had one price and no term. */
+const RETIRED_TERM_PRICING = {
+  kind: 'term',
+  monthly: { 'en-US': { annual: 300, monthly: 400 }, 'pt-BR': { annual: 750, monthly: 1000 } },
+} as const satisfies ServicePricing
+const RETIRED_CATALOG: Record<CatalogServiceId, CatalogService> = {
+  ...SERVICES,
+  'seo-content': { ...SERVICES['seo-content'], pricing: RETIRED_TERM_PRICING },
+  backlinks: { ...SERVICES.backlinks, pricing: RETIRED_TERM_PRICING },
+  geo: { ...SERVICES.geo, pricing: RETIRED_TERM_PRICING },
+  'conversion-tracking': {
+    ...SERVICES['conversion-tracking'],
+    pricing: { kind: 'fixed', monthly: { 'en-US': 500, 'pt-BR': 1250 } },
+  },
+}
+
 /** What a retired checkout must have charged in a currency, or null when it never existed. */
 export function retiredCheckoutTotal(reference: string, currency: string | null): ExpectedTotal | null {
+  const locale = localeForCurrency(currency)
+  const packageTotal = locale ? packageTotalForReference(reference, locale, RETIRED_CATALOG) : null
+  if (packageTotal) return packageTotal
   if (currency === 'brl') return retiredPlanBRL(reference)
   if (currency !== 'usd') return null
   const build = RETIRED_BUILDS_USD.get(reference)

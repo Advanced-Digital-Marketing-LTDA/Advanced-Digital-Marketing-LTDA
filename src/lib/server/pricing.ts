@@ -77,8 +77,12 @@ const PACKAGE_PREFIX = 'package:'
  * Checkout reference of a package (Stripe `client_reference_id`). Services sold
  * on a term carry it, e.g. "package:seo-content:annual+paid-search".
  */
-function packageReference(ids: readonly CatalogServiceId[], term: PlanTerm): string {
-  const parts = ids.map((id) => (SERVICES[id].pricing.kind === 'term' ? `${id}:${term}` : id))
+function packageReference(
+  ids: readonly CatalogServiceId[],
+  term: PlanTerm,
+  catalog: Record<CatalogServiceId, CatalogService>,
+): string {
+  const parts = ids.map((id) => (catalog[id].pricing.kind === 'term' ? `${id}:${term}` : id))
   return `${PACKAGE_PREFIX}${parts.join('+')}`
 }
 
@@ -146,7 +150,7 @@ export function packageQuote(
   return {
     items,
     total: toCents(items.reduce((sum, item) => sum + item.amount, 0)),
-    externalReference: packageReference(ids, term),
+    externalReference: packageReference(ids, term, catalog),
     contract: contractOf(ids.map((id) => catalog[id]), term, locale),
   }
 }
@@ -169,17 +173,22 @@ export function matchesExpected(expected: ExpectedTotal, amountTotal: number): b
  * services, duplicates, ids out of catalog order, a missing or mixed term).
  *
  * Used by the checkout-completion pages to refuse success claims for paid
- * sessions that are not bound to a checkout this site created.
+ * sessions that are not bound to a checkout this site created. `catalog` holds
+ * the prices the checkout was opened at.
  */
-export function packageTotalForReference(reference: string, locale: Locale): ExpectedTotal | null {
+export function packageTotalForReference(
+  reference: string,
+  locale: Locale,
+  catalog: Record<CatalogServiceId, CatalogService> = SERVICES,
+): ExpectedTotal | null {
   if (!reference.startsWith(PACKAGE_PREFIX)) return null
   const named = new Set(reference.slice(PACKAGE_PREFIX.length).split('+').map((part) => part.split(':')[0]))
-  const ids = CATALOG_SERVICE_IDS.filter((id) => named.has(id) && isSubscribable(SERVICES[id]))
+  const ids = CATALOG_SERVICE_IDS.filter((id) => named.has(id) && isSubscribable(catalog[id]))
   // Rebuilding the reference rejects every spelling the server never emits.
-  const term = PLAN_TERMS.find((candidate) => packageReference(ids, candidate) === reference)
+  const term = PLAN_TERMS.find((candidate) => packageReference(ids, candidate, catalog) === reference)
   if (!term || ids.length === 0) return null
   return {
-    amount: toCents(ids.reduce((sum, id) => sum + monthlyPrice(soldPricing(SERVICES[id]), locale, term, 0), 0)),
-    isFloor: ids.some((id) => SERVICES[id].pricing.kind === 'ads-spend'),
+    amount: toCents(ids.reduce((sum, id) => sum + monthlyPrice(soldPricing(catalog[id]), locale, term, 0), 0)),
+    isFloor: ids.some((id) => catalog[id].pricing.kind === 'ads-spend'),
   }
 }

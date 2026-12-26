@@ -25,8 +25,8 @@ function priceCells(body: string): string[] {
 
 describe('SubscribeSection (Stripe, page currency)', () => {
   it.each([
-    { locale: 'en-US' as const, prices: ['$300', '$300', '$300', '$500', '$100', '$100', '$900'] },
-    { locale: 'pt-BR' as const, prices: ['R$\u00A0750', 'R$\u00A0750', 'R$\u00A0750', 'R$\u00A01.250', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A02.250'] },
+    { locale: 'en-US' as const, prices: ['$300', '$300', '$300', '$100', '$100', '$100', '$500'] },
+    { locale: 'pt-BR' as const, prices: ['R$\u00A0750', 'R$\u00A0750', 'R$\u00A0750', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A01.250'] },
   ])('$locale opens on the 1-year prices, with the ads minimum and the total of the selection', ({ locale, prices }) => {
     const { body } = render(SubscribeSection, { props: { locale, preselect: ['seo-content', 'conversion-tracking', 'paid-search'] } })
     expect(priceCells(body)).toEqual(prices)
@@ -43,13 +43,13 @@ describe('SubscribeSection (Stripe, page currency)', () => {
   })
 
   it.each(LOCALES)('names by the %s pay button only the services on the 1-year term, as Stripe does', (locale) => {
-    const preselect = ['geo', 'conversion-tracking', 'backlinks'] as const
+    const preselect = ['geo', 'conversion-tracking', 'paid-search'] as const
     const { body } = render(SubscribeSection, { props: { locale, preselect: [...preselect] } })
     const form = /<form class="sub-checkout[\s\S]*?<\/form>/.exec(body)?.[0]
-    expect(form).toContain(packageQuote(preselect, {}, 'annual', locale).contract?.notice)
-    expect(form).toContain(SERVICES.backlinks.name[locale])
+    expect(form).toContain(packageQuote(preselect, { 'paid-search': { monthlyAdSpend: 0 } }, 'annual', locale).contract?.notice)
+    expect(form).toContain(SERVICES['conversion-tracking'].name[locale])
     expect(form).toContain(SERVICES.geo.name[locale])
-    expect(form).not.toContain(SERVICES['conversion-tracking'].name[locale])
+    expect(form).not.toContain(SERVICES['paid-search'].name[locale])
   })
 
   it('describes the pay button with the contract note only while the note is shown', () => {

@@ -30,8 +30,9 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   endpoint rejects it on app maintenance with 400 `invalid_plan`.
   All amounts are derived server-side.
 - **Package term:** SEO Content, Backlinks and GEO cost $300 / R$ 750 a month with a
-  1-year minimum term or $400 / R$ 1,000 month to month. The term is in the
-  line-item name, next to Stripe's pay button, in the
+  1-year minimum term or $600 / R$ 1,500 month to month. Conversion Tracking costs
+  $100 / R$ 250 with the 1-year minimum term or $200 / R$ 500 month to month. The
+  term is in the line-item name, next to Stripe's pay button, in the
   `client_reference_id`, e.g. `package:seo-content:annual+paid-search`, and in
   the subscription's metadata (`term`).
 - **Plan term:** prices are for a 1-year minimum term, billed monthly;
@@ -51,7 +52,7 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   `/pt-br/checkout/complete/`; cancel goes back to the page and section the
   buyer left. The browser names them (`page`, `section`) and the endpoint
   accepts only a page that has that section: `subscribe` on Pricing, `builds`
-  and `apps` on Services and Web Development (400 `invalid_return_page`).
+  and `apps` on Pricing, Services and Web Development (400 `invalid_return_page`).
 - **Client:** `SubscribeSection.svelte` (the package builder, on `/pricing/`
   and `/pt-br/precos/`) and `PlanPricing.svelte`
   render the full checkout form on both locales, show the amounts Stripe charges, and POST
@@ -66,7 +67,9 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   complete-but-unpaid → truthfully unconfirmed), and only for sessions bound
   to a checkout this server created (reference, amount and currency).
 - **Old prices:** `src/lib/server/retired-checkouts.ts` keeps the amounts of
-  every checkout opened before the December 2026 prices, so a payment made at
+  every checkout opened before the December 2026 prices, and of packages opened
+  when SEO Content, Backlinks and GEO cost $400 / R$ 1,000 month to month and
+  Conversion Tracking cost $500 / R$ 1,250, so a payment made at
   an old amount is still recognized. Existing subscriptions keep the amount
   they started with: Stripe bills the price stored on the subscription.
 - **Webhook:** `POST /api/webhooks/stripe` verifies the `stripe-signature`
