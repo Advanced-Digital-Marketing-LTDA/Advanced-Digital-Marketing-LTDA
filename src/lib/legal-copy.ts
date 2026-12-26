@@ -107,8 +107,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
             'Você administra seu site no TinaCMS, o sistema de gestão de conteúdo por trás dele. Ele faz o trabalho do WordPress com um editor mais simples: você monta páginas arrastando e soltando seções e edita os textos, as imagens e as páginas do seu site por conta própria. Todos os planos de site incluem esse acesso.',
           ),
           L(
-            'Apps are a separate product with their own plans. We build them in Svelte, a framework that compiles to small, fast code. You can choose Next.js instead at a higher monthly price, because it is more complex to build and maintain. Every app plan has an optional add-on, billed monthly with the plan, that lets you add new features to your app freely.',
-            'Apps são um produto separado, com planos próprios. Nós os construímos em Svelte, um framework que compila para um código pequeno e rápido. Você pode escolher Next.js por um preço mensal maior, porque ele é mais complexo de construir e manter. Todo plano de app tem um adicional opcional, cobrado mensalmente junto com o plano, que permite adicionar novas funcionalidades ao seu app livremente.',
+            'Apps are a separate product with their own plans. We build them in Svelte, a framework that compiles to small, fast code. You can choose Next.js instead at a higher monthly price, because it is more complex to build and maintain. The New Screens and Design Changes app plans have an optional add-on, billed monthly with the plan, that lets you add new features to your app freely.',
+            'Apps são um produto separado, com planos próprios. Nós os construímos em Svelte, um framework que compila para um código pequeno e rápido. Você pode escolher Next.js por um preço mensal maior, porque ele é mais complexo de construir e manter. Os planos de app com Novas Telas e com Mudanças de Design têm um adicional opcional, cobrado mensalmente junto com eles, que permite adicionar novas funcionalidades ao seu app livremente.',
           ),
         ],
       },

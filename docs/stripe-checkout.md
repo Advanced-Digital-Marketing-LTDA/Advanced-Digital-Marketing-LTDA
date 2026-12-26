@@ -26,6 +26,8 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   of $100 or R$ 250 (`adSpendFee`). Website and app plans use the
   per-locale table in `src/lib/plans.ts` (`PLAN_BASE_PRICE`, plus `PRODUCT_SURCHARGE` for Svelte and Next.js apps
   and `APP_FEATURES_PRICE` for the new-features add-on, its own line item).
+  The add-on is sold with the New Screens and Design Changes app plans only; the
+  endpoint rejects it on app maintenance with 400 `invalid_plan`.
   All amounts are derived server-side.
 - **Package term:** SEO Content, Backlinks and GEO cost $300 / R$ 750 a month with a
   1-year minimum term or $400 / R$ 1,000 month to month. The term is in the

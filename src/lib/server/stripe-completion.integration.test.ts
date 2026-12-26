@@ -93,7 +93,6 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
       plan:website:design:monthly 1740 brl
       plan:app:maintenance:annual 150 usd
       plan:nextjs-app:maintenance:annual 250 usd
-      plan:app:maintenance:annual:features 250 usd
       website-build:website:new 750 usd
       website-build:website:migration 1500 usd
       website-build:ecommerce:new 1500 usd
@@ -131,6 +130,8 @@ describe.each(ROUTES)('$path (Stripe, $locale) load', ({ path, routeLoad }) => {
           plan:website:maintenance:annual 49 usd
           plan:nextjs-app:maintenance:annual 150 usd
           plan:app:maintenance:annual:features 150 usd
+          plan:app:maintenance:annual:features 250 usd
+          plan:nextjs-app:maintenance:monthly:features 1750 brl
           plan:app:maintenance:annual 250 usd
           website-build:website:new 749 usd
           website-build:website:new 750 brl

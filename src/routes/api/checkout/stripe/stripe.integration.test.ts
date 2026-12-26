@@ -108,12 +108,12 @@ describe('POST /api/checkout/stripe', () => {
   })
 
   it('bills the new-features add-on as a second monthly line item', async () => {
-    const plan = 'plan:app:maintenance:annual:features'
+    const plan = 'plan:app:pages:annual:features'
     const response = await POST(requestEvent(planRequest('pt-BR', plan)))
     expect(response.status).toBe(200)
     const body = sentBody()
     expect(body.get('client_reference_id')).toBe(plan)
-    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('37500')
+    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('50000')
     expect(body.get('line_items[1][price_data][unit_amount]')).toBe('25000')
     expect(body.get('line_items[1][price_data][currency]')).toBe('brl')
     expect(body.get('line_items[1][price_data][recurring][interval]')).toBe('month')
@@ -201,6 +201,20 @@ describe('POST /api/checkout/stripe', () => {
       expect(response.status, String(code)).toBe(400)
       expect(await response.json()).toEqual({ error: code })
     }
+  })
+
+  it.each([
+    'plan:app:maintenance:annual:features',
+    'plan:app:maintenance:monthly:features',
+    'plan:nextjs-app:maintenance:annual:features',
+    'plan:nextjs-app:maintenance:monthly:features',
+  ])('refuses %s without calling Stripe', async (plan) => {
+    for (const locale of ['en-US', 'pt-BR'] as const) {
+      const response = await POST(requestEvent(planRequest(locale, plan)))
+      expect(response.status).toBe(400)
+      expect(await response.json()).toEqual({ error: 'invalid_plan' })
+    }
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it('returns 503 missing_credentials when STRIPE_SECRET_KEY is unset', async () => {

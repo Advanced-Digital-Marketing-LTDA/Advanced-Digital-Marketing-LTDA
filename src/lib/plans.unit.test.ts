@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { LOCALES } from './locale'
 import {
   ANNUAL_DISCOUNT_PERCENT,
+  PLAN_PRODUCTS,
   PLAN_SELECTIONS,
   PLAN_TIERS,
   formatPlanPrice,
@@ -9,6 +10,7 @@ import {
   planExternalReference,
   planPrice,
   planPriceForReference,
+  planSelection,
   planTotal,
 } from './plans'
 
@@ -44,11 +46,11 @@ describe('planPriceForReference', () => {
     expect(planPriceForReference(planExternalReference(selection), planCurrency(locale))).toBe(planTotal(locale, selection))
   })
 
-  it('charges the new-features add-on on top of any app tier, doubled month to month', () => {
-    expect(planPriceForReference('plan:app:maintenance:annual:features', 'usd')).toBe(250)
+  it('charges the new-features add-on on top of the app tiers that carry it, doubled month to month', () => {
+    expect(planPriceForReference('plan:app:pages:annual:features', 'usd')).toBe(300)
     expect(planPriceForReference('plan:nextjs-app:design:annual:features', 'usd')).toBe(450)
-    expect(planPriceForReference('plan:app:maintenance:monthly:features', 'usd')).toBe(500)
-    expect(planPriceForReference('plan:app:maintenance:annual:features', 'brl')).toBe(625)
+    expect(planPriceForReference('plan:app:pages:monthly:features', 'usd')).toBe(600)
+    expect(planPriceForReference('plan:app:pages:annual:features', 'brl')).toBe(750)
   })
 
   it('rejects references and currencies this server never creates', () => {
@@ -63,10 +65,37 @@ describe('planPriceForReference', () => {
       'plan:hosting:pages:annual',
       'plan:website:pages:annual:x',
       'plan:website:pages:annual:features',
+      'plan:app:maintenance:annual:features',
+      'plan:app:maintenance:monthly:features',
+      'plan:nextjs-app:maintenance:annual:features',
+      'plan:nextjs-app:maintenance:monthly:features',
       'other:website:pages:annual',
     ]) {
       expect(planPriceForReference(reference, 'usd')).toBeNull()
     }
+  })
+})
+
+describe('planSelection', () => {
+  const references = (featuresOn: boolean) =>
+    PLAN_PRODUCTS.flatMap((product) => PLAN_TIERS.map((tier) => planExternalReference(planSelection(product, tier, 'annual', featuresOn))))
+
+  it('adds new features only to the app tiers above maintenance', () => {
+    expect(references(true)).toEqual([
+      'plan:website:maintenance:annual',
+      'plan:website:pages:annual',
+      'plan:website:design:annual',
+      'plan:app:maintenance:annual',
+      'plan:app:pages:annual:features',
+      'plan:app:design:annual:features',
+      'plan:nextjs-app:maintenance:annual',
+      'plan:nextjs-app:pages:annual:features',
+      'plan:nextjs-app:design:annual:features',
+    ])
+  })
+
+  it('adds no new features when the buyer leaves them off', () => {
+    expect(references(false).filter((reference) => reference.endsWith(':features'))).toEqual([])
   })
 })
 
