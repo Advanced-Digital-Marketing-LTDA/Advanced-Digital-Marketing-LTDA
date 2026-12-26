@@ -201,6 +201,11 @@
     .benchmark :global(td.benchmark-cell--meta) { order: 4; color: var(--ink-muted); font-size: .78rem; }
     .benchmark :global(td.benchmark-cell--stat::before), .benchmark :global(td.benchmark-cell--meta::before), .benchmark :global(td.benchmark-cell--score::before) { display: block; color: var(--ink-muted); content: attr(data-label); font-family: 'ADM Semi', sans-serif; font-size: .6rem; font-weight: 400; letter-spacing: .06em; line-height: 1.25; text-transform: uppercase; }
     .benchmark :global(td.benchmark-cell--score::before) { color: var(--paper); font-size: .5rem; }
+    /* Nine figures per AI agent card: three even rows of three. */
+    .agent-benchmark :global(.benchmark-table tr) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .agent-benchmark :global(.benchmark-table td.benchmark-cell--name) { grid-column: 1 / 3; }
+    .agent-benchmark :global(.benchmark-table td.benchmark-cell--score) { grid-column: 3; }
+    .agent-benchmark :global(.benchmark-table tbody tr td:is(.benchmark-cell--stat, .benchmark-cell--meta)) { padding-top: .55rem; border-top: 1px solid var(--ink-faint); }
     .benchmark :global(h2.benchmark-project) { margin-top: 3rem; }
     .blog-article__body :global(img[src="/images/blog/slop-benchmark.svg"]),
     .blog-article__body :global(img[src="/images/blog/agentic-video-benchmark.svg"]) { width: 100%; max-width: 26rem; height: auto; border: 1px solid var(--ink-faint); }
@@ -212,4 +217,11 @@
   .article-author { margin-top: 4rem; border-top: 1px solid currentColor; }
   .mobile-toc { display: none; }
   @media (max-width: 900px) { .article-layout { display: block; } .article-toc { display: none; } .mobile-toc { display: block; position: fixed; z-index: 30; bottom: 0; right: 1rem; box-sizing: border-box; max-width: min(90vw, calc(100vw - var(--rail-w) - 2rem)); overflow-wrap: anywhere; background: #171717; color: white; padding: .75rem; } .mobile-toc nav { display: flex; flex-direction: column; gap: .7rem; max-height: 55vh; overflow: auto; padding: .75rem; } }
+  @media (max-width: 700px) {
+    .mobile-toc { padding: 0; }
+    .mobile-toc button { min-height: 44px; padding: 0 1rem; }
+    .mobile-toc nav { gap: 0; padding: 0 1rem .75rem; }
+    .mobile-toc a, .mobile-toc summary { padding: .6rem 0; }
+    .mobile-toc .toc-projects a { margin-top: 0; padding-left: .9rem; }
+  }
 </style>
