@@ -17,8 +17,7 @@ import {
   type CatalogServiceId,
 } from '$lib/catalog'
 import type { Locale } from '$lib/locale'
-import { L, resolveCopy, type CopySource } from '$lib/localized-copy'
-import { PLAN_TERMS, isPlanTerm, planTermName, withEarlyCancel, type PlanTerm } from '$lib/plans'
+import { PLAN_TERMS, isPlanTerm, packageTermNotice, planTermName, type PlanTerm } from '$lib/plans'
 
 export type PricingErrorCode =
   | 'invalid_service'
@@ -83,14 +82,6 @@ function packageReference(ids: readonly CatalogServiceId[], term: PlanTerm): str
   return `${PACKAGE_PREFIX}${parts.join('+')}`
 }
 
-type PackageText = { termNotices: Record<PlanTerm, string> }
-const PACKAGE_TEXT: CopySource<PackageText> = {
-  termNotices: {
-    annual: L('Minimum term of 1 year, billed monthly:', 'Prazo mínimo de 1 ano, com cobrança mensal:'),
-    monthly: L('Month to month, billed monthly:', 'Mês a mês, com cobrança mensal:'),
-  },
-}
-
 /** Throws a `PricingError` for the first selected id that cannot be sold. */
 function validatedSelection(serviceIds: unknown, catalog: Record<CatalogServiceId, CatalogService>): CatalogServiceId[] {
   if (!Array.isArray(serviceIds) || serviceIds.length === 0) {
@@ -127,8 +118,7 @@ function quoteItem(service: CatalogService, term: PlanTerm, locale: Locale, rawC
 function contractOf(services: CatalogService[], term: PlanTerm, locale: Locale): Quote['contract'] {
   const names = services.filter(({ pricing }) => pricing.kind === 'term').map((service) => service.name[locale])
   if (names.length === 0) return undefined
-  const notice = resolveCopy<PackageText>(PACKAGE_TEXT, locale).termNotices[term]
-  return { term, notice: withEarlyCancel(locale, term, `${notice} ${names.join(', ')}.`) }
+  return { term, notice: packageTermNotice(locale, term, names) }
 }
 
 /** Keeps a sum of amounts at cent precision. */

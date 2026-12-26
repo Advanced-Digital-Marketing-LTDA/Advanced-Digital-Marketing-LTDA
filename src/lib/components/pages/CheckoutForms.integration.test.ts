@@ -11,6 +11,8 @@ import PlanPricing from './PlanPricing.svelte'
 import { LOCALE_ROUTES, LOCALES } from '$lib/locale'
 import { SERVICE_ROUTES } from '$lib/services'
 import { checkoutReturnPath } from '$lib/server/checkout'
+import { packageQuote } from '$lib/server/pricing'
+import { SERVICES } from '$lib/catalog'
 
 vi.mock('$app/state', () => ({ page: { url: new URL('https://example.test/pricing/') } }))
 
@@ -34,6 +36,16 @@ describe('SubscribeSection (Stripe, page currency)', () => {
     const { body } = render(SubscribeSection, { props: { locale: 'en-US', preselect: ['paid-search', 'seo-content'] } })
     expect(body.match(/inputmode="decimal"/g)).toHaveLength(1)
     expect(body).not.toContain('type="email"')
+  })
+
+  it.each(LOCALES)('names by the %s pay button only the services on the 1-year term, as Stripe does', (locale) => {
+    const preselect = ['geo', 'conversion-tracking', 'backlinks'] as const
+    const { body } = render(SubscribeSection, { props: { locale, preselect: [...preselect] } })
+    const form = /<form class="sub-checkout[\s\S]*?<\/form>/.exec(body)?.[0]
+    expect(form).toContain(packageQuote(preselect, {}, 'annual', locale).contract?.notice)
+    expect(form).toContain(SERVICES.backlinks.name[locale])
+    expect(form).toContain(SERVICES.geo.name[locale])
+    expect(form).not.toContain(SERVICES['conversion-tracking'].name[locale])
   })
 })
 

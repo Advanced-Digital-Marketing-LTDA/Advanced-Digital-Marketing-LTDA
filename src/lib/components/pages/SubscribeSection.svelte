@@ -24,7 +24,7 @@
   import { parseBRLInput } from '$lib/brl'
   import { parseUSDInput } from '$lib/usd'
   import { checkoutServerError, createIdempotencyKeys, fetchCheckoutUrl } from '$lib/client/checkout'
-  import { planTermName, planTermNotice, type PlanTerm } from '$lib/plans'
+  import { packageTermNotice, planTermName, type PlanTerm } from '$lib/plans'
   import PackagePanel from './PackagePanel.svelte'
   import TermSwitch from './TermSwitch.svelte'
   import type { Locale } from '$lib/locale'
@@ -129,9 +129,11 @@
     return prices.reduce((sum, price) => (sum === undefined || price === undefined ? undefined : sum + price), 0)
   })
 
-  /** Whether the package holds a service sold on the 1-year contract. */
-  let onContract = $derived(
-    term === 'annual' && offers.some((offer) => offer.pricing.kind === 'term' && selected.has(offer.id)),
+  /** Names of the selected services sold on the 1-year contract. */
+  let contractNames = $derived(
+    term === 'annual'
+      ? offers.filter((offer) => offer.pricing.kind === 'term' && selected.has(offer.id)).map((offer) => offer.name[locale])
+      : [],
   )
 
   /** Flags a spend field that holds an unreadable amount; returns whether it is readable. */
@@ -282,7 +284,7 @@
         <p class="sub-error" role="alert">{errorMessage}</p>
       {/if}
 
-      {#if onContract}<p class="sub-note">{planTermNotice(locale, term)}</p>{/if}
+      {#if contractNames.length > 0}<p class="sub-note">{packageTermNotice(locale, term, contractNames)}</p>{/if}
       <button class="btn btn-solid" type="submit" disabled={submitting}>
         {submitting ? text.submitting : text.cta}
       </button>

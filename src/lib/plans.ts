@@ -81,7 +81,7 @@ function priceOnTerm(annualPrice: number, term: PlanTerm): number {
 
 type PlanText = {
   names: Record<PlanProduct, Record<PlanTier, string>>
-  terms: Record<PlanTerm, { name: string; notice: string }>
+  terms: Record<PlanTerm, { name: string; notice: string; packageNotice: string }>
   features: string
 }
 
@@ -119,10 +119,12 @@ const PLAN_TEXT: CopySource<PlanText> = {
         'This is a 1-year contract, billed monthly.',
         'Este é um contrato de 1 ano, com cobrança mensal.',
       ),
+      packageNotice: L('Minimum term of 1 year, billed monthly:', 'Prazo mínimo de 1 ano, com cobrança mensal:'),
     },
     monthly: {
       name: L('Month to month', 'Mês a mês'),
       notice: L('This plan is month to month, billed monthly.', 'Este plano é mês a mês, com cobrança mensal.'),
+      packageNotice: L('Month to month, billed monthly:', 'Mês a mês, com cobrança mensal:'),
     },
   },
 }
@@ -145,6 +147,12 @@ export function planTitle(locale: Locale, product: PlanProduct, tier: PlanTier, 
 /** The term, spelled out next to the pay button on the site and in Stripe. */
 export function planTermNotice(locale: Locale, term: PlanTerm): string {
   return withEarlyCancel(locale, term, planText(locale).terms[term].notice)
+}
+
+/** The term of a package, naming the services sold on it: the same text beside
+ *  the pay button on the site and in Stripe. */
+export function packageTermNotice(locale: Locale, term: PlanTerm, serviceNames: readonly string[]): string {
+  return withEarlyCancel(locale, term, `${planText(locale).terms[term].packageNotice} ${serviceNames.join(', ')}.`)
 }
 
 /** `notice`, followed on the 1-year term by what leaving early costs. */
