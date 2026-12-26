@@ -3,7 +3,7 @@
  * that names and baseline values are validated loudly, and the direction logic.
  */
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -157,13 +157,11 @@ describe('end-to-end runs on a nested source tree', () => {
     expect(main(['type'], tree)).toBe(1)
   })
 
-  it('ignores a git planted earlier in PATH', () => {
+  it('runs git without looking it up in PATH', () => {
     writeBaseline({ test: 3, suppress: 2, type: 1 })
     execFileSync('git', ['add', '.ratchet'], { cwd: tree })
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-qm', 'baseline'], { cwd: tree })
-    put('bin/git', ['#!/bin/sh', 'echo planted:0'])
-    chmodSync(join(tree, 'bin/git'), 0o755)
-    vi.stubEnv('PATH', `${join(tree, 'bin')}:${process.env.PATH}`)
+    vi.stubEnv('PATH', tree)
     vi.stubEnv('RATCHET_BASE_REF', 'HEAD')
     expect(main([], tree)).toBe(0)
   })
