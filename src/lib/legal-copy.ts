@@ -116,8 +116,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('1-year plans', 'Planos de 1 ano'),
         paragraphs: [
           L(
-            'A 1-year plan runs for 12 months from your first payment, and we charge your card every month. If you cancel before the 12 months end, the remaining months become due in full. Month-to-month plans have no minimum term.',
-            'O plano de 1 ano dura 12 meses a partir do primeiro pagamento, com cobrança mensal no cartão. Se você cancelar antes do fim dos 12 meses, os meses restantes passam a ser devidos por inteiro. Os planos mês a mês não têm prazo mínimo.',
+            'A 1-year plan runs for 12 months from your first payment, and we charge your card every month. Except as set out under Refunds, if you cancel before the 12 months end, the remaining months become due in full. Month-to-month plans have no minimum term. In a package, these terms apply only to the services that checkout lists with a 1-year minimum term.',
+            'O plano de 1 ano dura 12 meses a partir do primeiro pagamento, com cobrança mensal no cartão. Exceto como previsto em Reembolsos, se você cancelar antes do fim dos 12 meses, os meses restantes passam a ser devidos por inteiro. Os planos mês a mês não têm prazo mínimo. Em um pacote, estas condições valem apenas para os serviços que o checkout indica com prazo mínimo de 1 ano.',
           ),
         ],
       },
@@ -125,8 +125,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('Refunds', 'Reembolsos'),
         paragraphs: [
           L(
-            'If you buy online as an individual consumer in Brazil, you can cancel within 7 days of your purchase and we refund the full amount you paid. You agree that we can start work during those 7 days. If we complete all the services you contracted in that time, we do not give a refund. If you cancel a 1-year plan this way within those 7 days, the remaining months do not become due. This refund does not apply to the charge for the remaining months when you end a 1-year plan after those 7 days.',
-            'Se você comprar online como consumidor pessoa física no Brasil, pode cancelar em até 7 dias após a compra, e nós devolvemos o valor total pago. Você concorda que podemos começar o trabalho durante esses 7 dias. Se concluirmos todos os serviços contratados nesse prazo, não haverá reembolso. Se você cancelar um plano de 1 ano dessa forma dentro desses 7 dias, os meses restantes não passam a ser devidos. Esse reembolso não se aplica à cobrança dos meses restantes quando você encerra um plano de 1 ano depois desses 7 dias.',
+            'If you buy online as an individual consumer in Brazil, you can cancel within 7 days of your purchase and we refund the full amount you paid. You agree that we can start work during those 7 days. If we complete all the services you contracted in that time, we do not give a refund. If you cancel a 1-year plan or package this way within those 7 days, the remaining months do not become due. This refund does not apply to the charge for the remaining months when you end a 1-year plan or package after those 7 days.',
+            'Se você comprar online como consumidor pessoa física no Brasil, pode cancelar em até 7 dias após a compra, e nós devolvemos o valor total pago. Você concorda que podemos começar o trabalho durante esses 7 dias. Se concluirmos todos os serviços contratados nesse prazo, não haverá reembolso. Se você cancelar um plano ou pacote de 1 ano dessa forma dentro desses 7 dias, os meses restantes não passam a ser devidos. Esse reembolso não se aplica à cobrança dos meses restantes quando você encerra um plano ou pacote de 1 ano depois desses 7 dias.',
           ),
         ],
       },
