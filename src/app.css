@@ -384,7 +384,7 @@ img { display: block; max-width: 100%; }
   text-transform: uppercase;
 }
 .svc-menu a + a { border-top: 1px solid var(--ink-faint); }
-.svc-menu a .jp { color: var(--verm); font-family: 'ADM JP', sans-serif; font-size: 12px; letter-spacing: 0.18em; }
+.svc-menu a .jp { color: var(--verm); font-family: 'ADM JP', sans-serif; font-size: 12px; letter-spacing: 0.18em; white-space: nowrap; }
 .svc-menu a:hover, .svc-menu a[aria-current='page'] { background: var(--ink); color: var(--paper); }
 .svc-menu a:hover .jp, .svc-menu a[aria-current='page'] .jp { color: var(--verm); }
 @media (hover: hover) and (pointer: fine) { .nav-svc-btn:hover::after { transform: scaleX(1); } }

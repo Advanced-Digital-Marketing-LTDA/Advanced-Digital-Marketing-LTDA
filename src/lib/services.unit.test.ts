@@ -11,7 +11,8 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 import { CATALOG_SERVICE_IDS, SERVICES, isSubscribable } from './catalog'
-import { preselectedServices, resolveOptionCtaHref, SERVICE_CONTENT } from './services'
+import { LOCALES } from './locale'
+import { preselectedServices, resolveOptionCtaHref, resolveServiceSlug, serviceForPath, SERVICE_CONTENT, SERVICE_IDS, SERVICE_ROUTES } from './services'
 
 const CONTACT_ROUTE = '/contact/'
 const ROUTES = { contact: CONTACT_ROUTE, pricing: '/pricing/' }
@@ -34,6 +35,24 @@ describe('services ticked from the Pricing address', () => {
   })
 })
 
+describe('service page addresses', () => {
+  it.each(LOCALES)('resolves every service from its own address on %s', (locale) => {
+    for (const id of SERVICE_IDS) {
+      const route = SERVICE_ROUTES[id][locale]
+      expect(serviceForPath(route)).toBe(id)
+      expect(resolveServiceSlug(locale, route.split('/').at(-2)!)).toBe(id)
+    }
+  })
+
+  it('answers a translated slug only under its own language', () => {
+    expect(resolveServiceSlug('en-US', 'gestao-de-redes-sociais')).toBeUndefined()
+    expect(resolveServiceSlug('pt-BR', 'social-media-management')).toBeUndefined()
+    expect(serviceForPath('/services/gestao-de-redes-sociais/')).toBeUndefined()
+    expect(serviceForPath('/pt-br/servicos/social-media-management/')).toBeUndefined()
+    for (const slug of ['', 'nope', 'media-management']) expect(resolveServiceSlug('en-US', slug), slug).toBeUndefined()
+  })
+})
+
 describe('service option CTA anchors', () => {
   it('routes every one-time or free option to the contact form (never a pricing section)', () => {
     let checked = 0
@@ -53,7 +72,7 @@ describe('service option CTA anchors', () => {
       }
     }
     // Fails loudly if a `per` string is reworded and silently empties the guard.
-    expect(checked, 'no one-time option was classified — check the `per` copy match').toBe(12)
+    expect(checked, 'no one-time option was classified — check the `per` copy match').toBe(14)
   })
 
   it('never points any option at the recurring checkout anchor', () => {
@@ -73,13 +92,14 @@ describe('service option CTA anchors', () => {
         }
       }
     }
-    expect(checked, 'no one-time option was classified — check the `per` copy match').toBe(12)
+    expect(checked, 'no one-time option was classified — check the `per` copy match').toBe(14)
   })
 
   it.each([
     { service: 'technical-seo' as const, subject: 'Content development request', id: 'seo-content' },
     { service: 'technical-seo' as const, subject: 'Backlinks request', id: 'backlinks' },
     { service: 'geo' as const, subject: 'Visibility retainer inquiry', id: 'geo' },
+    { service: 'social-media-management' as const, subject: 'Social media management request', id: 'social-media-management' },
   ])('opens Pricing with only $id ticked', ({ service, subject, id }) => {
     for (const locale of ['en-US', 'pt-BR'] as const) {
       const content = SERVICE_CONTENT[locale][service]

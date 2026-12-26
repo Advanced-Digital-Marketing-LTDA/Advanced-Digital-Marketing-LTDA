@@ -3,12 +3,13 @@
   import { ADS_FEE, SEO_TERM_PRICING, formatPrice } from '$lib/catalog'
   import { LOCALE_ROUTES, type Locale } from '$lib/locale'
   import { L, resolveCopy, type CopySource } from '$lib/localized-copy'
+  import type { PlanTerm } from '$lib/plans'
   import { PACKAGE_PRESELECT, pricingHref, type PackagePageId } from '$lib/services'
   import PackagePanel from './PackagePanel.svelte'
 
   let { locale, service }: { locale: Locale; service?: PackagePageId } = $props()
 
-  const termPrice = (on: Locale): string => formatPrice(on, SEO_TERM_PRICING.monthly[on].annual)
+  const termPrice = (on: Locale, term: PlanTerm = 'annual'): string => formatPrice(on, SEO_TERM_PRICING.monthly[on][term])
 
   type CtaCopy = { button: string; leads: Record<PackagePageId | 'services', string> }
   const copy: CopySource<CtaCopy> = {
@@ -30,9 +31,13 @@
         `Meta Ads management costs ${ADS_FEE['en-US'].rate} of your ad spend, with a ${ADS_FEE['en-US'].minimum} monthly minimum. Add SEO, GEO or Google Ads and see the total before you pay.`,
         `A gestão de Meta Ads custa ${ADS_FEE['pt-BR'].rate} do seu investimento em anúncios, com mínimo de ${ADS_FEE['pt-BR'].minimum} por mês. Some SEO, GEO ou Google Ads e veja o total antes de pagar.`,
       ),
+      'social-media-management': L(
+        `Social media management costs ${termPrice('en-US')} a month on a 1-year contract, or ${termPrice('en-US', 'monthly')} month to month. Add SEO, GEO or ads and see the total before you pay.`,
+        `A gestão de redes sociais custa ${termPrice('pt-BR')} por mês no contrato de 1 ano ou ${termPrice('pt-BR', 'monthly')} mês a mês. Some SEO, GEO ou anúncios e veja o total antes de pagar.`,
+      ),
       services: L(
-        'Choose from SEO, GEO, conversion tracking and ads management, and see the total before you pay.',
-        'Escolha entre SEO, GEO, rastreamento de conversões e gestão de anúncios, e veja o total antes de pagar.',
+        'Choose from SEO, GEO, conversion tracking, ads management and social media management, and see the total before you pay.',
+        'Escolha entre SEO, GEO, rastreamento de conversões, gestão de anúncios e gestão de redes sociais, e veja o total antes de pagar.',
       ),
     },
   }

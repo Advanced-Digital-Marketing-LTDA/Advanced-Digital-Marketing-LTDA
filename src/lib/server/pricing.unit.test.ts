@@ -21,8 +21,8 @@ describe('packageQuote — totals', () => {
     { locale: 'en-US' as const, term: 'monthly', total: 600 },
     { locale: 'pt-BR' as const, term: 'annual', total: 750 },
     { locale: 'pt-BR' as const, term: 'monthly', total: 1500 },
-  ])('prices SEO Content, Backlinks and GEO on $locale ($term) at $total each', ({ locale, term, total }) => {
-    for (const id of ['seo-content', 'backlinks', 'geo']) {
+  ])('prices SEO Content, Backlinks, GEO and Social Media Management on $locale ($term) at $total each', ({ locale, term, total }) => {
+    for (const id of ['seo-content', 'backlinks', 'geo', 'social-media-management']) {
       expect(packageQuote([id], {}, term, locale)).toMatchObject({ total, items: [{ id, amount: total }] })
     }
   })
@@ -37,12 +37,12 @@ describe('packageQuote — totals', () => {
   })
 
   it.each([
-    // 300 × 3 + 100 + max(5% of 10000, 100) + max(5% of 3000, 100)
-    { locale: 'en-US' as const, total: 300 * 3 + 100 + 500 + 150 },
-    // 750 × 3 + 250 + max(5% of 10000, 250) + max(5% of 3000, 250)
-    { locale: 'pt-BR' as const, total: 750 * 3 + 250 + 500 + 250 },
+    // 300 × 4 + 100 + max(5% of 10000, 100) + max(5% of 3000, 100)
+    { locale: 'en-US' as const, total: 300 * 4 + 100 + 500 + 150 },
+    // 750 × 4 + 250 + max(5% of 10000, 250) + max(5% of 3000, 250)
+    { locale: 'pt-BR' as const, total: 750 * 4 + 250 + 500 + 250 },
   ])('sums every service on $locale', ({ locale, total }) => {
-    const quote = packageQuote(['seo-content', 'backlinks', 'geo', 'conversion-tracking', 'paid-search', 'meta-ads'], ADS_SPEND, 'annual', locale)
+    const quote = packageQuote(['seo-content', 'backlinks', 'geo', 'conversion-tracking', 'paid-search', 'meta-ads', 'social-media-management'], ADS_SPEND, 'annual', locale)
     expect(quote.total).toBe(total)
   })
 

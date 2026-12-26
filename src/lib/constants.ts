@@ -259,6 +259,19 @@ const META_ADS_SERVICES_CARD: CopySource<HomeService> = {
   product: C('meta-ads-management'),
 }
 
+const SOCIAL_MEDIA_SERVICES_CARD: CopySource<HomeService> = {
+  jp: C('運用'),
+  serviceId: C('social-media-management'),
+  title: L('Social Media Management', 'Gestão de Redes Sociais'),
+  line: L('Unlimited posts for one monthly price.', 'Posts ilimitados por um preço mensal.'),
+  detail: L(
+    'We create and manage your posts, with no limit on how many. Still images are included at no extra cost. Videos are extra: ask through the contact form and we price them separately.',
+    'Criamos e gerenciamos seus posts, sem limite de quantidade. Imagens estáticas estão incluídas sem custo extra. Vídeos são um extra: peça pelo formulário de contato, com preço à parte.',
+  ),
+  tags: [L('Post creation', 'Criação de posts'), L('Post management', 'Gestão de posts'), L('Still images included', 'Imagens estáticas incluídas'), L('Videos on request', 'Vídeos sob consulta')],
+  product: C('social-media-management'),
+}
+
 type HomepageStepCopy = readonly [CopySource<string>, CopySource<string>]
 
 function numberedHomepageSteps(...steps: HomepageStepCopy[]): CopySource<HomeStep[]> {
@@ -326,7 +339,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     servicesHeading: L('What we do', 'O que fazemos'),
     serviceCta: L('Start with this service', 'Começar com este serviço'),
     serviceFullPage: L('See the full page for', 'Veja a página completa de'),
-    services: [SEO_SERVICES_CARD, GEO_SERVICES_CARD, WEB_DEVELOPMENT_SERVICES_CARD, PAID_SEARCH_SERVICES_CARD, META_ADS_SERVICES_CARD],
+    services: [SEO_SERVICES_CARD, GEO_SERVICES_CARD, WEB_DEVELOPMENT_SERVICES_CARD, PAID_SEARCH_SERVICES_CARD, META_ADS_SERVICES_CARD, SOCIAL_MEDIA_SERVICES_CARD],
     processLabel: L('Process', 'Processo'),
     processHeading: L('How it runs', 'Do primeiro contato ao crescimento'),
     // The English homepage reuses the service engagement flow; the Portuguese

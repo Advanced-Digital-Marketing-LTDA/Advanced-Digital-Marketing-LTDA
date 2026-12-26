@@ -21,6 +21,7 @@ export const CATALOG_SERVICE_IDS = [
   'conversion-tracking',
   'paid-search',
   'meta-ads',
+  'social-media-management',
   'ai-automation',
 ] as const
 export type CatalogServiceId = (typeof CATALOG_SERVICE_IDS)[number]
@@ -82,7 +83,7 @@ export type CatalogService = {
   active: boolean
 }
 
-/** Monthly price of the SEO and GEO services sold on a term. */
+/** Monthly price of the SEO, GEO and social media services sold on a term. */
 export const SEO_TERM_PRICING = {
   kind: 'term',
   monthly: { 'en-US': { annual: 300, monthly: 600 }, 'pt-BR': { annual: 750, monthly: 1500 } },
@@ -165,6 +166,18 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
         `Campanhas no Facebook e Instagram gerenciadas contra os mesmos dados de conversão da sua estratégia orgânica. Mensalidade: ${ADS_FEE['pt-BR'].rate} do investimento mensal em anúncios, mínimo de ${ADS_FEE['pt-BR'].minimum}.`,
     },
     pricing: { kind: 'ads-spend' },
+    active: true,
+  },
+  'social-media-management': {
+    id: 'social-media-management',
+    name: { 'en-US': 'Social Media Management', 'pt-BR': 'Gestão de Redes Sociais' },
+    description: {
+      'en-US':
+        'Unlimited post creation and management. Still images are included, and videos are priced separately.',
+      'pt-BR':
+        'Criação e gestão ilimitadas de posts. Imagens estáticas estão incluídas, e vídeos são cobrados à parte.',
+    },
+    pricing: SEO_TERM_PRICING,
     active: true,
   },
   'ai-automation': {

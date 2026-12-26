@@ -62,7 +62,7 @@ describe('English technical SEO page', () => {
     expect(body).not.toMatch(/href="https:\/\/[^"]*\/contact\//)
   })
 
-  it.each(['geo', 'web-development', 'paid-search', 'meta-ads', 'ai-automation'])('keeps %s on its existing service layout', (slug) => {
+  it.each(['geo', 'web-development', 'paid-search', 'meta-ads', 'social-media-management', 'ai-automation'])('keeps %s on its existing service layout', (slug) => {
     const data = pageLoad({ params: { slug }, data: serverLoad({ params: { slug } }) })
     expect(data.service).toBe(slug)
     expect(data.technicalSeo).toBeNull()
@@ -103,7 +103,7 @@ describe('Portuguese technical SEO page', () => {
     expect(head).not.toContain('preview.example.test')
   })
 
-  it.each(['geo', 'web-development', 'paid-search', 'meta-ads', 'ai-automation'])('keeps %s on the generic Portuguese layout', (slug) => {
+  it.each(['geo', 'web-development', 'paid-search', 'meta-ads', 'gestao-de-redes-sociais', 'ai-automation'])('keeps %s on the generic Portuguese layout', (slug) => {
     const { body, head } = portugueseDocument('', slug)
     expect(portugueseServerLoad({ params: { slug } }).technicalSeo).toBeNull()
     expect(body).toContain('index-home service-page portuguese')
