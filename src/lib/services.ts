@@ -1,6 +1,6 @@
 import type { Locale } from '$lib/locale'
 import { normalizePath } from './path.ts'
-import { SEO_TERM_PRICING, formatPrice, getService, isSubscribable, type CatalogServiceId } from './catalog'
+import { BACKLINKS_PRICING, SEO_TERM_PRICING, formatPrice, getService, isSubscribable, type CatalogServiceId } from './catalog'
 import { C, L, resolveCopy, type CopySource } from './localized-copy'
 import { INQUIRY_CTA } from './common-copy'
 
@@ -283,13 +283,15 @@ function engagementSteps(
 /** An audit, sold once and delivered in two weeks. */
 const AUDIT_PRICE = { priceBRL: 250, per: SHARED.perTwoWeeks } as const
 
-/** The SEO, GEO, social media and CRM services sold on a term: the card shows the 1-year price, with the
+/** The card price of a service sold on a term: the 1-year price, with the
  *  month-to-month price under it. */
-const SEO_TERM_PRICE = {
-  priceBRL: SEO_TERM_PRICING.monthly['pt-BR'].annual,
-  monthToMonthBRL: SEO_TERM_PRICING.monthly['pt-BR'].monthly,
-  per: SHARED.perMonthOneYear,
-} as const
+function termCardPrice({ monthly }: typeof SEO_TERM_PRICING | typeof BACKLINKS_PRICING) {
+  const { annual, monthly: monthToMonth } = monthly['pt-BR']
+  return { priceBRL: annual, monthToMonthBRL: monthToMonth, per: SHARED.perMonthOneYear }
+}
+
+/** The technical SEO, GEO, social media and CRM services. */
+const SEO_TERM_PRICE = termCardPrice(SEO_TERM_PRICING)
 
 /** Work priced on request. */
 const QUOTE_ONLY = { priceBRL: null, priceLabel: L('Quote only', 'Sob consulta') } as const
@@ -358,11 +360,11 @@ const TECHNICAL_SEO_OPTIONS: CopySource<ServiceOption[]> = [
   {
     flag: SHARED.flagRecommended,
     jp: C('設計'),
-    name: L('Content Development', 'Desenvolvimento de Conteúdo'),
+    name: L('Technical SEO', 'SEO Técnico'),
     ...SEO_TERM_PRICE,
     desc: L(
-      'Four articles each month, planned around your buyers’ questions, with writing, on-page editing, and internal links.',
-      'Quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos.',
+      'Four articles each month, planned around your buyers’ questions, with writing, on-page editing, and internal links. Technical fixes are priced separately.',
+      'Quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos. Correções técnicas são cobradas à parte.',
     ),
     items: [
       L('4 articles per month', '4 artigos por mês'),
@@ -372,15 +374,15 @@ const TECHNICAL_SEO_OPTIONS: CopySource<ServiceOption[]> = [
       L('Schema attached to every page', 'Schema em cada página'),
       L('Monthly publishing cycle', 'Ciclo mensal de publicação'),
     ],
-    cta: L('Start content development', 'Começar com conteúdo'),
-    subject: C('Content development request'),
-    topic: L('Content development', 'Desenvolvimento de conteúdo'),
+    cta: L('Subscribe', 'Assinar'),
+    subject: C('Technical SEO request'),
+    topic: L('Technical SEO', 'SEO técnico'),
     preselect: C('seo-content'),
   },
   {
     jp: C('検索'),
     name: C('Backlinks'),
-    ...SEO_TERM_PRICE,
+    ...termCardPrice(BACKLINKS_PRICING),
     desc: L(
       'Authority earned from sites that matter: outreach, digital PR and linkable assets, with the source and the rationale reported for every placement.',
       'Autoridade conquistada de sites que importam: divulgação, relações públicas digitais e ativos linkáveis, com fonte e justificativa reportadas para cada colocação.',
@@ -791,8 +793,8 @@ const TECHNICAL_SEO_ENTRY: CopySource<ServiceContent> = {
   optionsLabel: SHARED.optionsLabel,
   optionsHeading: L('Choose how we start.', 'Escolha como começar.'),
   optionsLead: L(
-    'Order the audit once, or subscribe to content or backlinks and pay by the month.',
-    'Peça a auditoria uma única vez ou assine conteúdo ou backlinks e pague por mês.',
+    'Order the audit once, or subscribe to Technical SEO or backlinks and pay by the month.',
+    'Peça a auditoria uma única vez ou assine SEO técnico ou backlinks e pague por mês.',
   ),
   options: TECHNICAL_SEO_OPTIONS,
   optionsNote: SHARED.optionsNote,

@@ -49,12 +49,16 @@ describe('isServiceId', () => {
 
 describe('catalog pricing (user-defined)', () => {
   it('charges less on the 1-year term than month to month for every service sold on a term', () => {
-    for (const id of ['seo-content', 'backlinks', 'geo'] as const) {
+    for (const id of ['seo-content', 'geo'] as const) {
       expect(SERVICES[id].pricing).toEqual({
         kind: 'term',
         monthly: { 'en-US': { annual: 300, monthly: 600 }, 'pt-BR': { annual: 750, monthly: 1500 } },
       })
     }
+    expect(SERVICES.backlinks.pricing).toEqual({
+      kind: 'term',
+      monthly: { 'en-US': { annual: 600, monthly: 1200 }, 'pt-BR': { annual: 1500, monthly: 3000 } },
+    })
     expect(SERVICES['conversion-tracking'].pricing).toEqual({
       kind: 'term',
       monthly: { 'en-US': { annual: 100, monthly: 200 }, 'pt-BR': { annual: 250, monthly: 500 } },
@@ -114,8 +118,8 @@ describe('adSpendFee', () => {
 
 describe('monthlyPrice', () => {
   it('follows the term only for services sold on one, and the spend only for ads', () => {
-    expect(monthlyPrice(SERVICES.backlinks.pricing as never, 'en-US', 'annual', 0)).toBe(300)
-    expect(monthlyPrice(SERVICES.backlinks.pricing as never, 'pt-BR', 'monthly', 0)).toBe(1500)
+    expect(monthlyPrice(SERVICES.backlinks.pricing as never, 'en-US', 'annual', 0)).toBe(600)
+    expect(monthlyPrice(SERVICES.backlinks.pricing as never, 'pt-BR', 'monthly', 0)).toBe(3000)
     expect(monthlyPrice(SERVICES['conversion-tracking'].pricing as never, 'pt-BR', 'monthly', 9000)).toBe(500)
     expect(monthlyPrice({ kind: 'fixed', monthly: { 'en-US': 70, 'pt-BR': 175 } }, 'pt-BR', 'monthly', 9000)).toBe(175)
     expect(monthlyPrice(SERVICES['meta-ads'].pricing as never, 'en-US', 'monthly', 6000)).toBe(300)

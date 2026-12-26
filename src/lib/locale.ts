@@ -31,7 +31,7 @@ export const PAGE_META: Record<Locale, Record<PageId, { title: string; descripti
     },
     pricing: {
       title: 'Pricing: SEO, GEO and Ads | Advanced Digital Marketing LTDA',
-      description: 'Compare monthly prices for SEO content, backlinks, GEO, conversion tracking, ads, social media and CRM management. Pick your services, see the total and pay with Stripe.',
+      description: 'Compare monthly prices for technical SEO, backlinks, GEO, conversion tracking, ads, social media and CRM management. Pick your services, see the total and pay with Stripe.',
     },
     about: {
       title: 'About Andrew Philip Weilbacher | Advanced Digital Marketing LTDA',
@@ -49,7 +49,7 @@ export const PAGE_META: Record<Locale, Record<PageId, { title: string; descripti
     },
     pricing: {
       title: 'Preços de SEO, GEO e Ads | Advanced Digital Marketing LTDA',
-      description: 'Veja os preços mensais de conteúdo SEO, backlinks, GEO, rastreamento de conversões e gestão de anúncios, redes sociais e CRM. Monte seu pacote, veja o total e pague no Stripe.',
+      description: 'Veja os preços mensais de SEO técnico, backlinks, GEO, rastreamento de conversões e gestão de anúncios, redes sociais e CRM. Monte seu pacote, veja o total e pague no Stripe.',
     },
     about: {
       title: 'Sobre Andrew Philip Weilbacher | Engenharia de busca em São Paulo',

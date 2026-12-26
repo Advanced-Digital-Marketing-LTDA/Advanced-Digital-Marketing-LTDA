@@ -84,10 +84,16 @@ export type CatalogService = {
   active: boolean
 }
 
-/** Monthly price of the SEO, GEO, social media and CRM services sold on a term. */
+/** Monthly price of the technical SEO, GEO, social media and CRM services sold on a term. */
 export const SEO_TERM_PRICING = {
   kind: 'term',
   monthly: { 'en-US': { annual: 300, monthly: 600 }, 'pt-BR': { annual: 750, monthly: 1500 } },
+} as const satisfies ServicePricing
+
+/** Monthly price of Backlinks. */
+export const BACKLINKS_PRICING = {
+  kind: 'term',
+  monthly: { 'en-US': { annual: 600, monthly: 1200 }, 'pt-BR': { annual: 1500, monthly: 3000 } },
 } as const satisfies ServicePricing
 
 /** What the 1-year term saves against month to month on every service sold on a term, in whole percent. */
@@ -102,14 +108,15 @@ function seoTermService(id: CatalogServiceId, name: Record<Locale, string>, desc
 }
 
 export const SERVICES: Record<CatalogServiceId, CatalogService> = {
+  // Sold as Technical SEO. The id stays, since checkout references and Pricing links carry it.
   'seo-content': {
     id: 'seo-content',
-    name: { 'en-US': 'SEO Content', 'pt-BR': 'Conteúdo SEO' },
+    name: { 'en-US': 'Technical SEO', 'pt-BR': 'SEO Técnico' },
     description: {
       'en-US':
-        'Four articles each month, planned around your buyers’ questions, with writing, on-page editing, and internal links.',
+        'Four articles each month, planned around your buyers’ questions, with writing, on-page editing, and internal links. Technical fixes are priced separately.',
       'pt-BR':
-        'Quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos.',
+        'Quatro artigos por mês, planejados para responder às dúvidas dos seus compradores, com redação, edição on-page e links internos. Correções técnicas são cobradas à parte.',
     },
     pricing: SEO_TERM_PRICING,
     active: true,
@@ -123,7 +130,7 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
       'pt-BR':
         'Autoridade conquistada em sites relevantes, com a fonte e a justificativa reportadas para cada inserção.',
     },
-    pricing: SEO_TERM_PRICING,
+    pricing: BACKLINKS_PRICING,
     active: true,
   },
   geo: {

@@ -49,9 +49,9 @@ describe('English technical SEO page', () => {
 
   it('shows both contract prices and links each option to Pricing', () => {
     const { body } = documentFor()
-    for (const id of ['seo-content', 'backlinks']) {
-      expect(optionCard(body, id)).toContain('<p class="opt-price">$300</p>')
-      expect(optionCard(body, id)).toContain('$600')
+    for (const [id, annual, monthly] of [['seo-content', '$300', '$600'], ['backlinks', '$600', '$1,200']]) {
+      expect(optionCard(body, id)).toContain(`<p class="opt-price">${annual}</p>`)
+      expect(optionCard(body, id)).toContain(monthly)
     }
     expect(body).toContain('<p class="opt-price">$100</p>')
   })
@@ -86,9 +86,9 @@ describe('Portuguese technical SEO page', () => {
 
   it('shows both contract prices and the audit price in reais', () => {
     const { body } = portugueseDocument()
-    for (const id of ['seo-content', 'backlinks']) {
-      expect(optionCard(body, id)).toContain('<p class="opt-price">R$\u00A0750</p>')
-      expect(optionCard(body, id)).toContain('R$\u00A01.500')
+    for (const [id, annual, monthly] of [['seo-content', '750', '1.500'], ['backlinks', '1.500', '3.000']]) {
+      expect(optionCard(body, id)).toContain(`<p class="opt-price">R$\u00A0${annual}</p>`)
+      expect(optionCard(body, id)).toContain(`R$\u00A0${monthly}`)
     }
     expect(body).toContain('<p class="opt-price">R$\u00A0250</p>')
   })

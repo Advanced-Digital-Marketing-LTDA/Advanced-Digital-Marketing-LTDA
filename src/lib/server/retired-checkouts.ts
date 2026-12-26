@@ -1,12 +1,14 @@
 /**
  * Checkouts the site no longer opens: retired products (the one-time website
- * builds and the US$ 60 Hosting service) and everything sold at the prices
- * before December 2026. A customer can still pay a session opened before a
+ * builds and the US$ 60 Hosting service), everything sold at the prices before
+ * December 2026, and packages with Backlinks at its first term price. A customer can still pay a session opened before a
  * change (Stripe sessions stay open for 24 hours) or reload its result page, so
  * the completion pages must recognize the amounts it was opened with.
  */
+import { SERVICES, type CatalogService, type CatalogServiceId } from '$lib/catalog'
+import type { Locale } from '$lib/locale'
 import { planForReference, type PlanProduct, type PlanTier } from '$lib/plans'
-import type { ExpectedTotal } from './pricing.ts'
+import { packageTotalForReference, type ExpectedTotal } from './pricing.ts'
 
 const RETIRED_BUILDS_USD: ReadonlyMap<string, number> = new Map([
   ['website-build:website:new', 750],
@@ -59,10 +61,25 @@ function retiredPlanBRL(reference: string): ExpectedTotal | null {
   return { amount: plan.term === 'monthly' ? annual * RETIRED_MONTH_TO_MONTH_MULTIPLIER : annual, isFloor: false }
 }
 
+/** The catalog while Backlinks cost the same as the other SEO services. */
+const RETIRED_BACKLINKS_CATALOG: Record<CatalogServiceId, CatalogService> = {
+  ...SERVICES,
+  backlinks: {
+    ...SERVICES.backlinks,
+    pricing: { kind: 'term', monthly: { 'en-US': { annual: 300, monthly: 600 }, 'pt-BR': { annual: 750, monthly: 1500 } } },
+  },
+}
+
+/** Total of a package opened with Backlinks at its first term price, or null for any other reference. */
+function retiredBacklinksPackage(reference: string, locale: Locale): ExpectedTotal | null {
+  return /[:+]backlinks:/.test(reference) ? packageTotalForReference(reference, locale, RETIRED_BACKLINKS_CATALOG) : null
+}
+
 /** What a retired checkout must have charged in a currency, or null when it never existed. */
 export function retiredCheckoutTotal(reference: string, currency: string | null): ExpectedTotal | null {
-  if (currency === 'brl') return retiredPlanBRL(reference)
+  if (currency === 'brl') return retiredPlanBRL(reference) ?? retiredBacklinksPackage(reference, 'pt-BR')
   if (currency !== 'usd') return null
   const build = RETIRED_BUILDS_USD.get(reference)
-  return build === undefined ? retiredPackageUSD(reference) : { amount: build, isFloor: false }
+  if (build !== undefined) return { amount: build, isFloor: false }
+  return retiredPackageUSD(reference) ?? retiredBacklinksPackage(reference, 'en-US')
 }

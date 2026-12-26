@@ -29,8 +29,9 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   The add-on is sold with the New Screens and Design Changes app plans only; the
   endpoint rejects it on app maintenance with 400 `invalid_plan`.
   All amounts are derived server-side.
-- **Package term:** SEO Content, Backlinks, GEO, Social Media Management and CRM Management cost $300 / R$ 750 a month with a
-  1-year minimum term or $600 / R$ 1,500 month to month. Conversion Tracking costs
+- **Package term:** Technical SEO (id `seo-content`, four articles included), GEO, Social Media Management and CRM Management cost $300 / R$ 750 a month with a
+  1-year minimum term or $600 / R$ 1,500 month to month. Backlinks cost
+  $600 / R$ 1,500 or $1,200 / R$ 3,000. Conversion Tracking costs
   $100 / R$ 250 with the 1-year minimum term or $200 / R$ 500 month to month. The
   term is in the line-item name, next to Stripe's pay button, in the
   `client_reference_id`, e.g. `package:seo-content:annual+paid-search`, and in

@@ -171,15 +171,19 @@ export function matchesExpected(expected: ExpectedTotal, amountTotal: number): b
  * Used by the checkout-completion pages to refuse success claims for paid
  * sessions that are not bound to a checkout this site created.
  */
-export function packageTotalForReference(reference: string, locale: Locale): ExpectedTotal | null {
+export function packageTotalForReference(
+  reference: string,
+  locale: Locale,
+  catalog: Record<CatalogServiceId, CatalogService> = SERVICES,
+): ExpectedTotal | null {
   if (!reference.startsWith(PACKAGE_PREFIX)) return null
   const named = new Set(reference.slice(PACKAGE_PREFIX.length).split('+').map((part) => part.split(':')[0]))
-  const ids = CATALOG_SERVICE_IDS.filter((id) => named.has(id) && isSubscribable(SERVICES[id]))
+  const ids = CATALOG_SERVICE_IDS.filter((id) => named.has(id) && isSubscribable(catalog[id]))
   // Rebuilding the reference rejects every spelling the server never emits.
   const term = PLAN_TERMS.find((candidate) => packageReference(ids, candidate) === reference)
   if (!term || ids.length === 0) return null
   return {
-    amount: toCents(ids.reduce((sum, id) => sum + monthlyPrice(soldPricing(SERVICES[id]), locale, term, 0), 0)),
-    isFloor: ids.some((id) => SERVICES[id].pricing.kind === 'ads-spend'),
+    amount: toCents(ids.reduce((sum, id) => sum + monthlyPrice(soldPricing(catalog[id]), locale, term, 0), 0)),
+    isFloor: ids.some((id) => catalog[id].pricing.kind === 'ads-spend'),
   }
 }

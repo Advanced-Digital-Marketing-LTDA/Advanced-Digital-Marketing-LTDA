@@ -96,7 +96,7 @@ describe('service option CTA anchors', () => {
   })
 
   it.each([
-    { service: 'technical-seo' as const, subject: 'Content development request', id: 'seo-content' },
+    { service: 'technical-seo' as const, subject: 'Technical SEO request', id: 'seo-content' },
     { service: 'technical-seo' as const, subject: 'Backlinks request', id: 'backlinks' },
     { service: 'geo' as const, subject: 'Visibility retainer inquiry', id: 'geo' },
     { service: 'social-media-management' as const, subject: 'Social media management request', id: 'social-media-management' },

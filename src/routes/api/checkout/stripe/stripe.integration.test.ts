@@ -124,7 +124,7 @@ describe('POST /api/checkout/stripe', () => {
     const body = sentBody()
     expect(body.get('success_url')).toBe('https://advanceddigitalmarketingltda.com/checkout/complete/?session_id={CHECKOUT_SESSION_ID}')
     expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/pricing/#subscribe')
-    expect(body.get('line_items[0][price_data][product_data][name]')).toBe('SEO Content (1-year term)')
+    expect(body.get('line_items[0][price_data][product_data][name]')).toBe('Technical SEO (1-year term)')
     expect(body.get('line_items[1][price_data][product_data][name]')).toBe('Conversion Tracking (1-year term)')
   })
 
@@ -168,7 +168,7 @@ describe('POST /api/checkout/stripe', () => {
     expect(body.get('locale')).toBe('pt-BR')
     expect(body.get('success_url')).toBe('https://advanceddigitalmarketingltda.com/pt-br/checkout/complete/?session_id={CHECKOUT_SESSION_ID}')
     expect(body.get('cancel_url')).toBe('https://advanceddigitalmarketingltda.com/pt-br/precos/#subscribe')
-    expect(body.get('line_items[0][price_data][product_data][name]')).toBe('Conteúdo SEO (Contrato de 1 ano)')
+    expect(body.get('line_items[0][price_data][product_data][name]')).toBe('SEO Técnico (Contrato de 1 ano)')
     expect(body.get('line_items[1][price_data][product_data][name]')).toBe('Rastreamento de Conversões (Contrato de 1 ano)')
     expect(body.get('line_items[0][price_data][currency]')).toBe('brl')
     expect(body.get('line_items[0][price_data][unit_amount]')).toBe('75000')

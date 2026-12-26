@@ -69,7 +69,7 @@ Yes. We write each fix so your developer can apply it, answer their questions, a
 
 ### Do you write content too?
 
-Yes. SEO Content is four articles a month, from $300 a month on a 1-year term or $600 month to month. You can subscribe on the Pricing page.
+Yes. The monthly Technical SEO subscription includes four articles a month, from $300 a month on a 1-year term or $600 month to month. You can subscribe on the Pricing page.
 
 ## Tell us which page is stuck
 

@@ -16,12 +16,12 @@
     button: L('Build my package', 'Montar meu pacote'),
     leads: {
       'technical-seo': L(
-        `SEO Content starts at ${termPrice('en-US')} a month. Add backlinks, GEO or ads and see the total before you pay.`,
-        `Conteúdo SEO a partir de ${termPrice('pt-BR')} por mês. Some backlinks, GEO ou anúncios e veja o total antes de pagar.`,
+        `Technical SEO starts at ${termPrice('en-US')} a month, with four articles included. Add backlinks, GEO or ads and see the total before you pay.`,
+        `SEO técnico a partir de ${termPrice('pt-BR')} por mês, com quatro artigos incluídos. Some backlinks, GEO ou anúncios e veja o total antes de pagar.`,
       ),
       geo: L(
-        `GEO starts at ${termPrice('en-US')} a month. Add SEO content, backlinks or ads and see the total before you pay.`,
-        `GEO a partir de ${termPrice('pt-BR')} por mês. Some conteúdo SEO, backlinks ou anúncios e veja o total antes de pagar.`,
+        `GEO starts at ${termPrice('en-US')} a month. Add technical SEO, backlinks or ads and see the total before you pay.`,
+        `GEO a partir de ${termPrice('pt-BR')} por mês. Some SEO técnico, backlinks ou anúncios e veja o total antes de pagar.`,
       ),
       'paid-search': L(
         `Google Ads management costs ${ADS_FEE['en-US'].rate} of your ad spend, with a ${ADS_FEE['en-US'].minimum} monthly minimum. Add SEO, GEO or Meta Ads and see the total before you pay.`,
