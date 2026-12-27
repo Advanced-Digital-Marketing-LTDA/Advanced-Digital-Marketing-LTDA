@@ -1506,6 +1506,7 @@ img { display: block; max-width: 100%; }
   .blog-gateway__title { font-size: 10.6vw; }
   .blog-index-list { grid-template-columns: minmax(0, 1fr); }
   .blog-card--lead { padding: 1.5rem; }
+  .blog-card--lead h2 { font-size: min(6.5vw, 2rem); }
   .blog-article__header { padding-top: 7rem; padding-bottom: 3rem; }
   .blog-article__body { padding-bottom: 6rem; font-size: 1rem; }
   /* Sized so the longest title words fit on one line. */
@@ -1523,5 +1524,4 @@ img { display: block; max-width: 100%; }
 /* Narrow phones: scale the largest headings so their longest word fits. */
 @media (max-width: 375px) {
   .index-home h2.shear { font-size: 10.6vw; }
-  .blog-card--lead h2 { font-size: 8.5vw; }
 }
