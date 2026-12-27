@@ -157,6 +157,15 @@ describe('end-to-end runs on a nested source tree', () => {
     expect(main(['type'], tree)).toBe(1)
   })
 
+  it('runs git without looking it up in PATH', () => {
+    writeBaseline({ test: 3, suppress: 2, type: 1 })
+    execFileSync('git', ['add', '.ratchet'], { cwd: tree })
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-qm', 'baseline'], { cwd: tree })
+    vi.stubEnv('PATH', tree)
+    vi.stubEnv('RATCHET_BASE_REF', 'HEAD')
+    expect(main([], tree)).toBe(0)
+  })
+
   it('update mode writes current counts and tightens freely', () => {
     writeBaseline({ test: 1, suppress: 5, type: 4 })
     expect(main(['all', '--update'], tree)).toBe(0)
