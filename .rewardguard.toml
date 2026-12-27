@@ -1,6 +1,19 @@
 # Read from the trusted base; proposed changes cannot alter their own review.
 run_tests = false
 
+# Setting this replaces RewardGuard's defaults, so they are listed again before the
+# image and font files, which it cannot read.
+[paths]
+exclude = [
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/build/**",
+  "**/coverage/**",
+  "**/*.min.js",
+  "**/{package-lock.json,yarn.lock,pnpm-lock.yaml}",
+  "**/*.{jpg,woff2}",
+]
+
 [judge]
 model = "jev-1.13.0"
 
