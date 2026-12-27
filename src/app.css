@@ -842,7 +842,10 @@ img { display: block; max-width: 100%; }
   :root { --pad-l: 20px; --pad-r: 20px; }
   body { font-size: 16px; }
   .site-rail-label { font-size: 0.58rem; letter-spacing: 0.26em; }
-  .editorial-nav__inner { min-height: 60px; padding-top: 0.65rem; padding-bottom: 0.65rem; }
+  .editorial-nav__inner { min-height: 60px; padding: 0.65rem var(--pad-r) 0.65rem var(--pad-l); }
+  /* The negative margin keeps the bar at 60px around a 44px tap target. */
+  html.nav-enhanced .editorial-menu-button { min-height: 44px; margin-block: -3px; }
+  .editorial-mobile-menu { padding-left: var(--pad-l); }
   .editorial-brand { font-size: 0.8rem; }
   .editorial-brand__seal { width: 1.55rem; height: 1.55rem; font-size: 0.82rem; }
   .language-suggestion { top: 72px; right: 20px; left: calc(var(--rail-w) + 20px); align-items: flex-start; flex-wrap: wrap; }
@@ -874,6 +877,11 @@ img { display: block; max-width: 100%; }
   .process-cta { justify-content: flex-start; margin-top: 3rem; }
   .why-grid, .people-grid, .about-story__grid, .contact-form-grid { display: block; }
   .contact-form-grid__notes { margin-top: 3rem; }
+  /* iOS zooms the page when a focused field is smaller than 16px. */
+  .contact-form__field input, .contact-form__field textarea { font-size: 16px; }
+  .contact-form__consent input { width: 22px; height: 22px; }
+  .contact-section--compact .hanko-cta + p { margin-top: 1.5rem; }
+  .legal-document p { overflow-wrap: anywhere; }
   .why-image { margin: 2rem calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l)); }
   .why-image img { min-height: 0; }
   .why-copy { margin: -1px 0 0; padding: 2rem 1.5rem 0 0; background: var(--paper); }
@@ -905,6 +913,9 @@ img { display: block; max-width: 100%; }
   .editorial-footer { padding-top: 3.5rem; }
   .editorial-footer__grid { display: block; }
   .editorial-footer__links, .editorial-footer__cta { margin-top: 2.5rem; }
+  .editorial-footer ul { gap: 0; }
+  .editorial-footer li a { min-height: 44px; align-items: center; }
+  .editorial-footer__cta a { padding-top: 14px; }
   .editorial-footer__base { flex-direction: column; margin-top: 2.5rem; line-height: 1.7; }
 }
 
@@ -1243,6 +1254,14 @@ img { display: block; max-width: 100%; }
   .hero-city::after { background: linear-gradient(0deg, var(--index-ink) 5%, rgba(18, 18, 18, .74) 50%, rgba(18, 18, 18, .45)); }
 }
 
+@media (max-width: 700px) {
+  .index-home .hero-row .cta-row { width: 100%; flex-direction: column; gap: 12px; }
+  .index-home .hero-row .btn { justify-content: center; text-align: center; }
+  .index-home .svc-cta { min-height: 44px; margin-bottom: 0; }
+  .index-home .svc-head[aria-expanded='true'] + .svc-body .svc-body-in { padding-bottom: 20px; }
+  .index-home .p-serif { font-size: 5.8vw; white-space: nowrap; }
+}
+
 /* Service pages: the live implementation is src/lib/components/pages/
    ServicePage.svelte (+ PlanPricing.svelte). Service pages share the
    index-home design scope (hero, sections, steps, contact) and add the
@@ -1287,7 +1306,11 @@ img { display: block; max-width: 100%; }
 .service-page .opt-note b { color: var(--index-ink); font-family: 'ADM Semi', sans-serif; font-weight: inherit; }
 
 @media (max-width: 700px) {
+  .service-page .hero { min-height: 0; padding-top: 96px; padding-bottom: 48px; }
+  .service-page .hero-inner { justify-content: flex-start; }
+  .service-page .hero-line1, .service-page .hero-kick + .hero-h1, .service-page .hero-inner > .cta-row { margin-top: 28px; }
   .service-page .opt { max-width: 520px; padding: 32px 28px 28px; }
+  .service-page .opt .btn { text-align: center; }
   .service-page .opt-grid { margin-top: 48px; }
 }
 
@@ -1402,6 +1425,11 @@ img { display: block; max-width: 100%; }
 @media (hover: hover) and (pointer: fine) {
   .flip button:hover:not([aria-pressed='true']) { color: var(--index-verm); }
 }
+@media (max-width: 700px) {
+  .flip button { min-height: 44px; }
+  .sub-check input { width: 22px; height: 22px; }
+  .sub-spend input { font-size: 16px; }
+}
 
 
 /* ─── Blog ──────────────────────────────────────────────────────────────── */
@@ -1480,9 +1508,16 @@ img { display: block; max-width: 100%; }
   .blog-card--lead { padding: 1.5rem; }
   .blog-article__header { padding-top: 7rem; padding-bottom: 3rem; }
   .blog-article__body { padding-bottom: 6rem; font-size: 1rem; }
-  .blog-article__body table { display: block; overflow-x: auto; white-space: nowrap; }
+  /* Sized so the longest title words fit on one line. */
+  .blog-article__header h1 { font-size: min(9.4vw, 3.2rem); letter-spacing: -0.035em; line-height: 0.98; }
+  .blog-article__header .section-label .font-jp { flex: none; }
+  .blog-article__back { margin: -12px 0 1.5rem; padding: 12px 0; }
+  .blog-article__body h2 { font-size: min(8.2vw, 2rem); overflow-wrap: break-word; }
+  .blog-article__body table { display: block; overflow-x: auto; }
   .blog-article__body th,
-  .blog-article__body td { min-width: 9rem; }
+  .blog-article__body td { min-width: 6.5rem; }
+  .blog-article__body pre { overflow-x: auto; }
+  .blog-article__body :is(p, li) :is(a, code) { overflow-wrap: anywhere; }
 }
 
 /* Narrow phones: scale the largest headings so their longest word fits. */
