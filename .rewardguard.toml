@@ -11,7 +11,7 @@ exclude = [
   "**/coverage/**",
   "**/*.min.js",
   "**/{package-lock.json,yarn.lock,pnpm-lock.yaml}",
-  "**/*.{jpg,woff2}",
+  "**/*.{jpg,png,webp,woff2}",
 ]
 
 [judge]
