@@ -1,7 +1,7 @@
 <script lang="ts">
   import Kanji from '$lib/components/chrome/Kanji.svelte'
   import MotionHeading from '$lib/components/chrome/MotionHeading.svelte'
-  import { CASE_STUDIES_NAV_ITEM, type CaseStudy } from '$lib/case-studies'
+  import { CASE_STUDIES_NAV_ITEM, caseStudyTitle, type CaseStudy } from '$lib/case-studies'
   import { JP } from '$lib/constants'
   import { CHROME_COPY, LOCALE_ROUTES } from '$lib/locale'
   import { SERVICE_ROUTES } from '$lib/services'
@@ -10,7 +10,7 @@
 </script>
 
 <svelte:head>
-  <title>{study.title}</title>
+  <title>{caseStudyTitle(study)}</title>
   <meta name="description" content={study.metaDescription} />
 </svelte:head>
 

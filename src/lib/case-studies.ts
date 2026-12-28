@@ -25,7 +25,6 @@ export type CaseStudy = {
   path: string
   client: string
   clientSite: { href: string; label: string }
-  title: string
   titleLines: readonly string[]
   metaDescription: string
   summary: string
@@ -84,7 +83,6 @@ export const LIPPINCOTT_TEAM: CaseStudy = {
   path: '/case-studies/the-lippincott-team/',
   client: 'The Lippincott Team',
   clientSite: { href: 'https://thelippincottteam.com/', label: 'thelippincottteam.com' },
-  title: 'Real estate SEO and AEO case study: The Lippincott Team',
   titleLines: ['Real estate', 'SEO and AEO', 'case study:', 'The Lippincott Team'],
   metaDescription: 'How The Lippincott Team, realtors in Cypress, Texas, show up in AI answers, Google Maps and Google search results, with dated figures.',
   summary: 'The Lippincott Team is a residential real estate team at eXp Realty, serving buyers and sellers in Cypress and across Northwest Houston. These are their results in AI answers, Google Maps and Google search.',
@@ -97,6 +95,9 @@ export const LIPPINCOTT_TEAM: CaseStudy = {
   ],
   results: [AI_ANSWERS, GOOGLE_MAPS, GOOGLE_SEARCH],
 }
+
+/** The page title: the heading's lines as one sentence. */
+export const caseStudyTitle = (study: CaseStudy): string => study.titleLines.join(' ')
 
 export const CASE_STUDIES: readonly CaseStudy[] = [LIPPINCOTT_TEAM]
 

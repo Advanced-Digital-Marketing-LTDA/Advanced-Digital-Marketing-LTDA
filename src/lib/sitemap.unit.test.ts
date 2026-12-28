@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { CASE_STUDY_PATHS } from './case-studies'
 import { LEGAL_ROUTES } from './legal-routes'
 import { LOCALE_ROUTES, SERVICES_INDEX_ROUTES, SITE_ORIGIN } from './locale'
 import { SERVICE_ROUTES } from './services'
@@ -19,6 +20,7 @@ const ROBOTS_DISALLOWED = ['/api/']
 describe('sitemap.xml', () => {
   it('lists every localized public page, services index and service detail', () => {
     const expected = [
+      ...CASE_STUDY_PATHS,
       '/blog/',
       ...BLOG_ARTICLES.map((article) => `/blog/${article.slug}/`),
       ...PT_BLOG_ARTICLES.map((article) => `/pt-br/blog/${article.slug}/`),
