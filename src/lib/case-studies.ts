@@ -31,6 +31,8 @@ export type CaseStudy = {
   /** The day the facts were measured, as read out to screen readers. */
   factsDate: string
   facts: readonly (readonly [label: string, value: string])[]
+  /** What we did, in outline only: methods stay off the page. */
+  work: readonly (readonly [area: string, copy: string])[]
   results: readonly CaseStudyResult[]
 }
 
@@ -92,6 +94,12 @@ export const LIPPINCOTT_TEAM: CaseStudy = {
     ['AI answers that cite their site', '5 of 24'],
     ['Map points in the top 3 for “cypress texas real estate agent”', '16 of 25'],
     ['Keywords in the top 20', '30 of 58'],
+  ],
+  work: [
+    ['Technical SEO', 'We pointed old links to the right pages on the team’s website and worked on page speed for phones.'],
+    ['Content', 'We updated their Bridgeland and Tomball guides with current, dated facts, and built a calculator that estimates what sellers take home from a sale.'],
+    ['AI search', 'We checked that AI search engines can reach the website, and we track how often AI answers name the team and cite the site.'],
+    ['Strategy', 'We used our own proprietary strategies and algorithms to increase the team’s rankings and its visibility and mentions in AI answers.'],
   ],
   results: [AI_ANSWERS, GOOGLE_MAPS, GOOGLE_SEARCH],
 }
