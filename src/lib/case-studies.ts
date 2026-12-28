@@ -96,9 +96,10 @@ export const LIPPINCOTT_TEAM: CaseStudy = {
     ['Keywords in the top 20', '30 of 58'],
   ],
   work: [
-    ['Technical SEO', 'We fixed technical issues across the team’s website.'],
-    ['Content', 'We reviewed and updated the team’s local guides.'],
-    ['AI search', 'We tracked how AI answers mention the team and its website.'],
+    ['Technical SEO', 'We pointed old links to the right pages on the team’s website and worked on page speed for phones.'],
+    ['Content', 'We updated their Bridgeland and Tomball guides with current, dated facts, and built a calculator that estimates what sellers take home from a sale.'],
+    ['AI search', 'We checked that AI search engines can reach the website, and we track how often AI answers name the team and cite the site.'],
+    ['Strategy', 'We used our own proprietary strategies and algorithms to increase the team’s rankings and its visibility and mentions in AI answers.'],
   ],
   results: [AI_ANSWERS, GOOGLE_MAPS, GOOGLE_SEARCH],
 }
