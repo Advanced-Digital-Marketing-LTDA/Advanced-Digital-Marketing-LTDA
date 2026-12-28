@@ -25,6 +25,11 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 - [CRM management](https://advanceddigitalmarketingltda.com/services/crm-management/): Free Frappe CRM setup, then monthly management with unlimited changes and configuration. Hosting is included.
 - [AI automation](https://advanceddigitalmarketingltda.com/services/ai-automation/): Agents, integrations and internal tools that cut repetitive operations work, scoped and quoted per project.
 
+## Case studies
+
+- [Case studies](https://advanceddigitalmarketingltda.com/case-studies/): Client results in AI answers, Google Maps and Google search, with the dates and counts behind each figure.
+- [The Lippincott Team](https://advanceddigitalmarketingltda.com/case-studies/the-lippincott-team/): Real estate SEO and AEO case study for realtors in Cypress, Texas.
+
 ## Articles
 
 - [Blog](https://advanceddigitalmarketingltda.com/blog/): Guides, reviews and benchmarks.

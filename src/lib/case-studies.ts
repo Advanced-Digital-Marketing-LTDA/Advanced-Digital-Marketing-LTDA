@@ -1,4 +1,5 @@
 import type { Locale } from './locale'
+import type { ServiceId } from './services'
 
 export const CASE_STUDIES_NAV_ITEM = { to: '/case-studies/', label: 'Case studies', jp: '実務' } as const
 
@@ -16,13 +17,15 @@ export type CaseStudyResult = {
   heading: string
   copy: readonly string[]
   table: ResultTable
+  /** The service behind this result; its page links back to the study. */
+  service?: { id: ServiceId; label: string }
 }
 
 export type CaseStudy = {
   path: string
   client: string
+  clientSite: { href: string; label: string }
   titleLines: readonly string[]
-  metaTitle: string
   metaDescription: string
   summary: string
   /** The day the facts were measured, as read out to screen readers. */
@@ -44,6 +47,7 @@ const AI_ANSWERS: CaseStudyResult = {
     columns: ['Answers naming the team', 'Nov 23', 'Dec 28'],
     rows: [['ChatGPT', '4 of 8', '6 of 8'], ['Google AI Mode', '4 of 8', '5 of 8'], ['Google AI Overviews', '4 of 8', '4 of 8']],
   },
+  service: { id: 'geo', label: 'See our GEO service' },
 }
 
 const GOOGLE_MAPS: CaseStudyResult = {
@@ -72,13 +76,14 @@ const GOOGLE_SEARCH: CaseStudyResult = {
     columns: ['Search', 'Sep 10', 'Dec 28'],
     rows: [['cypress tx realtors', 'Outside top 20', '6'], ['cypress realtors', '15', '7'], ['top real estate agent in bridgeland', 'Outside top 20', '10'], ['realtors cypress texas', 'Outside top 20', '12']],
   },
+  service: { id: 'technical-seo', label: 'See our technical SEO service' },
 }
 
 export const LIPPINCOTT_TEAM: CaseStudy = {
   path: '/case-studies/the-lippincott-team/',
   client: 'The Lippincott Team',
-  titleLines: ['The', 'Lippincott', 'Team'],
-  metaTitle: 'The Lippincott Team: SEO and AEO case study | ADM',
+  clientSite: { href: 'https://thelippincottteam.com/', label: 'thelippincottteam.com' },
+  titleLines: ['Real estate', 'SEO and AEO', 'case study:', 'The Lippincott Team'],
   metaDescription: 'How The Lippincott Team, realtors in Cypress, Texas, show up in AI answers, Google Maps and Google search results, with dated figures.',
   summary: 'The Lippincott Team is a residential real estate team at eXp Realty, serving buyers and sellers in Cypress and across Northwest Houston. These are their results in AI answers, Google Maps and Google search.',
   factsDate: 'December 28, 2026',
@@ -91,4 +96,15 @@ export const LIPPINCOTT_TEAM: CaseStudy = {
   results: [AI_ANSWERS, GOOGLE_MAPS, GOOGLE_SEARCH],
 }
 
+/** The page title: the heading's lines as one sentence. */
+export const caseStudyTitle = (study: CaseStudy): string => study.titleLines.join(' ')
+
 export const CASE_STUDIES: readonly CaseStudy[] = [LIPPINCOTT_TEAM]
+
+/** Pages with no Portuguese version. */
+export const CASE_STUDY_PATHS: readonly string[] = [CASE_STUDIES_NAV_ITEM.to, ...CASE_STUDIES.map((study) => study.path)]
+
+/** Studies with results from a service, for its page. Published in English only. */
+export function caseStudiesForService(locale: Locale, service: ServiceId): readonly CaseStudy[] {
+  return locale === 'en-US' ? CASE_STUDIES.filter((study) => study.results.some((result) => result.service?.id === service)) : []
+}

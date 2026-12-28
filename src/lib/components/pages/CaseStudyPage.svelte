@@ -1,15 +1,16 @@
 <script lang="ts">
   import Kanji from '$lib/components/chrome/Kanji.svelte'
   import MotionHeading from '$lib/components/chrome/MotionHeading.svelte'
-  import { CASE_STUDIES_NAV_ITEM, type CaseStudy } from '$lib/case-studies'
+  import { CASE_STUDIES_NAV_ITEM, caseStudyTitle, type CaseStudy } from '$lib/case-studies'
   import { JP } from '$lib/constants'
   import { CHROME_COPY, LOCALE_ROUTES } from '$lib/locale'
+  import { SERVICE_ROUTES } from '$lib/services'
 
   let { study }: { study: CaseStudy } = $props()
 </script>
 
 <svelte:head>
-  <title>{study.metaTitle}</title>
+  <title>{caseStudyTitle(study)}</title>
   <meta name="description" content={study.metaDescription} />
 </svelte:head>
 
@@ -20,6 +21,7 @@
       <p class="section-label motion-rise"><span class="font-jp">{CASE_STUDIES_NAV_ITEM.jp}</span> <a href={CASE_STUDIES_NAV_ITEM.to}>{CASE_STUDIES_NAV_ITEM.label}</a></p>
       <h1 class="motion-subhero-heading">{#each study.titleLines as line (line)}<span>{line}{' '}</span>{/each}</h1>
       <p class="motion-rise">{study.summary}</p>
+      <a class="subhero-copy__mail client-site motion-rise" href={study.clientSite.href} target="_blank" rel="noopener">{study.clientSite.label}</a>
     </div>
   </div>
 </section>
@@ -42,6 +44,7 @@
             {/each}
           </tbody>
         </table>
+        {#if result.service}<a class="service-link" href={SERVICE_ROUTES[result.service.id]['en-US']}>{result.service.label}</a>{/if}
       </div>
     </div>
   </section>
@@ -63,6 +66,8 @@
   .result thead th { border-bottom-color: var(--verm); font-size: 0.8rem; }
   .result td { font-variation-settings: 'wght' 650; }
   .result tr > :last-child { padding-right: 0; }
+  .service-link { display: inline-block; margin-top: 2rem; }
+  .service-link, .client-site { text-decoration: underline; text-underline-offset: 0.2em; }
 
   @media (max-width: 700px) {
     .result { margin-top: 2.5rem; }

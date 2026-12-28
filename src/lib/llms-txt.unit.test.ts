@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CASE_STUDY_PATHS } from './case-studies'
 import { ENGLISH_ONLY_BLOG_SLUGS, PORTUGUESE_ONLY_BLOG_SLUGS, SITE_ORIGIN, localizedPath } from './locale'
 import { llmsTxt, sitemapXml } from './server/publishing'
 
@@ -27,7 +28,7 @@ describe('llms.txt', () => {
     expect(portuguesePart, 'Portuguese section').toBeDefined()
     const portugueseUrls = linkTargets(portuguesePart)
     for (const url of portugueseUrls) expect(url.startsWith(`${SITE_ORIGIN}/pt-br/`), url).toBe(true)
-    const englishOnly = ENGLISH_ONLY_BLOG_SLUGS.map((slug) => `${SITE_ORIGIN}/blog/${slug}/`)
+    const englishOnly = [...CASE_STUDY_PATHS, ...ENGLISH_ONLY_BLOG_SLUGS.map((slug) => `/blog/${slug}/`)].map((path) => `${SITE_ORIGIN}${path}`)
     const counterparts = linkTargets(englishPart).filter((url) => !englishOnly.includes(url)).map((url) => {
       const counterpart = localizedPath(new URL(url).pathname, 'pt-BR', ALL_LIVE)
       expect(counterpart, url).toBeDefined()
