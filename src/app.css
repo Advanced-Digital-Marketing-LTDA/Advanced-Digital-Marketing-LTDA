@@ -266,6 +266,14 @@ img { display: block; max-width: 100%; }
   .editorial-nav__inner, .editorial-nav__links { gap: 0.65rem; }
   .editorial-nav__links a, .editorial-nav__links button { letter-spacing: 0.03em; }
 }
+/* The English menu has seven entries (Case studies is English-only), so it tightens at wider screens. */
+@media (max-width: 1260px) {
+  .editorial-nav--seven .editorial-nav__inner, .editorial-nav--seven .editorial-nav__links { gap: 1.25rem; }
+}
+@media (min-width: 901px) and (max-width: 1140px) {
+  .editorial-nav--seven .editorial-nav__inner, .editorial-nav--seven .editorial-nav__links { gap: 0.65rem; }
+  .editorial-nav--seven .editorial-nav__links a, .editorial-nav--seven .editorial-nav__links button { letter-spacing: 0.03em; }
+}
 
 .language-switcher {
   display: inline-flex;
