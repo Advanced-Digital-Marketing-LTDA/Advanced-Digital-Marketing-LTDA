@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
+import { CASE_STUDY_PATHS } from './case-studies'
 import { ENGLISH_ONLY_BLOG_SLUGS, LOCALE_ROUTES, LOCALES, PORTUGUESE_ONLY_BLOG_SLUGS, SERVICES_INDEX_ROUTES, SITE_ORIGIN, BLOG_PAIR_LIVE_FROM, TRANSLATED_BLOG_SLUGS, languageSwitcherPath, portugueseBlogSlug, localeForPath, localizedPath, type Locale } from './locale'
 import { SERVICE_ROUTES } from './services'
 import { sitemapXml } from './server/publishing'
@@ -70,7 +71,7 @@ describe('locale routing properties', () => {
 
   it.each(sitemapPaths)('lists the counterpart of sitemap page %s, or marks it English only', (path) => {
     const counterpart = localizedPath(path, otherLocale(localeForPath(path)), ALL_LIVE)
-    if ([...englishOnlyArticles, ...portugueseOnlyArticles].includes(path)) {
+    if ([...CASE_STUDY_PATHS, ...englishOnlyArticles, ...portugueseOnlyArticles].includes(path)) {
       expect(counterpart, path).toBeUndefined()
     } else {
       expect(counterpart, path).toBeDefined()
