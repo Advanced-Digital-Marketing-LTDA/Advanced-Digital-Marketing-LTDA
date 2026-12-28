@@ -1,0 +1,94 @@
+import type { Locale } from './locale'
+
+export const CASE_STUDIES_NAV_ITEM = { to: '/case-studies/', label: 'Case studies', jp: '実務' } as const
+
+/** Menu entries per locale: the case studies are published in English only. */
+export const CASE_STUDIES_NAV: Record<Locale, readonly (typeof CASE_STUDIES_NAV_ITEM)[]> = {
+  'en-US': [CASE_STUDIES_NAV_ITEM],
+  'pt-BR': [],
+}
+
+type ResultTable = { columns: readonly string[]; rows: readonly (readonly string[])[] }
+
+export type CaseStudyResult = {
+  label: string
+  jp: string
+  heading: string
+  copy: readonly string[]
+  table: ResultTable
+}
+
+export type CaseStudy = {
+  path: string
+  client: string
+  titleLines: readonly string[]
+  metaTitle: string
+  metaDescription: string
+  summary: string
+  /** The day the facts were measured, as read out to screen readers. */
+  factsDate: string
+  facts: readonly (readonly [label: string, value: string])[]
+  results: readonly CaseStudyResult[]
+}
+
+/** The Lippincott Team. Figures come from the client's OpenSEO project, read on 2026-12-28. */
+const AI_ANSWERS: CaseStudyResult = {
+  label: 'AEO',
+  jp: '生成',
+  heading: 'Named when buyers ask AI for a realtor.',
+  copy: [
+    'We ask ChatGPT, Google AI Overviews and Google AI Mode the same eight questions, such as “Who is the best realtor in Cypress TX?” None of the questions mentions the team.',
+    'On November 23, 2026, 12 of the 24 answers named The Lippincott Team and none cited their website. On December 28, 15 named the team and 5 cited the website.',
+  ],
+  table: {
+    columns: ['Answers naming the team', 'Nov 23', 'Dec 28'],
+    rows: [['ChatGPT', '4 of 8', '6 of 8'], ['Google AI Mode', '4 of 8', '5 of 8'], ['Google AI Overviews', '4 of 8', '4 of 8']],
+  },
+}
+
+const GOOGLE_MAPS: CaseStudyResult = {
+  label: 'Google Maps',
+  jp: '在地',
+  heading: 'In the top 3 across most of the map.',
+  copy: [
+    'We check Google Maps from 25 points on a 20 km by 20 km grid centered on the team’s Cypress address.',
+    'On December 28, 2026, the team appeared at all 25 points for each of these searches.',
+  ],
+  table: {
+    columns: ['Search', 'Points in the top 3', 'Average rank'],
+    rows: [['cypress texas real estate agent', '16 of 25', '4.5'], ['realtors cypress tx', '15 of 25', '3.9'], ['cypress tx real estate agents', '14 of 25', '5.7']],
+  },
+}
+
+const GOOGLE_SEARCH: CaseStudyResult = {
+  label: 'Google search',
+  jp: '検索',
+  heading: 'More realtor searches in the top 20.',
+  copy: [
+    'We track mobile Google results from Cypress. This comparison uses the same 58 keywords on both dates and leaves out searches for the team’s own name.',
+    'On September 10, 2026, 14 of them ranked in the top 20 and 7 in the top 10. On December 28, 30 ranked in the top 20 and 10 in the top 10. These four moved up:',
+  ],
+  table: {
+    columns: ['Search', 'Sep 10', 'Dec 28'],
+    rows: [['cypress tx realtors', 'Outside top 20', '6'], ['cypress realtors', '15', '7'], ['top real estate agent in bridgeland', 'Outside top 20', '10'], ['realtors cypress texas', 'Outside top 20', '12']],
+  },
+}
+
+export const LIPPINCOTT_TEAM: CaseStudy = {
+  path: '/case-studies/the-lippincott-team/',
+  client: 'The Lippincott Team',
+  titleLines: ['The', 'Lippincott', 'Team'],
+  metaTitle: 'The Lippincott Team: SEO and AEO case study | ADM',
+  metaDescription: 'How The Lippincott Team, realtors in Cypress, Texas, show up in AI answers, Google Maps and Google search results, with dated figures.',
+  summary: 'The Lippincott Team is a residential real estate team at eXp Realty, serving buyers and sellers in Cypress and across Northwest Houston. These are their results in AI answers, Google Maps and Google search.',
+  factsDate: 'December 28, 2026',
+  facts: [
+    ['AI answers that name the team', '15 of 24'],
+    ['AI answers that cite their site', '5 of 24'],
+    ['Map points in the top 3 for “cypress texas real estate agent”', '16 of 25'],
+    ['Keywords in the top 20', '30 of 58'],
+  ],
+  results: [AI_ANSWERS, GOOGLE_MAPS, GOOGLE_SEARCH],
+}
+
+export const CASE_STUDIES: readonly CaseStudy[] = [LIPPINCOTT_TEAM]
