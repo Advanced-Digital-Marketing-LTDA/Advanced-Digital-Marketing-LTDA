@@ -1,5 +1,12 @@
-/** English-only routes: the case studies have no Portuguese version. */
+import type { Locale } from './locale'
+
 export const CASE_STUDIES_NAV_ITEM = { to: '/case-studies/', label: 'Case studies', jp: '実務' } as const
+
+/** Menu entries per locale: the case studies are published in English only. */
+export const CASE_STUDIES_NAV: Record<Locale, readonly (typeof CASE_STUDIES_NAV_ITEM)[]> = {
+  'en-US': [CASE_STUDIES_NAV_ITEM],
+  'pt-BR': [],
+}
 
 type ResultTable = { columns: readonly string[]; rows: readonly (readonly string[])[] }
 

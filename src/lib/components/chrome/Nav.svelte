@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { browser } from '$app/environment'
   import { page } from '$app/state'
-  import { CASE_STUDIES_NAV_ITEM } from '$lib/case-studies'
+  import { CASE_STUDIES_NAV } from '$lib/case-studies'
   import { EMAIL, JP, PORTUGUESE_EMAIL } from '$lib/constants'
   import { CHROME_COPY, localeForPath, LOCALE_ROUTES, navigationForLocale, normalizePath, SERVICES_INDEX_ROUTES } from '$lib/locale'
   import { serviceForPath, serviceNavigation } from '$lib/services'
@@ -22,10 +22,9 @@
   // Keep one canonical page-level navigation on every route. Homepage section
   // links belong in the page content; changing the header by route made the
   // site chrome look like two different products and hid About from the home.
+  let caseStudies = $derived(CASE_STUDIES_NAV[locale])
   let links = $derived(
-    locale === 'en-US'
-      ? navigationForLocale(locale).flatMap((link) => (link.to === LOCALE_ROUTES.about[locale] ? [CASE_STUDIES_NAV_ITEM, link] : [link]))
-      : navigationForLocale(locale),
+    navigationForLocale(locale).flatMap((link) => (link.to === LOCALE_ROUTES.about[locale] ? [...caseStudies, link] : [link])),
   )
   let serviceNav = $derived([
     {
@@ -135,7 +134,7 @@
 
 <a class="skip-link" href="#main-content">{copy.skipToContent}</a>
 
-<header class="editorial-nav" class:editorial-nav--hidden={hidden && !open} class:editorial-nav--clear={clear} class:editorial-nav--seven={locale === 'en-US'}>
+<header class="editorial-nav" class:editorial-nav--hidden={hidden && !open} class:editorial-nav--clear={clear} class:editorial-nav--seven={caseStudies.length > 0}>
   <div class="editorial-nav__inner">
     <a class="editorial-brand" href={LOCALE_ROUTES.home[locale]} aria-label={`Advanced Digital Marketing LTDA ${copy.navigation.home}`}>
       <span class="editorial-brand__seal font-jp" aria-hidden="true">{JP.seal}</span><span>ADM</span>
