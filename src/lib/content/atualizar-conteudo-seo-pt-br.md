@@ -22,7 +22,7 @@ Atualizar conteúdo antigo para SEO é ajustar uma página que já existe para q
 - Atualize na mesma URL. Consolide quando duas páginas suas resolvem a mesma dúvida.
 - Guarde a versão anterior, anote cada mudança e marque a data da revisão antes de publicar.
 
-## Como verificar mudanças na procura, na intenção de busca e na cobertura da página
+## Como descobrir por que a página perdeu cliques
 
 Compare três números da página com o mesmo período do ano anterior: cliques, impressões e posição média. Leia os três juntos para saber que tipo de problema você tem. O guia do Search Engine Land sobre os [quatro tipos de queda de desempenho do conteúdo](https://searchengineland.com/content-decay-types-fix-482486), de julho de 2026, recomenda comparar três meses com os mesmos três meses do ano anterior, o que cabe nos 16 meses de dados do Search Console.
 
@@ -66,7 +66,7 @@ Em seguida, confira as provas, ou seja, os dados e exemplos que sustentam o text
 
 Troque cada item desatualizado por algo que você consegue mostrar hoje: a faixa de preço dos seus últimos orçamentos, a tela atual, a foto de um serviço concluído. As [perguntas do Google sobre conteúdo útil](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) avaliam se a página traz informação original e valor substancial em comparação com os outros resultados. Use seus próprios números e fotos para atender a esses dois pontos.
 
-Só mexa na data de atualização quando o conteúdo mudar. A mesma página do Google cita a troca de data sem mudança substancial como sinal de alerta. As diretrizes para avaliadores de dezembro de 2026 mandam dar [nota baixa ou mínima a páginas com data falsa](https://www.searchenginejournal.com/googles-rater-guidelines-add-guidance-on-old-pages-fake-dates/601118/).
+Só mexa na data de atualização quando o conteúdo mudar. A mesma página do Google cita a troca de data sem mudança substancial como sinal de alerta. As diretrizes do Google para avaliadores de qualidade, na edição de dezembro de 2026, mandam dar [nota baixa ou mínima a páginas com data falsa](https://www.searchenginejournal.com/googles-rater-guidelines-add-guidance-on-old-pages-fake-dates/601118/).
 
 ## Atualizar conteúdo antigo ou consolidar: como decidir
 
@@ -138,7 +138,7 @@ Os três números de busca pioraram juntos. O diagnóstico é perda de posição
 | 05/01/2027 | 03/12 a 01/01 | Página indexada, canônica correta, buscas novas aparecendo | Corrigir só problemas técnicos |
 | 06/03/2027 | 03/12 a 02/03, contra as mesmas datas do ano anterior | Cliques, impressões, posição e conversas no WhatsApp | Manter a v2, editar as seções cujas buscas não reagiram ou consolidar |
 
-Defina a duração pelo seu volume de visitas e pelo seu ciclo de venda. Uma página com 20 cliques por mês precisa de mais tempo do que uma com 2.000. A orientação do Google sobre core updates informa que algumas melhorias aparecem em poucos dias e que outras podem levar vários meses para os sistemas confirmarem. Segure novas edições até o período terminar, para saber qual versão gerou os números. Confira também o Carnaval: a data muda todo ano e pode cair dentro de um período curto e fora do outro.
+Defina a duração pelo seu volume de visitas e pelo seu ciclo de venda. Uma página com 20 cliques por mês precisa de mais tempo do que uma com 2.000. A orientação do Google sobre core updates informa que algumas melhorias aparecem em poucos dias e que outras podem levar vários meses, até os sistemas confirmarem que o site publica conteúdo útil a longo prazo. Segure novas edições até o período terminar, para saber qual versão gerou os números. Confira também o Carnaval: a data muda todo ano e pode cair dentro de um período curto e fora do outro.
 
 Na revisão, analise os números de busca e os contatos separadamente. A página pode recuperar cliques de gente que nunca vai contratar, e pode gerar mais conversas com o mesmo número de visitas porque a oferta ficou mais clara. Dê mais peso às conversas.
 
@@ -152,10 +152,10 @@ Na revisão, analise os números de busca e os contatos separadamente. A página
 
 **Posso mudar a data do post depois de atualizar?** Mude a data de atualização quando a mudança for substancial e mantenha a data original de publicação. Corrigir uma vírgula ou trocar o ano no título não conta como atualização.
 
-**Quanto tempo leva para a atualização de conteúdo dar resultado?** Espere um período completo, como 90 dias, e compare com as mesmas datas do ano anterior. Confira a indexação no primeiro mês e avalie cliques e contatos no fim do período.
+**Quanto tempo leva para a atualização de conteúdo dar resultado?** Segundo a orientação do Google sobre core updates, algumas melhorias aparecem em poucos dias e outras podem levar vários meses. Espere um período completo, como 90 dias, e compare com as mesmas datas do ano anterior. Confira a indexação no primeiro mês e avalie cliques e contatos no fim do período.
 
 **Preciso mudar a URL ao atualizar a página?** Não. A URL atual guarda os links e o histórico da página. Mude só quando o conteúdo for para outra página, com redirecionamento permanente.
 
 ## Próximo passo
 
-Tem uma página que trazia clientes e parou de trazer? [Comece pela nossa auditoria de SEO técnico](/pt-br/servicos/technical-seo/), que mostra quais páginas atualizar, consolidar ou deixar como estão. Se a sua agência precisa de um parceiro para atualizar conteúdo em sites de clientes, [fale com a gente sobre o projeto](/pt-br/contato/).
+Tem uma página que trazia clientes e parou de trazer? [Comece pela nossa auditoria de SEO técnico](/pt-br/servicos/technical-seo/), que procura as causas técnicas da queda e entrega uma lista de correções em ordem de prioridade, com as páginas afetadas. Se a sua agência precisa de um parceiro para atualizar conteúdo em sites de clientes, [fale com a gente sobre um projeto de atualização de conteúdo](/pt-br/contato/).
