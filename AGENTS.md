@@ -58,7 +58,7 @@ image — `.env` is dockerignored): Stripe
 (`PROTON_SMTP_USERNAME`, `PROTON_SMTP_TOKEN`), the contact
 form (`CONTACT_FORM_TOKEN_SECRET`, `CONTACT_FORM_OWNER_EMAIL`), and
 `PUBLIC_SITE_URL` for back-links. adapter-node rate limiting requires
-`ADDRESS_HEADER=X-Forwarded-For` and `XFF_DEPTH=1` behind the Coolify proxy.
+`ADDRESS_HEADER=X-Forwarded-For` and `XFF_DEPTH=2` behind Cloudflare and the Coolify proxy.
 See `.env.example` and `docs/coolify-deployment.md` for the full list.
 
 ## Coding Style & Naming Conventions

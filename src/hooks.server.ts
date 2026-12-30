@@ -1,7 +1,5 @@
-import type { Handle, ServerInit } from '@sveltejs/kit'
-import { building } from '$app/environment'
+import type { Handle } from '@sveltejs/kit'
 import { decideLocaleRequest } from '$lib/locale'
-import { startCountryDatabaseUpdates } from '$lib/server/visitor-country'
 import { isSensitiveAnalyticsUrl, sensitiveDocumentReferrerPolicy } from '$lib/analytics-privacy'
 import { legacyRedirectResponse } from '$lib/legacy-redirects'
 
@@ -13,10 +11,6 @@ function setDocumentLanguage(language: string) {
     if (!html.includes(TEMPLATE_LANGUAGE)) throw new Error(`src/app.html no longer contains ${TEMPLATE_LANGUAGE}, so the page language cannot be set`)
     return html.replace(TEMPLATE_LANGUAGE, `lang="${language}" translate="no"`)
   }
-}
-
-export const init: ServerInit = () => {
-  if (!building) startCountryDatabaseUpdates()
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
