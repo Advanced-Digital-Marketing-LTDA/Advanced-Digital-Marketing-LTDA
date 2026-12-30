@@ -10,7 +10,7 @@ updated: "2026-12-10"
 
 # ChatGPT Ads: The Complete Guide to OpenAI's Advertising Platform (Updated December 2026)
 
-**Author:** Andrew Philip Weilbacher, founder and lead engineer of ADM, with 14 years of experience in MarTech development, digital marketing and automation.
+**Author:** Andrew Philip Weilbacher, founder and marketing engineer of ADM, with 14 years of experience in MarTech development, digital marketing and automation.
 
 > **Quick Answer:** ChatGPT Ads is OpenAI's advertising platform, launched February 9, 2026. It places clearly labeled "Sponsored" ads below ChatGPT responses for users on the Free and Go plans. Advertisers buy placements through the self-serve Ads Manager at ads.openai.com, and OpenAI selects ads based on expected relevance and outcomes. Third-party estimates put costs at roughly $25–$60 CPM or $3–$5 CPC. Advertisers can set Target CPC or Target CPA goals, run image, carousel and product feed ads, and measure results with the OAIQ pixel and Conversions API. OpenAI says ads are available in 89 countries as of October 21, 2026, and that advertising passed a $1 billion annualized revenue run rate by August 31, 2026.
 

@@ -10,7 +10,7 @@ updated: "2026-12-10"
 
 # ChatGPT Ads: o guia completo da plataforma de anúncios da OpenAI (atualizado em dezembro de 2026)
 
-**Autor:** Andrew Philip Weilbacher, fundador e engenheiro-chefe da ADM, com 14 anos de experiência em desenvolvimento de MarTech, marketing digital e automação.
+**Autor:** Andrew Philip Weilbacher, fundador e engenheiro de marketing da ADM, com 14 anos de experiência em desenvolvimento de MarTech, marketing digital e automação.
 
 > **Resposta rápida:** o ChatGPT Ads é a plataforma de publicidade da OpenAI, lançada em 9 de fevereiro de 2026. Ele exibe anúncios claramente identificados com a etiqueta "Sponsored" (patrocinado) abaixo das respostas do ChatGPT para usuários dos planos Free e Go. Os anunciantes compram espaço pelo Ads Manager de autoatendimento, em ads.openai.com, e a OpenAI seleciona os anúncios com base na relevância e nos resultados esperados. Estimativas de terceiros colocam os custos em cerca de US$ 25–60 de CPM ou US$ 3–5 de CPC. Os anunciantes podem definir metas de Target CPC ou Target CPA, rodar anúncios de imagem, carrossel e feed de produtos e medir os resultados com o pixel OAIQ e a Conversions API. A OpenAI diz que, em 21 de outubro de 2026, os anúncios estavam disponíveis em 89 países e que a publicidade passou de uma receita anualizada de US$ 1 bilhão até 31 de agosto de 2026.
 

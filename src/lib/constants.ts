@@ -336,7 +336,7 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     searchChanging: L('Search is changing', 'A busca está mudando'),
     hero: [L('We make sure', 'Segurança para contratar.'), L('you get', 'Performance para'), L('found.', 'crescer.')],
     heroSub: L(
-      'A São Paulo engineering studio helping US small businesses get found on Google and in AI answers.',
+      'A São Paulo digital marketing agency helping US small businesses get found on Google and in AI answers.',
       'Você mantém o controle do negócio. Nós transformamos estratégia, tecnologia e dados em oportunidades comerciais mensuráveis.',
     ),
     book: INQUIRY_CTA,
@@ -361,12 +361,12 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     trustCta: L('Start with an audit', 'Identificar oportunidades de crescimento'),
     trustClosing: L('', 'Sem caixa-preta. Sem métricas vazias. Sem dependência da agência.'),
     whyLabel: L('Why us', 'Benefícios'),
-    whyHeading: L('Built by engineers, priced by São Paulo.', 'Benefícios'),
+    whyHeading: L('Run by a marketing engineer, priced by São Paulo.', 'Benefícios'),
     whyLead: L(
       'Most agencies sell you a retainer and staff it with whoever is free.',
       '',
     ),
-    whyLeadStrong: L('We are an owner-operated engineering studio by design.', ''),
+    whyLeadStrong: L('We are an owner-operated digital marketing agency by design.', ''),
     whyLeadAfter: L(
       ' The audit, the code, the content system and the ad account are all run by the people you actually talk to.',
       '',
@@ -411,14 +411,14 @@ const PAGE_COPY_SOURCE: CopySource<PageCopy> = {
     peopleHeading: L('Who you work with', 'Com quem você trabalha'),
     portraitAlt: L('Andrew Weilbacher, founder of Advanced Digital Marketing', 'Andrew Weilbacher, fundador da Advanced Digital Marketing'),
     quote: C('「検索の未来を、設計する。」'),
-    role: L('Founder · Lead Engineer', 'Fundador e operador'),
+    role: L('Founder · Marketing Engineer', 'Fundador e operador'),
     bio: [
       L(
         'Andrew runs every engagement end to end: the audit, the architecture, the build and the reporting. Before founding Advanced Digital Marketing, he led engineering and growth work for US e-commerce and B2B service companies.',
         'Andrew conduz cada projeto do início ao fim a partir de São Paulo: auditoria, arquitetura, implementação e medição. Você fala diretamente com o fundador e engenheiro que executa o trabalho.',
       ),
       L(
-        'He started the studio in São Paulo for one reason: senior engineering for search should not cost what US agencies charge.',
+        'He started the agency in São Paulo for one reason: senior engineering for search should not cost what US agencies charge.',
         'A Advanced Digital Marketing LTDA é uma empresa brasileira registrada no CNPJ, com operação direta para negócios que precisam gerar contatos nas buscas locais e nas respostas de IA.',
       ),
     ],
