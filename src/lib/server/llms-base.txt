@@ -1,15 +1,15 @@
 # Advanced Digital Marketing LTDA
 
-> Advanced Digital Marketing LTDA is a search engineering company in São Paulo, Brazil, founded and run by Andrew Philip Weilbacher. It offers technical SEO, GEO (visibility in AI answers), web development, Google Ads, Meta Ads, social media management, CRM management and AI automation to businesses in the United States and Brazil. The site is in English (en-US) and Brazilian Portuguese (pt-BR).
+> Advanced Digital Marketing LTDA is a digital marketing agency in São Paulo, Brazil, founded and run by Andrew Philip Weilbacher. It offers technical SEO, GEO (visibility in AI answers), web development, Google Ads, Meta Ads, social media management, CRM management and AI automation to businesses in the United States and Brazil. The site is in English (en-US) and Brazilian Portuguese (pt-BR).
 
 Clients subscribe to services monthly or hire them per project. AI automation is scoped and quoted per project.
 
 ## Company
 
-- [Home](https://advanceddigitalmarketingltda.com/): SEO, GEO, paid search and web engineering for US businesses, run from São Paulo.
+- [Home](https://advanceddigitalmarketingltda.com/): SEO, GEO, paid search and web development for US businesses, run from São Paulo.
 - [Pricing](https://advanceddigitalmarketingltda.com/pricing/): Monthly prices for technical SEO, backlinks, GEO, conversion tracking, ads management, social media management and CRM management.
-- [About](https://advanceddigitalmarketingltda.com/about/): Andrew Weilbacher, founder and lead engineer of Advanced Digital Marketing LTDA.
-- [Contact](https://advanceddigitalmarketingltda.com/contact/): Get in touch about SEO, GEO, paid media or web engineering.
+- [About](https://advanceddigitalmarketingltda.com/about/): Andrew Weilbacher, founder and marketing engineer of Advanced Digital Marketing LTDA.
+- [Contact](https://advanceddigitalmarketingltda.com/contact/): Get in touch about SEO, GEO, paid media or web development.
 - [Terms of Service](https://advanceddigitalmarketingltda.com/terms/): Terms for the site, the contact form and the SMS program.
 - [Privacy Policy](https://advanceddigitalmarketingltda.com/privacy/): What we collect, how we use it and your choices.
 
@@ -41,7 +41,7 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 
 ## Português (pt-BR)
 
-- [Início](https://advanceddigitalmarketingltda.com/pt-br/): Engenharia de busca para empresas brasileiras que precisam ser encontradas no Google, no Maps e nas respostas de IA.
+- [Início](https://advanceddigitalmarketingltda.com/pt-br/): Agência de marketing digital para empresas brasileiras que precisam ser encontradas no Google, no Maps e nas respostas de IA.
 - [Preços](https://advanceddigitalmarketingltda.com/pt-br/precos/): Preços mensais de SEO técnico, backlinks, GEO, rastreamento de conversões, gestão de anúncios, gestão de redes sociais e gestão de CRM.
 - [Sobre](https://advanceddigitalmarketingltda.com/pt-br/sobre/): Andrew Weilbacher, fundador e responsável pela Advanced Digital Marketing LTDA, atua com SEO técnico, GEO, desenvolvimento web e mídia paga.
 - [Contato](https://advanceddigitalmarketingltda.com/pt-br/contato/): Converse sobre como fazer sua empresa aparecer no Google, no Maps e nas respostas de IA.

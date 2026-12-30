@@ -26,8 +26,8 @@ export const PAGE_JP: Record<PageId, string> = {
 export const PAGE_META: Record<Locale, Record<PageId, { title: string; description: string }>> = {
   'en-US': {
     home: {
-      title: 'Advanced Digital Marketing LTDA | SEO and GEO engineering',
-      description: 'SEO, GEO, paid search, and web engineering for US businesses from São Paulo.',
+      title: 'SEO, GEO and Ads Agency | Advanced Digital Marketing LTDA',
+      description: 'A São Paulo digital marketing agency for US businesses: SEO, GEO, paid search and websites.',
     },
     pricing: {
       title: 'Pricing: SEO, GEO and Ads | Advanced Digital Marketing LTDA',
@@ -35,24 +35,24 @@ export const PAGE_META: Record<Locale, Record<PageId, { title: string; descripti
     },
     about: {
       title: 'About Andrew Philip Weilbacher | Advanced Digital Marketing LTDA',
-      description: 'Meet Andrew Weilbacher, founder and lead engineer at Advanced Digital Marketing LTDA.',
+      description: 'Meet Andrew Weilbacher, founder and marketing engineer at Advanced Digital Marketing LTDA.',
     },
     contact: {
       title: 'Contact | Advanced Digital Marketing LTDA',
-      description: 'Contact Advanced Digital Marketing LTDA to discuss SEO, GEO, paid media, or web engineering.',
+      description: 'Contact Advanced Digital Marketing LTDA to discuss SEO, GEO, paid media, or web development.',
     },
   },
   'pt-BR': {
     home: {
       title: 'Advanced Digital Marketing LTDA | SEO local e visibilidade em respostas de IA',
-      description: 'Engenharia de busca para empresas brasileiras que precisam ser encontradas no Google, no Maps e nas respostas de IA.',
+      description: 'Agência de marketing digital para empresas brasileiras que precisam ser encontradas no Google, no Maps e nas respostas de IA.',
     },
     pricing: {
       title: 'Preços de SEO, GEO e Ads | Advanced Digital Marketing LTDA',
       description: 'Veja os preços mensais de SEO técnico, backlinks, GEO, rastreamento de conversões e gestão de anúncios, redes sociais e CRM. Monte seu pacote, veja o total e pague no Stripe.',
     },
     about: {
-      title: 'Sobre Andrew Philip Weilbacher | Engenharia de busca em São Paulo',
+      title: 'Sobre Andrew Philip Weilbacher | Marketing digital em São Paulo',
       description: 'Conheça Andrew Weilbacher, fundador e operador da Advanced Digital Marketing LTDA. Atua com SEO técnico, GEO, desenvolvimento web e mídia paga.',
     },
     contact: {
@@ -87,11 +87,11 @@ export const CHROME_COPY: Record<Locale, {
     bookCall: resolveCopy<string>(INQUIRY_CTA, 'en-US'),
     menu: 'Menu',
     close: 'Close',
-    footerSummary: 'Search, paid media, and web engineering for businesses that need to be found by people and answer engines alike.',
+    footerSummary: 'Search, paid media, and web development for businesses that need to be found by people and answer engines alike.',
     footerNavigate: 'Navigate',
     footerContact: 'Contact',
     footerBase: 'CNPJ 68.425.709/0001-72 · São Paulo, Brazil',
-    footerTagline: 'SEO / GEO engineering',
+    footerTagline: 'Digital marketing agency',
     languageLabel: 'Language',
   },
   'pt-BR': {
@@ -103,11 +103,11 @@ export const CHROME_COPY: Record<Locale, {
     bookCall: resolveCopy<string>(INQUIRY_CTA, 'pt-BR'),
     menu: 'Menu',
     close: 'Fechar',
-    footerSummary: 'SEO, mídia paga e engenharia web para empresas que precisam ser encontradas por pessoas e respostas de IA.',
+    footerSummary: 'SEO, mídia paga e desenvolvimento web para empresas que precisam ser encontradas por pessoas e respostas de IA.',
     footerNavigate: 'Navegue',
     footerContact: 'Contato',
     footerBase: 'CNPJ 68.425.709/0001-72 · São Paulo, Brasil',
-    footerTagline: 'Engenharia de SEO / GEO',
+    footerTagline: 'Agência de marketing digital',
     languageLabel: 'Idioma',
   },
 }
@@ -171,7 +171,7 @@ import { publishingDay } from './publishing-day.ts'
 export { normalizePath }
 
 export const BLOG_INDEX_COPY = {
-    description: L('Practical guides on search, AI visibility, paid media, and web engineering from Advanced Digital Marketing LTDA.', 'Experiências e guias sobre busca, visibilidade em IA, mídia paga e desenvolvimento web.'),
+    description: L('Practical guides on search, AI visibility, paid media, and web development from Advanced Digital Marketing LTDA.', 'Experiências e guias sobre busca, visibilidade em IA, mídia paga e desenvolvimento web.'),
     title: L('Ideas for the answer engines.', 'Ideias para os mecanismos de resposta.'),
     intro: L('Working notes on search, AI visibility, paid media, and the systems that turn attention into demand.', 'Notas sobre busca, visibilidade em IA, mídia paga e sistemas digitais.'),
     review: L('Review', 'Avaliação'), read: L('Read the review', 'Leia a avaliação'), guide: L('Read the guide', 'Leia o guia'), guideLabel: L('Guide', 'Guia'),
