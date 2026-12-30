@@ -67,6 +67,8 @@ Use strict TypeScript and Svelte 5 runes where component state is needed. Match 
 
 ## Testing Guidelines
 
+Test core mechanics, not scenarios. Test each mechanic in isolation with invariants (rules that always hold) and metamorphic properties (change one input, check the direction of the result) over generated inputs. Never assert on one named scenario, date, seed or exact outcome. Every test must fail when its mechanic is broken.
+
 Tests use Vitest with a Node environment and live beside the code they exercise. Name unit tests `*.unit.test.ts` and endpoint or cross-module tests `*.integration.test.ts`. Add focused tests for routing, authentication, and other behavior changes; run `npm run check` and `npm run test` before opening a PR.
 
 ## Commit & Pull Request Guidelines
