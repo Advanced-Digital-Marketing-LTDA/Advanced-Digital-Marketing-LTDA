@@ -2,7 +2,7 @@
   import { browser } from '$app/environment'
   import { page } from '$app/state'
   import { getSessionItem, setSessionItem } from '$lib/client/session-storage'
-  import { saveLanguagePreference } from '$lib/client/language-preference'
+  import { choseEnglish, saveLanguagePreference } from '$lib/client/language-preference'
   import { languageSwitchQuery, localeForPath, localizedPath, pageForPath, portugueseSuggestion, servicesIndexForPath, type PortugueseSuggestionCountry } from '$lib/locale'
   import { legalPageForPath } from '$lib/legal-routes'
   import { serviceForPath } from '$lib/services'
@@ -27,8 +27,8 @@
     if (localeForPath(page.url.pathname) === 'pt-BR' || !known || !destination) return
     if (getSessionItem(dismissedKey)) return
 
-    const country = portugueseSuggestion(page.data, document.cookie)
-    if (!country) return
+    const country = portugueseSuggestion(page.data)
+    if (!country || choseEnglish()) return
 
     message = messages[country]
     visible = true

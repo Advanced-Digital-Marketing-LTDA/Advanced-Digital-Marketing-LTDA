@@ -352,17 +352,11 @@ export function portugueseSuggestionCountry(country: string | undefined): Portug
   return country === 'BR' || country === 'PT' ? country : null
 }
 
-/**
- * The suggestion to show now, from the root layout data and `document.cookie`;
- * null for visitors who chose English. The cookie is read here, not on the
- * server, because SvelteKit can preload the data before the language link is
- * clicked. Throws when the data is missing or unexpected so the box never
- * disappears without an error.
- */
-export function portugueseSuggestion(data: Record<string, unknown>, cookies: string): PortugueseSuggestionCountry | null {
+/** The suggestion country from the root layout data; throws when it is missing or unexpected so the box never disappears without an error. */
+export function portugueseSuggestion(data: Record<string, unknown>): PortugueseSuggestionCountry | null {
   const country = data.portugueseSuggestion
-  if (country !== null && country !== 'BR' && country !== 'PT') throw new Error('Root layout data has no valid portugueseSuggestion')
-  return /(?:^|; )language=en-US(?:;|$)/.test(cookies) ? null : country
+  if (country === null || country === 'BR' || country === 'PT') return country
+  throw new Error('Root layout data has no valid portugueseSuggestion')
 }
 
 type LocaleRequest = {
