@@ -284,7 +284,6 @@
         <p class="sub-error" role="alert">{errorMessage}</p>
       {/if}
 
-      {#if contractNames.length > 0}<p class="sub-note" id="subscribe-contract">{packageTermNotice(locale, term, contractNames)}</p>{/if}
       <button
         class="btn btn-solid"
         type="submit"
@@ -293,6 +292,7 @@
       >
         {submitting ? text.submitting : text.cta}
       </button>
+      {#if contractNames.length > 0}<p class="sub-note" id="subscribe-contract">{packageTermNotice(locale, term, contractNames)}</p>{/if}
       <p class="sub-note">{text.secureNote}</p>
     </form>
 </PackagePanel>
