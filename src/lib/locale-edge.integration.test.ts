@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Cookies, RequestEvent } from '@sveltejs/kit'
 import { handle } from '../hooks.server'
 import { load } from '../routes/+layout.server'
+import { portugueseSuggestion } from './locale'
 import { countryFromCloudflare } from './locale-edge'
 
 type Visitor = { country?: string; language?: string; method?: string }
@@ -51,9 +52,9 @@ describe('Portuguese suggestion sent with the page', () => {
     expect(await suggestionFor('/', { country: 'XX', language: 'pt-BR' })).toBeNull()
   })
 
-  it('is not sent to visitors who chose English', async () => {
-    expect(await suggestionFor('/', { country: 'BR', language: 'en-US' })).toBeNull()
-    expect(await suggestionFor('/', { country: 'PT', language: 'en-US' })).toBeNull()
+  it.each(['BR', 'PT'])('is not shown to a visitor in %s who chooses English after the page data loaded', async (country) => {
+    const sent = await suggestionFor('/about/', { country })
+    expect(portugueseSuggestion({ portugueseSuggestion: sent }, 'language=en-US')).toBeNull()
   })
 })
 

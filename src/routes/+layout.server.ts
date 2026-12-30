@@ -6,10 +6,10 @@ import type { LayoutServerLoad } from './$types'
 // translations by the server's publishing day rather than the device clock.
 // Reading the pathname makes SvelteKit rerun this load on every navigation,
 // so a tab left open across midnight gets a fresh time.
-export const load: LayoutServerLoad = ({ url, cookies, request }) => {
+export const load: LayoutServerLoad = ({ url, request }) => {
   void url.pathname
   return {
     serverNow: new Date(),
-    portugueseSuggestion: portugueseSuggestionCountry(countryFromCloudflare(request.headers), cookies.get('language')),
+    portugueseSuggestion: portugueseSuggestionCountry(countryFromCloudflare(request.headers)),
   }
 }

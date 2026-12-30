@@ -123,21 +123,27 @@ describe('homepage locale decisions', () => {
 
 describe('Portuguese suggestion', () => {
   it.each([
-    ['BR', undefined, 'BR'],
-    ['BR', 'pt-BR', 'BR'],
-    ['PT', undefined, 'PT'],
-    ['BR', 'en-US', null],
-    ['PT', 'en-US', null],
-    ['US', 'pt-BR', null],
-    [undefined, 'pt-BR', null],
-  ])('for country %s and language %s is %s', (country, language, expected) => {
-    expect(portugueseSuggestionCountry(country, language)).toBe(expected)
+    ['BR', 'BR'],
+    ['PT', 'PT'],
+    ['US', null],
+    [undefined, null],
+  ])('for country %s is %s', (country, expected) => {
+    expect(portugueseSuggestionCountry(country)).toBe(expected)
   })
-  it.each(['BR', 'PT', null])('reads %s from the page data', (country) => {
-    expect(portugueseSuggestion({ portugueseSuggestion: country })).toBe(country)
+
+  it.each([
+    ['BR', '', 'BR'],
+    ['PT', '', 'PT'],
+    ['BR', 'a=1; language=pt-BR', 'BR'],
+    ['BR', 'language=en-US', null],
+    ['PT', 'a=1; language=en-US; b=2', null],
+    ['BR', 'other_language=en-US', 'BR'],
+    [null, 'language=pt-BR', null],
+  ])('for page data %s and cookies "%s" shows %s', (country, cookies, expected) => {
+    expect(portugueseSuggestion({ portugueseSuggestion: country }, cookies)).toBe(expected)
   })
 
   it.each([{}, { portugueseSuggestion: 'US' }])('throws on missing or unexpected page data: %o', (data) => {
-    expect(() => portugueseSuggestion(data)).toThrow('portugueseSuggestion')
+    expect(() => portugueseSuggestion(data, '')).toThrow('portugueseSuggestion')
   })
 })

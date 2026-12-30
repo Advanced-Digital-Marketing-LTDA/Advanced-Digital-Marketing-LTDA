@@ -27,7 +27,7 @@
     if (localeForPath(page.url.pathname) === 'pt-BR' || !known || !destination) return
     if (getSessionItem(dismissedKey)) return
 
-    const country = portugueseSuggestion(page.data)
+    const country = portugueseSuggestion(page.data, document.cookie)
     if (!country) return
 
     message = messages[country]
