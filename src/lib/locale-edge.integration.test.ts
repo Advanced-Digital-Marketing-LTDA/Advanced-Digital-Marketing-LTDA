@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { RequestEvent } from '@sveltejs/kit'
+import type { Cookies, RequestEvent } from '@sveltejs/kit'
 import { handle } from '../hooks.server'
 import { load } from '../routes/+layout.server'
 import { countryFromCloudflare } from './locale-edge'
@@ -8,19 +8,20 @@ type Visitor = { country?: string; language?: string; method?: string }
 
 function eventFor(path: string, { country, language, method = 'GET' }: Visitor) {
   const url = new URL(path, 'https://example.test')
-  const cookies = { get: (name: string) => (name === 'language' ? language : undefined), set: vi.fn(), delete: vi.fn() }
+  const cookies: Partial<Cookies> = { get: (name) => (name === 'language' ? language : undefined) }
   const headers: Record<string, string> = country === undefined ? {} : { 'cf-ipcountry': country }
-  return { url, cookies, request: new Request(url, { method, headers }) }
+  const event: Partial<RequestEvent> = { url, cookies: cookies as Cookies, request: new Request(url, { method, headers }) }
+  return event
 }
 
 async function suggestionFor(path: string, visitor: Visitor) {
-  const data = await load(eventFor(path, visitor) as unknown as Parameters<typeof load>[0])
+  const data = await load(eventFor(path, visitor) as Parameters<typeof load>[0])
   if (!data) throw new Error('The root layout returned no data')
   return data.portugueseSuggestion
 }
 
 const respond = (path: string, visitor: Visitor) =>
-  handle({ event: eventFor(path, visitor) as unknown as RequestEvent, resolve: async () => new Response('page') })
+  handle({ event: eventFor(path, visitor) as RequestEvent, resolve: async () => new Response('page') })
 
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -83,8 +84,11 @@ describe('countryFromCloudflare', () => {
     expect(countryFromCloudflare(new Headers({ 'bunny-country': 'BR', 'x-country-code': 'BR', 'x-geo-country': 'BR' }))).toBeUndefined()
   })
 
-  it.each([{}, { 'cf-ipcountry': ' ' }])('logs a server error when the header is missing or empty: %o', (headers) => {
-    expect(countryFromCloudflare(new Headers(headers))).toBeUndefined()
+  it.each([
+    ['missing', new Headers()],
+    ['empty', new Headers({ 'cf-ipcountry': ' ' })],
+  ])('logs a server error when the header is %s', (_name, headers) => {
+    expect(countryFromCloudflare(headers)).toBeUndefined()
     expect(console.error).toHaveBeenCalledTimes(1)
   })
 })
