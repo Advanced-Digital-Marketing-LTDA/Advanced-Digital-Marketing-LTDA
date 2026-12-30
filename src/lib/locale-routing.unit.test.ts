@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { absoluteUrl, blogPathForPath, decideLocaleRequest, isCheckoutPath, languageSwitcherPath, languageSwitchQuery, LOCALE_ROUTES, localeForPath, localizedPath, navigationForLocale } from './locale'
+import { absoluteUrl, blogPathForPath, decideLocaleRequest, isCheckoutPath, languageSwitcherPath, languageSwitchQuery, LOCALE_ROUTES, localeForPath, localizedPath, navigationForLocale, portugueseSuggestionCountry } from './locale'
 
 describe('locale routes', () => {
   it.each(['/blog/english-only-article/'])(
@@ -51,7 +51,7 @@ describe('locale routes', () => {
       expect(localizedPath(path, 'en-US')).toBe(`${path.replace(/\/$/, '')}/`)
       expect(localizedPath(path, 'pt-BR')).toBeUndefined()
       expect(localeForPath(path)).toBe('en-US')
-      expect(decideLocaleRequest({ method: 'GET', pathname: path, search: '?utm_source=synthetic', language: 'pt-BR', country: 'BR' }))
+      expect(decideLocaleRequest({ method: 'GET', pathname: path, search: '?utm_source=synthetic', language: 'pt-BR' }))
         .toEqual({ type: 'next' })
     },
   )
@@ -105,49 +105,32 @@ describe('homepage locale decisions', () => {
         pathname: '/',
         search: '?utm_source=campaign',
         language: 'pt-BR',
-        country: 'US',
       }),
     ).toEqual({ type: 'redirect', location: '/pt-br/?utm_source=campaign' })
   })
 
-  it('keeps a first-time Brazilian homepage visit on the canonical English URL and enables the suggestion', () => {
-    expect(
-      decideLocaleRequest({ method: 'GET', pathname: '/', search: '', country: 'BR' }),
-    ).toEqual({ type: 'next', geoBr: true })
+  it.each([
+    ['GET', '/', undefined],
+    ['GET', '/', 'en-US'],
+    ['POST', '/', 'pt-BR'],
+    ['GET', '/about/', 'pt-BR'],
+    ['GET', '/services/paid-search/', 'pt-BR'],
+    ['GET', '/pt-br/', 'pt-BR'],
+  ])('does not redirect %s %s with language %s', (method, pathname, language) => {
+    expect(decideLocaleRequest({ method, pathname, search: '', language })).toEqual({ type: 'next' })
   })
+})
 
-  it('keeps explicit localized URLs, English preferences, and non-navigation requests untouched', () => {
-    expect(
-      decideLocaleRequest({ method: 'GET', pathname: '/pt-br/sobre/', search: '', language: 'en-US', country: 'BR' }),
-    ).toEqual({ type: 'next' })
-    expect(
-      decideLocaleRequest({ method: 'GET', pathname: '/', search: '', language: 'en-US', country: 'BR' }),
-    ).toEqual({ type: 'next', geoBr: false })
-    expect(
-      decideLocaleRequest({ method: 'POST', pathname: '/', search: '', country: 'BR' }),
-    ).toEqual({ type: 'next' })
-  })
-
-  it('never redirects an English deep link and reports only its Brazilian suggestion signal', () => {
-    expect(
-      decideLocaleRequest({ method: 'GET', pathname: '/about/', search: '', language: 'pt-BR', country: 'BR' }),
-    ).toEqual({ type: 'next', geoBr: true })
-    expect(
-      decideLocaleRequest({ method: 'GET', pathname: '/contact/', search: '', country: 'US' }),
-    ).toEqual({ type: 'next', geoBr: false })
-  })
-
-  it('reports the Brazilian suggestion signal on service routes too', () => {
-    // Service detail pages and the gateway indexes are non-home pages: a
-    // Brazilian visitor lands on them with a geo_br signal, no redirect.
-    expect(
-      decideLocaleRequest({ method: 'GET', pathname: '/services/paid-search/', search: '', country: 'BR' }),
-    ).toEqual({ type: 'next', geoBr: true })
-    expect(
-      decideLocaleRequest({ method: 'GET', pathname: '/services/', search: '', country: 'BR' }),
-    ).toEqual({ type: 'next', geoBr: true })
-    expect(
-      decideLocaleRequest({ method: 'GET', pathname: '/pt-br/servicos/technical-seo/', search: '', country: 'US' }),
-    ).toEqual({ type: 'next' })
+describe('Portuguese suggestion', () => {
+  it.each([
+    ['BR', undefined, 'BR'],
+    ['BR', 'pt-BR', 'BR'],
+    ['PT', undefined, 'PT'],
+    ['BR', 'en-US', null],
+    ['PT', 'en-US', null],
+    ['US', 'pt-BR', null],
+    [undefined, 'pt-BR', null],
+  ])('for country %s and language %s is %s', (country, language, expected) => {
+    expect(portugueseSuggestionCountry(country, language)).toBe(expected)
   })
 })

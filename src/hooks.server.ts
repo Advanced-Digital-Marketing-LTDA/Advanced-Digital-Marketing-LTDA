@@ -1,5 +1,7 @@
-import type { Handle } from '@sveltejs/kit'
-import { applyLocaleEdge, geoCountryFromHeaders } from '$lib/locale-edge'
+import type { Handle, ServerInit } from '@sveltejs/kit'
+import { building } from '$app/environment'
+import { decideLocaleRequest } from '$lib/locale'
+import { startCountryDatabaseUpdates } from '$lib/server/visitor-country'
 import { isSensitiveAnalyticsUrl, sensitiveDocumentReferrerPolicy } from '$lib/analytics-privacy'
 import { legacyRedirectResponse } from '$lib/legacy-redirects'
 
@@ -13,14 +15,21 @@ function setDocumentLanguage(language: string) {
   }
 }
 
+export const init: ServerInit = () => {
+  if (!building) startCountryDatabaseUpdates()
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
   const sensitive = isSensitiveAnalyticsUrl(event.url)
   const legacy = legacyRedirectResponse(event.request.method, event.url, sensitive)
   if (legacy) return legacy
-  // Locale routing (port of the former Netlify edge function): redirect the
-  // root to /pt-br/ when the language cookie says pt-BR, and set/clear the
-  // geo_br suggestion flag from the CDN-forwarded country header.
-  const decision = applyLocaleEdge(event.request, event.cookies.get('language'), geoCountryFromHeaders(event.request.headers))
+  // Redirect the root to /pt-br/ when the language cookie says pt-BR.
+  const decision = decideLocaleRequest({
+    method: event.request.method,
+    pathname: event.url.pathname,
+    search: event.url.search,
+    language: event.cookies.get('language'),
+  })
   if (decision.type === 'redirect') {
     return new Response(null, {
       status: 307,
@@ -30,13 +39,6 @@ export const handle: Handle = async ({ event, resolve }) => {
         ...(sensitive ? { 'Referrer-Policy': 'no-referrer' } : {}),
       },
     })
-  }
-  if (decision.geoBr === true) {
-    event.cookies.set('geo_br', '1', { path: '/', sameSite: 'lax', secure: true })
-  } else if (decision.geoBr === false) {
-    // The cookie is set with path '/', so the delete must target the same
-    // path — otherwise the geo cookie never expires for the user.
-    event.cookies.delete('geo_br', { path: '/' })
   }
 
   const language = event.url.pathname === '/pt-br' || event.url.pathname.startsWith('/pt-br/') ? 'pt-BR' : 'en'

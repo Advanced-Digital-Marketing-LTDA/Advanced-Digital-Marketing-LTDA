@@ -9,13 +9,19 @@ container.
 ## Why Coolify + adapter-node
 
 - Netlify's adapter and edge functions are gone: the locale routing that used
-  to run at the Netlify edge now runs in `src/hooks.server.ts` (see
-  `src/lib/locale-edge.ts`), reading the visitor country from CDN-forwarded
-  headers (`Bunny-Country`, `x-country-code`, `CF-IPCountry`, `x-geo-country`).
+  to run at the Netlify edge now runs in `src/hooks.server.ts`.
+- **Visitor country:** the Portuguese suggestion box shows only to visitors in
+  Brazil and Portugal. `src/lib/server/visitor-country.ts` looks up the client
+  IP in the DB-IP Country Lite database. The server downloads the file from
+  `download.db-ip.com` at startup, checks daily for the new month's file and
+  keeps it in memory, so the container needs outbound HTTPS to that host. When
+  the country is unknown the box stays hidden. Failed downloads and private or
+  missing visitor addresses are logged with the prefix `[visitor-country]`.
+  Pages carry the visitor's country, so a CDN must never cache the HTML.
 - **Why SSR and not prerendering:** adapter-node serves prerendered files
   straight from disk, bypassing the SvelteKit `handle` hook — the locale
-  redirect and `geo_br` cookie logic in `src/hooks.server.ts` would silently
-  stop running. With `prerender = false` every page flows through `handle`,
+  redirect in `src/hooks.server.ts` and the visitor-country lookup would
+  silently stop running. With `prerender = false` every page flows through `handle`,
   preserving the exact behavior the Netlify edge function provided.
 
 ## One-time setup in Coolify
@@ -47,7 +53,8 @@ container.
      `ADDRESS_HEADER=X-Forwarded-For` and `XFF_DEPTH=1` (one trusted proxy:
      Coolify's reverse proxy in front of the container). Without these, every
      visitor shares the proxy/container address and the per-IP rate limiter
-     throttles the whole site after a few aggregate requests.
+     throttles the whole site after a few aggregate requests, and the
+     Portuguese suggestion box stays hidden for everyone.
    Full descriptions: `docs/stripe-checkout.md`,
    `docs/contact-form.md`, `.env.example`.
 5. **Healthcheck**: point Coolify's healthcheck at `GET /api/health` (returns

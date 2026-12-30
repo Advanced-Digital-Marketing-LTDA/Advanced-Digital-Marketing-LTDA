@@ -23,7 +23,7 @@ export type LegalCopy = {
 }
 
 /** Last revision of each document (ISO date shown on the page). */
-export const LEGAL_UPDATED: Record<LegalPageId, string> = { terms: '2026-12-26', privacy: '2026-12-26' }
+export const LEGAL_UPDATED: Record<LegalPageId, string> = { terms: '2026-12-26', privacy: '2026-12-30' }
 
 /** Support inbox named in the HELP instructions, per locale. */
 export const SMS_SUPPORT_EMAIL: Record<Locale, string> = {
@@ -180,8 +180,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
             'Pelo checkout: os serviços que você escolhe e seu e-mail. Você informa os dados do cartão e de cobrança na página de checkout da própria Stripe; nunca vemos nem guardamos o número do seu cartão.',
           ),
           L(
-            'From your visit: your IP address, used briefly to limit repeated form submissions, and two cookies that remember your language and whether to suggest the Portuguese site.',
-            'Da sua visita: seu endereço IP, usado por pouco tempo para limitar envios repetidos do formulário, e dois cookies que guardam seu idioma e se devemos sugerir o site em português.',
+            'From your visit: your IP address, used briefly to limit repeated form submissions and to find your country so we can suggest the Portuguese site, and a cookie that remembers your language. We look up the country on our own server with IP geolocation data by DB-IP.com.',
+            'Da sua visita: seu endereço IP, usado por pouco tempo para limitar envios repetidos do formulário e para identificar seu país e sugerir o site em português, e um cookie que guarda seu idioma. Consultamos o país em nosso próprio servidor, com dados de geolocalização por IP da DB-IP.com.',
           ),
         ],
       },

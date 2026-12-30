@@ -67,7 +67,7 @@ duplicated lines). It stays red until the next SonarCloud analysis re-measures
 - `Dockerfile` — multi-stage `adapter-node` image: digest-pinned base,
   `npm ci --ignore-scripts`, `USER node`, container `HEALTHCHECK` against
   `/api/health`.
-- `src/hooks.server.ts` + `src/lib/locale-edge.ts` — locale/geo routing that
+- `src/hooks.server.ts` — locale routing that
   used to run at the Netlify edge now runs in the Node server.
 - Docs: `docs/coolify-deployment.md`,
   `docs/stripe-checkout.md`, `docs/contact-form.md`; `AGENTS.md` / `PRODUCT.md`
