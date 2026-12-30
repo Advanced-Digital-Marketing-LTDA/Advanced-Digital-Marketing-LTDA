@@ -3,7 +3,7 @@
   import { page } from '$app/state'
   import { getSessionItem, setSessionItem } from '$lib/client/session-storage'
   import { saveLanguagePreference } from '$lib/client/language-preference'
-  import { languageSwitchQuery, localeForPath, localizedPath, pageForPath, servicesIndexForPath, type PortugueseSuggestionCountry } from '$lib/locale'
+  import { languageSwitchQuery, localeForPath, localizedPath, pageForPath, portugueseSuggestion, servicesIndexForPath, type PortugueseSuggestionCountry } from '$lib/locale'
   import { legalPageForPath } from '$lib/legal-routes'
   import { serviceForPath } from '$lib/services'
   import { serverNow } from '$lib/publishing-day'
@@ -27,7 +27,7 @@
     if (localeForPath(page.url.pathname) === 'pt-BR' || !known || !destination) return
     if (getSessionItem(dismissedKey)) return
 
-    const country: PortugueseSuggestionCountry | null | undefined = page.data.portugueseSuggestion
+    const country = portugueseSuggestion(page.data)
     if (!country) return
 
     message = messages[country]

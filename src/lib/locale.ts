@@ -353,6 +353,13 @@ export function portugueseSuggestionCountry(country: string | undefined, languag
   return country === 'BR' || country === 'PT' ? country : null
 }
 
+/** The suggestion country from the root layout data; throws when it is missing or unexpected so the box never disappears without an error. */
+export function portugueseSuggestion(data: Record<string, unknown>): PortugueseSuggestionCountry | null {
+  const country = data.portugueseSuggestion
+  if (country === null || country === 'BR' || country === 'PT') return country
+  throw new Error('Root layout data has no valid portugueseSuggestion')
+}
+
 type LocaleRequest = {
   method: string
   pathname: string

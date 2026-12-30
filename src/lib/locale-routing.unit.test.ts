@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { absoluteUrl, blogPathForPath, decideLocaleRequest, isCheckoutPath, languageSwitcherPath, languageSwitchQuery, LOCALE_ROUTES, localeForPath, localizedPath, navigationForLocale, portugueseSuggestionCountry } from './locale'
+import { absoluteUrl, blogPathForPath, decideLocaleRequest, isCheckoutPath, languageSwitcherPath, languageSwitchQuery, LOCALE_ROUTES, localeForPath, localizedPath, navigationForLocale, portugueseSuggestion, portugueseSuggestionCountry } from './locale'
 
 describe('locale routes', () => {
   it.each(['/blog/english-only-article/'])(
@@ -132,5 +132,12 @@ describe('Portuguese suggestion', () => {
     [undefined, 'pt-BR', null],
   ])('for country %s and language %s is %s', (country, language, expected) => {
     expect(portugueseSuggestionCountry(country, language)).toBe(expected)
+  })
+  it.each(['BR', 'PT', null])('reads %s from the page data', (country) => {
+    expect(portugueseSuggestion({ portugueseSuggestion: country })).toBe(country)
+  })
+
+  it.each([{}, { portugueseSuggestion: 'US' }])('throws on missing or unexpected page data: %o', (data) => {
+    expect(() => portugueseSuggestion(data)).toThrow('portugueseSuggestion')
   })
 })
