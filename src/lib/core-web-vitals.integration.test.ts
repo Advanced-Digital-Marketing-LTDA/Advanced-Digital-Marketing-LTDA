@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
-import { LOCALES, localeForPath, localizedPath } from './locale'
+import { localeForPath, localizedPath } from './locale'
 import { serviceSchema } from './service-schema'
 import EnglishPage from '../routes/services/technical-seo/core-web-vitals/+page.svelte'
 import { load as englishLoad } from '../routes/services/technical-seo/core-web-vitals/+page.server'
@@ -9,13 +9,12 @@ import { load as portugueseLoad } from '../routes/pt-br/servicos/technical-seo/c
 
 vi.mock('$app/environment', () => ({ browser: false }))
 
-const documents = {
-  'en-US': () => render(EnglishPage, { props: { data: { ...englishLoad(), serverNow: new Date() }, form: null, params: {} } }),
-  'pt-BR': () => render(PortuguesePage, { props: { data: { ...portugueseLoad(), serverNow: new Date() }, form: null, params: {} } }),
-}
+const documents = [
+  { locale: 'en-US' as const, page: render(EnglishPage, { props: { data: { ...englishLoad(), serverNow: new Date() }, form: null, params: {} } }) },
+  { locale: 'pt-BR' as const, page: render(PortuguesePage, { props: { data: { ...portugueseLoad(), serverNow: new Date() }, form: null, params: {} } }) },
+]
 
-describe.each(LOCALES)('Core Web Vitals route on %s', (locale) => {
-  const { head, body } = documents[locale]()
+describe.each(documents)('Core Web Vitals route on $locale', ({ locale, page: { head, body } }) => {
   const hrefs = [...body.matchAll(/href="([^"]+)"/g)].map(([, href]) => href)
 
   it('publishes its own schema once', () => {
