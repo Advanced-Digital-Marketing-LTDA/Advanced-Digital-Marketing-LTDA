@@ -66,7 +66,7 @@ A auditoria avalia rastreamento, indexação, dados estruturados e velocidade e 
 
 ### Core Web Vitals fazem diferença para o Google?
 
-Sim. O Google diz que <a href="https://developers.google.com/search/docs/appearance/page-experience?hl=pt-br" target="_blank" rel="noopener">seus sistemas de classificação usam os Core Web Vitals</a>. Para saber como escolher entre as correções, leia [o que corrigir primeiro nos Core Web Vitals](/pt-br/blog/prioridades-core-web-vitals/).
+Sim. O Google diz que seus sistemas de classificação usam os Core Web Vitals. Para saber como escolher entre as correções, leia [o que corrigir primeiro nos Core Web Vitals](/pt-br/blog/prioridades-core-web-vitals/).
 
 ### Andrew trabalha com meu desenvolvedor?
 

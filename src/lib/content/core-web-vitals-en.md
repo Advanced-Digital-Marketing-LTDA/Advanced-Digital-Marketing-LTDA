@@ -66,7 +66,7 @@ The audit checks your crawling, indexing, structured data, and speed, and gives 
 
 ### Do Core Web Vitals matter for Google?
 
-Yes. Google says <a href="https://developers.google.com/search/docs/appearance/page-experience" target="_blank" rel="noopener">its ranking systems use Core Web Vitals</a>. To see how to choose between fixes, read [which Core Web Vitals fixes come first](/blog/core-web-vitals-priorities/).
+Yes. Google says its ranking systems use Core Web Vitals. To see how to choose between fixes, read [which Core Web Vitals fixes come first](/blog/core-web-vitals-priorities/).
 
 ### Can Andrew work with my developer?
 
