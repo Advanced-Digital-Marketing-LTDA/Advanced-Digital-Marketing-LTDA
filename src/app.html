@@ -13,6 +13,10 @@
         if (!('menuReady' in dataset) && event.target.closest('.editorial-menu-button')) dataset.menuTapped = ''
       })
     </script>
+    <script>
+      // Late layout is only for a freshly opened page: a reload or a return restores the scroll position, which needs real heights.
+      if (performance.getEntriesByType('navigation')[0].type === 'navigate') document.documentElement.classList.add('first-page')
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover" style="background:#121212">

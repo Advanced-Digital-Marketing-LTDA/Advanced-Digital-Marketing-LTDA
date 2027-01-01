@@ -1539,3 +1539,16 @@ img { display: block; max-width: 100%; }
 @media (max-width: 375px) {
   .index-home h2.shear { font-size: 10.6vw; }
 }
+
+/* Long pages on phones: lay out what is below the screen only when it comes
+   near. Sizes are estimates that hold until then. */
+@media (max-width: 900px) {
+  html.first-page .late-layout > section:not(.hero, .article-author) { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+  html.first-page .late-layout > p:not(:has(picture)) { content-visibility: auto; contain-intrinsic-size: auto 150px; }
+  html.first-page .late-layout > .benchmark-table { content-visibility: auto; contain-intrinsic-size: auto 5100px; }
+}
+
+/* From 701px the table scrolls in its own box instead of stacking as cards. */
+@media (min-width: 701px) and (max-width: 900px) {
+  html.first-page .late-layout > .benchmark-table { contain-intrinsic-size: auto 670px; }
+}

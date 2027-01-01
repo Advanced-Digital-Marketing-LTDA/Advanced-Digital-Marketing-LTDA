@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { beforeNavigate } from '$app/navigation'
   import { page } from '$app/state'
   import '../app.css'
   import Curtain from '$lib/components/chrome/Curtain.svelte'
@@ -10,9 +11,12 @@
   import Footer from '$lib/components/chrome/Footer.svelte'
   import CanonicalHead from '$lib/components/chrome/CanonicalHead.svelte'
   import { captureAttribution } from '$lib/attribution'
+  import { leaveFirstPage } from '$lib/client/first-page'
   import type { Snippet } from 'svelte'
 
   let { children }: { children: Snippet } = $props()
+
+  beforeNavigate(({ willUnload }) => leaveFirstPage(document.documentElement.classList, willUnload))
 
   // First-touch marketing attribution (UTM / gclid / fbclid / landing page).
   // `motion-ready` is only added once Svelte has hydrated and this onMount

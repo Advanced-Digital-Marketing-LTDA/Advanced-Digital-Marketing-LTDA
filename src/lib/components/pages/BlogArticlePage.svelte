@@ -98,7 +98,7 @@
     <strong>{copy.onPage}</strong>
     {@render contentsLinks()}
   </nav>
-  <div class="blog-article__body" class:benchmark class:video-benchmark={article.slug === 'agentic-video-benchmark'} class:agent-benchmark={article.slug === 'slop-benchmark-ai-agents'}>
+  <div class="blog-article__body" class:late-layout={article.slug === 'agentic-video-benchmark'} class:benchmark class:video-benchmark={article.slug === 'agentic-video-benchmark'} class:agent-benchmark={article.slug === 'slop-benchmark-ai-agents'}>
     {@html articleHtml}
     <section class="article-author" aria-label={copy.author}>
       <h2>{copy.author}</h2>

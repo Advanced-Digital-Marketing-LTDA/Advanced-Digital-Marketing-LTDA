@@ -26,7 +26,7 @@
   })
 </script>
 
-<div class="index-home service-page" class:portuguese={locale === 'pt-BR'}>
+<div class="index-home service-page" class:portuguese={locale === 'pt-BR'} class:late-layout={service === 'web-development'}>
   <section class="hero index-hero" class:hero-revealed={motion.state.hero === 'revealed'}>
     <div class="hero-bg" aria-hidden="true">
       <div class="kanji k-amb" style="right:-4vw;top:-14%">{content.navJp}</div>
