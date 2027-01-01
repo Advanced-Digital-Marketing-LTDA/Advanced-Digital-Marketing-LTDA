@@ -1,6 +1,6 @@
 # Otimização de Core Web Vitals
 
-Andrew Weilbacher entrega Core Web Vitals quase perfeitos, e já chegou a esse resultado antes. Ele descobre o que deixa suas páginas lentas, corrige no código e testa de novo. R$ 500, em pagamento único.
+Andrew Weilbacher faz a otimização que deixa seus Core Web Vitals quase perfeitos. Ele descobre o que deixa suas páginas lentas, corrige no código e testa de novo. R$ 500, em pagamento único.
 
 <a href="/pt-br/contato/?subject=Core%20Web%20Vitals%20optimization%20request">Otimizar meu site</a>
 
@@ -58,7 +58,7 @@ R$ 500, em pagamento único. O valor cobre os testes, as correções e os result
 
 ### Meu site pode chegar perto da perfeição?
 
-Core Web Vitals quase perfeitos são a meta do trabalho, e Andrew já chegou lá antes.
+Sim. Andrew deixa seus Core Web Vitals quase perfeitos. Ele testa suas páginas, corrige no código o que atrapalha e testa de novo.
 
 ### Qual é a diferença para a auditoria de SEO técnico?
 

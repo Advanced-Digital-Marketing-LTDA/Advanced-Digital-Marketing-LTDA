@@ -1,6 +1,6 @@
 # Core Web Vitals optimization services
 
-Andrew Weilbacher delivers near-perfect Core Web Vitals, and he has reached those results before. He finds what slows your pages down, fixes it in the code, and tests them again. $200, one time.
+Andrew Weilbacher delivers near-perfect Core Web Vitals optimization. He finds what slows your pages down, fixes it in the code, and tests them again. $200, one time.
 
 <a href="/contact/?subject=Core%20Web%20Vitals%20optimization%20request">Optimize my site</a>
 
@@ -58,7 +58,7 @@ $200, one time. That covers the tests, the fixes, and the results from before an
 
 ### Can Andrew get my site to near-perfect?
 
-Near-perfect Core Web Vitals are the goal of the work, and Andrew has reached them before.
+Yes. Andrew delivers near-perfect Core Web Vitals optimization. He tests your pages, fixes what holds them back in the code, and tests them again.
 
 ### How is this different from the technical SEO audit?
 

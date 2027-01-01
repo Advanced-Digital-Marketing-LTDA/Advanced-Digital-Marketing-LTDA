@@ -26,5 +26,5 @@ export function serviceSchema(locale: Locale, service: SubserviceId) {
 
 /** JSON for a script element: no `<`, so no text in it can close the element. */
 export function serviceSchemaJson(schema: unknown): string {
-  return JSON.stringify(schema).replace(/</g, '\\u003c')
+  return JSON.stringify(schema).replaceAll('<', String.raw`\u003c`)
 }
