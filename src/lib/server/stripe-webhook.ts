@@ -5,7 +5,8 @@
  * method that settles later, `checkout.session.async_payment_succeeded`, both
  * with `payment_status: paid`: email the owner (the order handoff for both
  * locales' checkouts). Signature-verified with the
- * `STRIPE_WEBHOOK_SECRET`; redeliveries are deduped in memory.
+ * `STRIPE_WEBHOOK_SECRET`; redeliveries are deduped in memory, by event and by
+ * paid session.
  */
 import { EMAIL } from '$lib/constants'
 import { ProtonMailError, sendProtonMailMessage } from './proton-mail.ts'
@@ -146,20 +147,38 @@ function parseStripeEvent(payload: string): { eventId: string | undefined; type:
   return { eventId, type, sessionId: typeof sessionId === 'string' ? sessionId : undefined }
 }
 
-/** Emails the owner when the completed session is paid. Throws on failure. */
+/**
+ * Emails the owner once per paid session. Both paid events look up the live
+ * session, so either one can find it paid first. Throws on failure, including a
+ * session Stripe cannot find, so the event is redelivered.
+ */
 async function notifyPaidSession(
   sessionId: string,
   getSession: typeof getCheckoutSession,
   sendEmail: typeof sendProtonMailMessage,
 ): Promise<void> {
   const session = await getSession(sessionId)
-  if (session?.paymentStatus === 'paid') {
+  if (!session) throw new StripeError('not_found', `Stripe session ${sessionId} was not found`)
+  if (session.paymentStatus !== 'paid') {
+    console.info(`[stripe-webhook] session ${sessionId} is ${session.paymentStatus ?? 'missing its payment status'}; owner not notified`)
+    return
+  }
+  if (isProcessed(sessionId)) {
+    console.info(`[stripe-webhook] owner already notified of session ${sessionId}`)
+    return
+  }
+
+  markProcessed(sessionId)
+  try {
     await sendEmail({
       toEmail: ownerEmail(),
       toName: 'Advanced Digital Marketing',
       subject: `Stripe payment completed: ${session.clientReferenceId ?? session.id}`,
       textPart: sessionNotificationText(session),
     })
-    console.log(`[stripe-webhook] session ${sessionId} paid; owner notified`)
+  } catch (error) {
+    unmarkProcessed(sessionId)
+    throw error
   }
+  console.log(`[stripe-webhook] session ${sessionId} paid; owner notified`)
 }

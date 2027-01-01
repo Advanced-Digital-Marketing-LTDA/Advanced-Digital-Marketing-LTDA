@@ -157,6 +157,7 @@ describe('POST /api/checkout/stripe', () => {
         const body = sentBody()
         const { items } = packageQuote(serviceIds, NO_AD_SPEND, term, 'en-US')
         const paidOnce = serviceIds.every(isOneTime)
+        expect([...body.keys()].filter((key) => key.endsWith('[unit_amount]'))).toHaveLength(items.length)
         items.forEach((item, i) => {
           expect(body.get(`line_items[${i}][quantity]`)).toBe('1')
           expect(body.get(`line_items[${i}][price_data][unit_amount]`)).toBe(String(Math.round(item.amount * 100)))
