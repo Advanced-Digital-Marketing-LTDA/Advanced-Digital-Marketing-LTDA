@@ -81,6 +81,21 @@ const GOOGLE_SEARCH: CaseStudyResult = {
   service: { id: 'technical-seo', label: 'See our technical SEO service' },
 }
 
+/** Desktop is from the client's OpenSEO audit of 2026-11-19; the mobile score was read on 2027-01-01. */
+const CORE_WEB_VITALS: CaseStudyResult = {
+  label: 'Core Web Vitals',
+  jp: '速度',
+  heading: '97 on desktop, 90 on mobile.',
+  copy: [
+    'Lighthouse is Google’s page speed test, and it scores a page out of 100. These are the performance scores for the team’s homepage.',
+    'In the desktop test on November 19, 2026, the main content loaded in 1.3 seconds (Largest Contentful Paint) and nothing on the page shifted (Cumulative Layout Shift of 0). The mobile score is from January 1, 2027.',
+  ],
+  table: {
+    columns: ['Lighthouse test', 'Date', 'Score'],
+    rows: [['Desktop', 'Nov 19, 2026', '97'], ['Mobile', 'Jan 1, 2027', '90']],
+  },
+}
+
 export const LIPPINCOTT_TEAM: CaseStudy = {
   path: '/case-studies/the-lippincott-team/',
   client: 'The Lippincott Team',
@@ -101,7 +116,7 @@ export const LIPPINCOTT_TEAM: CaseStudy = {
     ['AI search', 'We checked that AI search engines can reach the website, and we track how often AI answers name the team and cite the site.'],
     ['Strategy', 'We used our own proprietary strategies and algorithms to increase the team’s rankings and its visibility and mentions in AI answers.'],
   ],
-  results: [AI_ANSWERS, GOOGLE_MAPS, GOOGLE_SEARCH],
+  results: [AI_ANSWERS, GOOGLE_MAPS, GOOGLE_SEARCH, CORE_WEB_VITALS],
 }
 
 /** The page title: the heading's lines as one sentence. */
