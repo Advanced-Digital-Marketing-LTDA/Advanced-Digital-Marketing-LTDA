@@ -3,6 +3,7 @@
   import { browser } from '$app/environment'
   import { page } from '$app/state'
   import { CASE_STUDIES_NAV } from '$lib/case-studies'
+  import { takeEarlyMenuTap } from '$lib/client/early-menu-tap'
   import { EMAIL, JP, PORTUGUESE_EMAIL } from '$lib/constants'
   import { CHROME_COPY, localeForPath, LOCALE_ROUTES, navigationForLocale, normalizePath, SERVICES_INDEX_ROUTES } from '$lib/locale'
   import { serviceForPath, serviceNavigation } from '$lib/services'
@@ -100,7 +101,7 @@
   })
 
   onMount(() => {
-    document.documentElement.classList.add('nav-enhanced')
+    if (takeEarlyMenuTap(document.documentElement)) open = true
     let lastY = window.scrollY
     let frame = 0
     atTop = lastY <= 24
@@ -128,7 +129,6 @@
       if (desktop.removeEventListener) desktop.removeEventListener('change', onDesktop)
       if (frame) cancelAnimationFrame(frame)
       document.body.classList.remove('menu-lock')
-      document.documentElement.classList.remove('nav-enhanced')
     }
   })
 </script>

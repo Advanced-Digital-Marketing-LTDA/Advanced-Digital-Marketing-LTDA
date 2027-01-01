@@ -6,55 +6,55 @@
 
 @font-face {
   font-family: 'ADM Display';
-  src: url('/fonts/ArchivoBlack-sub.woff2') format('woff2');
+  src: url('./lib/assets/fonts/ArchivoBlack-sub.woff2') format('woff2');
   font-display: swap;
 }
 
 @font-face {
   font-family: 'ADM JP';
-  src: url('/fonts/NotoSansJP-Bold-sub.woff2') format('woff2');
+  src: url('./lib/assets/fonts/NotoSansJP-Bold-sub.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'ADM JP Serif';
-  src: url('/fonts/NotoSerifJP-Bold-sub.woff2') format('woff2');
+  src: url('./lib/assets/fonts/NotoSerifJP-Bold-sub.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'ADM JP Sans 900';
-  src: url('/fonts/jp-sans-900.woff2') format('woff2');
+  src: url('./lib/assets/fonts/jp-sans-900.woff2') format('woff2');
   font-weight: 900;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'ADM JP Serif 900';
-  src: url('/fonts/jp-serif-900.woff2') format('woff2');
+  src: url('./lib/assets/fonts/jp-serif-900.woff2') format('woff2');
   font-weight: 900;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'ADM Body';
-  src: url('/fonts/Archivo-Regular-sub.woff2') format('woff2');
+  src: url('./lib/assets/fonts/Archivo-Regular-sub.woff2') format('woff2');
   font-display: swap;
 }
 
 /* Bold body text uses the SemiBold file. */
 @font-face {
   font-family: 'ADM Body';
-  src: url('/fonts/Archivo-SemiBold-sub.woff2') format('woff2');
+  src: url('./lib/assets/fonts/Archivo-SemiBold-sub.woff2') format('woff2');
   font-weight: 600 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'ADM Semi';
-  src: url('/fonts/Archivo-SemiBold-sub.woff2') format('woff2');
+  src: url('./lib/assets/fonts/Archivo-SemiBold-sub.woff2') format('woff2');
   font-display: swap;
 }
 
@@ -821,7 +821,7 @@ img { display: block; max-width: 100%; }
   :root { --rail-w: 0px; }
   .site-rail { display: none; }
   .editorial-nav__links, .editorial-nav__actions { display: none; }
-  html.nav-enhanced .editorial-menu-button { display: inline-flex; align-items: center; border: 0; background: transparent; cursor: pointer; font-size: 0.72rem; font-variation-settings: 'wght' 650; letter-spacing: 0.14em; padding: 0.6rem 0; text-transform: uppercase; }
+  .editorial-menu-button { display: inline-flex; align-items: center; border: 0; background: transparent; cursor: pointer; font-size: 0.72rem; font-variation-settings: 'wght' 650; letter-spacing: 0.14em; padding: 0.6rem 0; text-transform: uppercase; }
   .editorial-menu-button::before { width: 0.55rem; height: 0.55rem; margin-right: 0.6rem; border: 1px solid var(--verm); content: ''; transform: rotate(45deg); }
   .editorial-mobile-menu { position: fixed; inset: 0 0 0 var(--rail-w); z-index: 95; display: flex; flex-direction: column; justify-content: space-between; background: var(--ink); padding: 7rem var(--pad-r) 2rem clamp(20px, 7vw, 96px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .editorial-mobile-menu > nav { display: grid; }
@@ -832,7 +832,6 @@ img { display: block; max-width: 100%; }
   .editorial-mobile-menu__footer { color: var(--paper-muted); font-size: 0.8rem; line-height: 1.8; }
   .editorial-mobile-menu__footer .language-switcher { margin-bottom: 1.25rem; }
   .editorial-mobile-menu__footer .button { width: 100%; margin-bottom: 1rem; }
-  html:not(.nav-enhanced) .editorial-mobile-fallback { position: relative; z-index: 98; display: block; padding: 5.25rem var(--pad-r) 1.25rem calc(var(--rail-w) + 20px); background: var(--ink); color: var(--paper); }
   .editorial-mobile-fallback nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
   .editorial-mobile-fallback a { display: inline-block; padding: 0.4rem 0; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 0.2em; }
   .process-steps { grid-template-columns: repeat(2, 1fr); }
@@ -840,6 +839,12 @@ img { display: block; max-width: 100%; }
   .process-step { min-height: 0; border-left: 1px solid var(--paper-faint); padding: 2rem 0 2rem 1.5rem; }
   .process-step:nth-child(even) { justify-content: flex-start; }
   .process-step::after { top: 2rem; }
+}
+
+/* Without JavaScript the menu button cannot open anything, so plain links take its place. */
+@media (max-width: 900px) and (scripting: none) {
+  .editorial-menu-button { display: none; }
+  .editorial-mobile-fallback { position: relative; z-index: 98; display: block; padding: 5.25rem var(--pad-r) 1.25rem calc(var(--rail-w) + 20px); background: var(--ink); color: var(--paper); }
 }
 
 /* Phones: size the menu labels so the longest pair fits beside each other. */
@@ -854,7 +859,7 @@ img { display: block; max-width: 100%; }
   .site-rail-label { font-size: 0.58rem; letter-spacing: 0.26em; }
   .editorial-nav__inner { min-height: 60px; padding: 0.65rem var(--pad-r) 0.65rem var(--pad-l); }
   /* The negative margin keeps the bar at 60px around a 44px tap target. */
-  html.nav-enhanced .editorial-menu-button { min-height: 44px; margin-block: -3px; }
+  .editorial-menu-button { min-height: 44px; margin-block: -3px; }
   .editorial-mobile-menu { padding-left: var(--pad-l); }
   .editorial-brand { font-size: 0.8rem; }
   .editorial-brand__seal { width: 1.55rem; height: 1.55rem; font-size: 0.82rem; }
