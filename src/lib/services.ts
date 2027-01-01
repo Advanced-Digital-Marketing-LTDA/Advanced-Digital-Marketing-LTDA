@@ -1,11 +1,27 @@
 import type { Locale } from '$lib/locale'
 import { normalizePath } from './path.ts'
-import { BACKLINKS_PRICING, SEO_TERM_PRICING, formatPrice, getService, isSubscribable, type CatalogServiceId } from './catalog'
+import { BACKLINKS_PRICING, SEO_TERM_PRICING, formatOptionPrice, formatPrice, getService, isSubscribable, type CatalogServiceId } from './catalog'
 import { C, L, resolveCopy, type CopySource } from './localized-copy'
 import { INQUIRY_CTA } from './common-copy'
 
 export const SERVICE_IDS = ['technical-seo', 'geo', 'web-development', 'paid-search', 'meta-ads', 'social-media-management', 'crm-management', 'ai-automation'] as const
 export type ServiceId = (typeof SERVICE_IDS)[number]
+
+/** Services with a page under another service's page. The menu lists them under it; the Services page does not list them. */
+export const SUBSERVICE_PARENT = { 'core-web-vitals': 'technical-seo' } as const satisfies Record<string, ServiceId>
+export type SubserviceId = keyof typeof SUBSERVICE_PARENT
+export const SUBSERVICE_IDS = Object.keys(SUBSERVICE_PARENT) as SubserviceId[]
+
+/** Every service with its own page, each subservice right after its parent. */
+export type ServicePageId = ServiceId | SubserviceId
+export const SERVICE_PAGE_IDS: readonly ServicePageId[] = SERVICE_IDS.flatMap((id) => [
+  id,
+  ...SUBSERVICE_IDS.filter((child) => SUBSERVICE_PARENT[child] === id),
+])
+
+export function isSubservice(service: ServicePageId): service is SubserviceId {
+  return Object.hasOwn(SUBSERVICE_PARENT, service)
+}
 
 export type ServiceOption = {
   flag?: string
@@ -65,6 +81,12 @@ export type ServiceContent = {
   pricingAnchor?: string
 }
 
+/** A subservice page takes the rest of its copy from its Markdown file. */
+export type SubserviceContent = Pick<
+  ServiceContent,
+  'navLabel' | 'navJp' | 'optionsLabel' | 'optionsHeading' | 'optionsLead' | 'options' | 'optionsNote' | 'optionsNoteStrong' | 'pricingAnchor'
+>
+
 /**
  * Contact-route href that carries the option's subject so the owner
  * notification can name the requested service (validated server-side).
@@ -102,8 +124,9 @@ export function resolveOptionCtaHref(
   return anchor ?? contactHref(routes.contact, option.subject)
 }
 
-export const SERVICE_ROUTES: Record<ServiceId, Record<Locale, string>> = {
+export const SERVICE_ROUTES: Record<ServicePageId, Record<Locale, string>> = {
   'technical-seo': { 'en-US': '/services/technical-seo/', 'pt-BR': '/pt-br/servicos/technical-seo/' },
+  'core-web-vitals': { 'en-US': '/services/technical-seo/core-web-vitals/', 'pt-BR': '/pt-br/servicos/technical-seo/core-web-vitals/' },
   geo: { 'en-US': '/services/geo/', 'pt-BR': '/pt-br/servicos/geo/' },
   'web-development': { 'en-US': '/services/web-development/', 'pt-BR': '/pt-br/servicos/web-development/' },
   'paid-search': { 'en-US': '/services/paid-search/', 'pt-BR': '/pt-br/servicos/paid-search/' },
@@ -141,7 +164,7 @@ export const PACKAGE_PRESELECT = {
 } as const satisfies Partial<Record<ServiceId, CatalogServiceId>>
 export type PackagePageId = keyof typeof PACKAGE_PRESELECT
 
-export function isPackagePage(service: ServiceId): service is PackagePageId {
+export function isPackagePage(service: ServicePageId): service is PackagePageId {
   return Object.hasOwn(PACKAGE_PRESELECT, service)
 }
 
@@ -165,12 +188,25 @@ export function preselectedServices(raw: string | null): CatalogServiceId[] {
 
 type ServiceMeta = { title: string; description: string }
 
-const SERVICE_META_SOURCE: CopySource<Record<ServiceId, ServiceMeta>> = {
+/** The one-time Core Web Vitals optimization, in reais. */
+const CORE_WEB_VITALS_PRICE = 500
+
+const SERVICE_META_SOURCE: CopySource<Record<ServicePageId, ServiceMeta>> = {
   'technical-seo': {
     title: L('Technical SEO Services | Implementation and QA | ADM', 'SEO técnico e local | Diagnóstico e implementação | ADM'),
     description: L(
       'A technical SEO audit of crawling, indexing, Core Web Vitals and structured data. Get a ranked fix list and a 90-day roadmap in two weeks.',
       'Auditoria de SEO técnico: rastreamento, indexação, Core Web Vitals e dados estruturados. Receba uma lista priorizada e um roteiro de 90 dias em duas semanas.',
+    ),
+  },
+  'core-web-vitals': {
+    title: L(
+      `Core Web Vitals Optimization Services | ${formatOptionPrice('en-US', CORE_WEB_VITALS_PRICE)} | ADM`,
+      `Otimização de Core Web Vitals | ${formatOptionPrice('pt-BR', CORE_WEB_VITALS_PRICE)} | ADM`,
+    ),
+    description: L(
+      `Core Web Vitals optimization by Andrew Weilbacher: near-perfect loading, response and visual stability, fixed in your code. ${formatOptionPrice('en-US', CORE_WEB_VITALS_PRICE)}, one time.`,
+      `Andrew Weilbacher deixa seus Core Web Vitals quase perfeitos: carregamento, resposta e estabilidade visual corrigidos no código. ${formatOptionPrice('pt-BR', CORE_WEB_VITALS_PRICE)}, pagamento único.`,
     ),
   },
   geo: {
@@ -224,9 +260,9 @@ const SERVICE_META_SOURCE: CopySource<Record<ServiceId, ServiceMeta>> = {
   },
 }
 
-export const SERVICE_META: Record<Locale, Record<ServiceId, ServiceMeta>> = {
-  'en-US': resolveCopy<Record<ServiceId, ServiceMeta>>(SERVICE_META_SOURCE, 'en-US'),
-  'pt-BR': resolveCopy<Record<ServiceId, ServiceMeta>>(SERVICE_META_SOURCE, 'pt-BR'),
+export const SERVICE_META: Record<Locale, Record<ServicePageId, ServiceMeta>> = {
+  'en-US': resolveCopy<Record<ServicePageId, ServiceMeta>>(SERVICE_META_SOURCE, 'en-US'),
+  'pt-BR': resolveCopy<Record<ServicePageId, ServiceMeta>>(SERVICE_META_SOURCE, 'pt-BR'),
 }
 
 /** Copy shared verbatim across the audit/retainer service pages. */
@@ -814,6 +850,42 @@ const TECHNICAL_SEO_ENTRY: CopySource<ServiceContent> = {
   seeOptions: SHARED.seeOptions,
 }
 
+const CORE_WEB_VITALS_ENTRY: CopySource<SubserviceContent> = {
+  navLabel: C('Core Web Vitals'),
+  navJp: C('計測'),
+  optionsLabel: L('Price', 'Valor'),
+  optionsHeading: L('One price for the optimization.', 'Um preço pela otimização.'),
+  optionsLead: L(
+    'You pay once. Andrew tests your pages, fixes them and tests them again.',
+    'Você paga uma vez. Andrew testa suas páginas, corrige e testa de novo.',
+  ),
+  options: [
+    {
+      jp: C('計測'),
+      name: L('Core Web Vitals optimization', 'Otimização de Core Web Vitals'),
+      priceBRL: CORE_WEB_VITALS_PRICE,
+      per: L('One time', 'Pagamento único'),
+      desc: L(
+        'Near-perfect Core Web Vitals, fixed in your code by Andrew.',
+        'Core Web Vitals quase perfeitos, corrigidos no código pelo Andrew.',
+      ),
+      items: [
+        L('Tests on phone and desktop', 'Testes no celular e no computador'),
+        L('Loading fixes (LCP)', 'Correções de carregamento (LCP)'),
+        L('Response fixes (INP)', 'Correções de resposta (INP)'),
+        L('Layout shift fixes (CLS)', 'Correções de estabilidade visual (CLS)'),
+        L('Results from before and after', 'Resultados de antes e depois'),
+      ],
+      cta: L('Optimize my site', 'Otimizar meu site'),
+      subject: C('Core Web Vitals optimization request'),
+      topic: L('Core Web Vitals optimization', 'Otimização de Core Web Vitals'),
+      pricingAnchor: null,
+    },
+  ],
+  optionsNoteStrong: L('Who does the work:', 'Quem faz o trabalho:'),
+  optionsNote: L('you deal with Andrew from the first test to the last.', 'você fala com o Andrew do primeiro teste ao último.'),
+}
+
 const GEO_ENTRY: CopySource<ServiceContent> = {
   navLabel: C('GEO'),
   navJp: C('生成'),
@@ -1043,8 +1115,11 @@ const AI_AUTOMATION_ENTRY: CopySource<ServiceContent> = {
   seeOptions: L('See how it works', 'Veja como funciona'),
 }
 
-const SERVICE_CONTENT_SOURCE: CopySource<Record<ServiceId, ServiceContent>> = {
+type ServicePageContent = Record<ServiceId, ServiceContent> & Record<SubserviceId, SubserviceContent>
+
+const SERVICE_CONTENT_SOURCE: CopySource<ServicePageContent> = {
   'technical-seo': TECHNICAL_SEO_ENTRY,
+  'core-web-vitals': CORE_WEB_VITALS_ENTRY,
   geo: GEO_ENTRY,
   'web-development': WEB_DEVELOPMENT_ENTRY,
   'paid-search': PAID_SEARCH_ENTRY,
@@ -1054,17 +1129,17 @@ const SERVICE_CONTENT_SOURCE: CopySource<Record<ServiceId, ServiceContent>> = {
   'ai-automation': AI_AUTOMATION_ENTRY,
 }
 
-export const SERVICE_CONTENT: Record<Locale, Record<ServiceId, ServiceContent>> = {
-  'en-US': resolveCopy<Record<ServiceId, ServiceContent>>(SERVICE_CONTENT_SOURCE, 'en-US'),
-  'pt-BR': resolveCopy<Record<ServiceId, ServiceContent>>(SERVICE_CONTENT_SOURCE, 'pt-BR'),
+export const SERVICE_CONTENT: Record<Locale, ServicePageContent> = {
+  'en-US': resolveCopy<ServicePageContent>(SERVICE_CONTENT_SOURCE, 'en-US'),
+  'pt-BR': resolveCopy<ServicePageContent>(SERVICE_CONTENT_SOURCE, 'pt-BR'),
 }
 
-export function serviceForPath(pathname: string): ServiceId | undefined {
+export function serviceForPath(pathname: string): ServicePageId | undefined {
   // Only the two real namespaces resolve: /services/<slug> (en-US) and
-  // /pt-br/servicos/<slug> (pt-BR). Mixed forms like /pt-br/services/x or
+  // /pt-br/servicos/<slug> (pt-BR), plus each subservice under its parent. Mixed forms like /pt-br/services/x or
   // /servicos/x must not resolve to a service.
   const path = normalizePath(pathname)
-  return SERVICE_IDS.find((id) => Object.values(SERVICE_ROUTES[id]).some((route) => normalizePath(route) === path))
+  return SERVICE_PAGE_IDS.find((id) => Object.values(SERVICE_ROUTES[id]).some((route) => normalizePath(route) === path))
 }
 
 /**
@@ -1078,8 +1153,9 @@ export function resolveServiceSlug(locale: Locale, slug: string): ServiceId | un
 }
 
 export function serviceNavigation(locale: Locale) {
-  return SERVICE_IDS.map((id) => ({
+  return SERVICE_PAGE_IDS.map((id) => ({
     id,
+    sub: isSubservice(id),
     to: SERVICE_ROUTES[id][locale],
     label: SERVICE_CONTENT[locale][id].navLabel,
     jp: SERVICE_CONTENT[locale][id].navJp,

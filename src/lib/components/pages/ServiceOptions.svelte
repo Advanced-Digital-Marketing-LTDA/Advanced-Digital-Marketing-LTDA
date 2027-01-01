@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { resolveOptionCtaHref, SERVICE_CONTENT, type ServiceId } from '$lib/services'
+  import { resolveOptionCtaHref, SERVICE_CONTENT, type ServicePageId } from '$lib/services'
   import { getService, formatOptionPrice } from '$lib/catalog'
   import { caseStudiesForService, caseStudyTitle } from '$lib/case-studies'
   import { LOCALE_ROUTES, type Locale } from '$lib/locale'
   import { planTermName } from '$lib/plans'
   import { words } from '$lib/text'
 
-  let { locale, service }: { locale: Locale; service: ServiceId } = $props()
+  let { locale, service }: { locale: Locale; service: ServicePageId } = $props()
   let content = $derived(SERVICE_CONTENT[locale][service])
   let quoteOnly = $derived(getService(service)?.pricing.kind === 'quote')
   let routes = $derived({ contact: LOCALE_ROUTES.contact[locale], pricing: LOCALE_ROUTES.pricing[locale] })

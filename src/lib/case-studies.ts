@@ -1,5 +1,5 @@
 import type { Locale } from './locale'
-import type { ServiceId } from './services'
+import type { ServiceId, ServicePageId } from './services'
 
 export const CASE_STUDIES_NAV_ITEM = { to: '/case-studies/', label: 'Case studies', jp: '実務' } as const
 
@@ -113,6 +113,6 @@ export const CASE_STUDIES: readonly CaseStudy[] = [LIPPINCOTT_TEAM]
 export const CASE_STUDY_PATHS: readonly string[] = [CASE_STUDIES_NAV_ITEM.to, ...CASE_STUDIES.map((study) => study.path)]
 
 /** Studies with results from a service, for its page. Published in English only. */
-export function caseStudiesForService(locale: Locale, service: ServiceId): readonly CaseStudy[] {
+export function caseStudiesForService(locale: Locale, service: ServicePageId): readonly CaseStudy[] {
   return locale === 'en-US' ? CASE_STUDIES.filter((study) => study.results.some((result) => result.service?.id === service)) : []
 }

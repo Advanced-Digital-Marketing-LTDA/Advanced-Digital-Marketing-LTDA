@@ -1,6 +1,6 @@
 import { PAGE_COPY } from './constants'
 import { LOCALES, type Locale } from './locale'
-import { SERVICE_CONTENT, SERVICE_IDS } from './services'
+import { SERVICE_CONTENT, SERVICE_PAGE_IDS } from './services'
 
 /**
  * What a `?subject=` on the contact page is about, in the page's language: a
@@ -9,7 +9,7 @@ import { SERVICE_CONTENT, SERVICE_IDS } from './services'
  */
 export function contactTopic(locale: Locale, subject: string | undefined): string | undefined {
   if (!subject) return undefined
-  const option = SERVICE_IDS.flatMap((id) => SERVICE_CONTENT[locale][id].options).find((candidate) => candidate.subject === subject)
+  const option = SERVICE_PAGE_IDS.flatMap((id) => SERVICE_CONTENT[locale][id].options).find((candidate) => candidate.subject === subject)
   if (option) return option.topic
 
   const serviceId = LOCALES.flatMap((candidate) => PAGE_COPY[candidate].home.services).find((service) => service.title === subject)?.serviceId

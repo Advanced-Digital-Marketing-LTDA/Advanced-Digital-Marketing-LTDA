@@ -37,11 +37,14 @@ export const ADS_SPEND_RULE = {
   minimum: { 'en-US': 100, 'pt-BR': 250 },
 } as const satisfies { rate: number; minimum: Record<Locale, number> }
 
+/** The currency each locale's prices are shown in. */
+export const LOCALE_CURRENCY: Record<Locale, string> = { 'en-US': 'USD', 'pt-BR': 'BRL' }
+
 /** Whole amounts without cents; cents only when the amount has them. */
 const PRICE_FORMAT = { style: 'currency', trailingZeroDisplay: 'stripIfInteger' } as const
 const priceFormatters: Record<Locale, Intl.NumberFormat> = {
-  'en-US': new Intl.NumberFormat('en-US', { ...PRICE_FORMAT, currency: 'USD' }),
-  'pt-BR': new Intl.NumberFormat('pt-BR', { ...PRICE_FORMAT, currency: 'BRL' }),
+  'en-US': new Intl.NumberFormat('en-US', { ...PRICE_FORMAT, currency: LOCALE_CURRENCY['en-US'] }),
+  'pt-BR': new Intl.NumberFormat('pt-BR', { ...PRICE_FORMAT, currency: LOCALE_CURRENCY['pt-BR'] }),
 }
 
 /** Formats an amount that is already in the locale's currency. */
@@ -255,5 +258,10 @@ export function monthlyPrice(
  * show the dollar amount at the reference rate.
  */
 export function formatOptionPrice(locale: Locale, priceBRL: number): string {
-  return formatPrice(locale, locale === 'pt-BR' ? priceBRL : priceBRL / BRL_USD_REFERENCE_RATE)
+  return formatPrice(locale, optionPrice(locale, priceBRL))
+}
+
+/** An option price in the locale's own currency. */
+export function optionPrice(locale: Locale, priceBRL: number): number {
+  return locale === 'pt-BR' ? priceBRL : priceBRL / BRL_USD_REFERENCE_RATE
 }

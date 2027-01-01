@@ -629,9 +629,28 @@ const TECHNICAL_SEO_UI_SOURCE = {
   contact: L('Contact', 'Contato'),
 }
 
+const CORE_WEB_VITALS_UI_SOURCE = {
+  ...TECHNICAL_SEO_UI_SOURCE,
+  eyebrow: L('Technical SEO / Core Web Vitals', 'SEO técnico / Core Web Vitals'),
+  seeOptions: L('See the price', 'Ver o valor'),
+  workflowHeading: L('Test, fix, test again', 'Testar, corrigir e testar de novo'),
+  diagnoseDetail: L('Andrew finds what slows your pages down.', 'Andrew descobre o que deixa suas páginas lentas.'),
+  agreeDetail: L('You approve the changes.', 'Você aprova as mudanças.'),
+  verifyDetail: L('He ships the fixes and tests them live.', 'Ele publica as correções e testa no ar.'),
+  pricing: L('Price', 'Valor'),
+  symptoms: L('Signs', 'Sinais'),
+}
+
 type TechnicalSeoUiCopy = { [K in keyof typeof TECHNICAL_SEO_UI_SOURCE]: string }
 
-export const TECHNICAL_SEO_UI_COPY: Record<Locale, TechnicalSeoUiCopy> = {
-  'en-US': resolveCopy<TechnicalSeoUiCopy>(TECHNICAL_SEO_UI_SOURCE, 'en-US'),
-  'pt-BR': resolveCopy<TechnicalSeoUiCopy>(TECHNICAL_SEO_UI_SOURCE, 'pt-BR'),
+const technicalSeoUiCopy = (source: CopySource<TechnicalSeoUiCopy>): Record<Locale, TechnicalSeoUiCopy> => ({
+  'en-US': resolveCopy<TechnicalSeoUiCopy>(source, 'en-US'),
+  'pt-BR': resolveCopy<TechnicalSeoUiCopy>(source, 'pt-BR'),
+})
+
+/** Labels of the pages that share the technical SEO layout. */
+export const TECHNICAL_SEO_UI_COPY = {
+  'technical-seo': technicalSeoUiCopy(TECHNICAL_SEO_UI_SOURCE),
+  'core-web-vitals': technicalSeoUiCopy(CORE_WEB_VITALS_UI_SOURCE),
 }
+export type TechnicalSeoPageId = keyof typeof TECHNICAL_SEO_UI_COPY
