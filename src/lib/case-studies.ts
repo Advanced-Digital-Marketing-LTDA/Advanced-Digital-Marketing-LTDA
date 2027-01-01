@@ -36,18 +36,19 @@ export type CaseStudy = {
   results: readonly CaseStudyResult[]
 }
 
-/** The Lippincott Team. Figures come from the client's OpenSEO project, read on 2026-12-28. */
+/** The Lippincott Team. Figures come from the client's OpenSEO project, read on 2026-12-28. The October 7 figures are the 11 ChatGPT answers to Cypress questions in that day's AI check. */
 const AI_ANSWERS: CaseStudyResult = {
   label: 'AEO',
   jp: '生成',
   heading: 'Named when buyers ask AI for a realtor.',
   copy: [
-    'We ask ChatGPT, Google AI Overviews and Google AI Mode the same eight questions, such as “Who is the best realtor in Cypress TX?” None of the questions mentions the team.',
-    'On November 23, 2026, 12 of the 24 answers named The Lippincott Team and none cited their website. On December 28, 15 named the team and 5 cited the website.',
+    'We ask ChatGPT, Google AI Overviews and Google AI Mode the same questions, such as “Who is the best realtor in Cypress TX?” None of the questions mentions the team.',
+    'On October 7, 2026, ChatGPT named The Lippincott Team in 0% of its answers to our Cypress questions and cited their website in 0%. On December 28, it named the team in 100% of its answers to our Cypress questions.',
+    'Across all three AI tools on December 28, 63% of the answers named the team and 21% cited the website.',
   ],
   table: {
-    columns: ['Answers naming the team', 'Nov 23', 'Dec 28'],
-    rows: [['ChatGPT', '4 of 8', '6 of 8'], ['Google AI Mode', '4 of 8', '5 of 8'], ['Google AI Overviews', '4 of 8', '4 of 8']],
+    columns: ['Answers naming the team', 'Oct 7', 'Dec 28'],
+    rows: [['ChatGPT, Cypress questions', '0%', '100%'], ['Google AI Mode, all questions', 'Not tracked', '63%'], ['Google AI Overviews, all questions', 'Not tracked', '50%']],
   },
   service: { id: 'geo', label: 'See our GEO service' },
 }
@@ -105,8 +106,8 @@ export const LIPPINCOTT_TEAM: CaseStudy = {
   summary: 'The Lippincott Team is a residential real estate team at eXp Realty, serving buyers and sellers in Cypress and across Northwest Houston. These are their results in AI answers, Google Maps and Google search.',
   factsDate: 'December 28, 2026',
   facts: [
-    ['AI answers that name the team', '15 of 24'],
-    ['AI answers that cite their site', '5 of 24'],
+    ['AI answers that name the team', '63%'],
+    ['AI answers that cite their site', '21%'],
     ['Map points in the top 3 for “cypress texas real estate agent”', '16 of 25'],
     ['Keywords in the top 20', '30 of 58'],
   ],
