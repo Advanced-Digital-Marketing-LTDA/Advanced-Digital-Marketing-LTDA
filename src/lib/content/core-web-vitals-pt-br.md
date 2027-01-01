@@ -58,7 +58,7 @@ R$ 500, em pagamento único. O valor cobre os testes, as correções e os result
 
 ### Meu site pode chegar perto da perfeição?
 
-Sim. Andrew deixa seus Core Web Vitals quase perfeitos. Ele testa suas páginas, corrige no código o que atrapalha e testa de novo.
+Sim. Andrew começa testando suas páginas no celular e no computador. Para elas carregarem mais rápido, ele mexe na resposta do servidor, nas imagens e nos scripts, estilos e fontes que seguram a página. Scripts pesados ele reduz ou deixa para depois, e a página responde rápido quando alguém toca em um botão ou abre o menu. Ele também reserva o espaço de imagens, vídeos incorporados e banners, e o texto para de pular. Com as correções no ar, ele repete os mesmos testes e envia os dois resultados para você.
 
 ### Qual é a diferença para a auditoria de SEO técnico?
 

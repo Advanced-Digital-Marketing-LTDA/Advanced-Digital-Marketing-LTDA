@@ -58,7 +58,7 @@ $200, one time. That covers the tests, the fixes, and the results from before an
 
 ### Can Andrew get my site to near-perfect?
 
-Yes. Andrew delivers near-perfect Core Web Vitals optimization. He tests your pages, fixes what holds them back in the code, and tests them again.
+Yes. Andrew starts by testing your pages on phone and desktop. To make them load faster, he works on the server response, the image files, and the scripts, styles, and fonts that hold them back. He trims heavy scripts or loads them later, so the page reacts quickly when someone taps a button or opens a menu. He also reserves space for images, embeds, and banners, which stops the text from jumping. When the fixes are live, he runs the same tests again and sends you both sets of results.
 
 ### How is this different from the technical SEO audit?
 
