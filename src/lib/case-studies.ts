@@ -81,18 +81,18 @@ const GOOGLE_SEARCH: CaseStudyResult = {
   service: { id: 'technical-seo', label: 'See our technical SEO service' },
 }
 
-/** Desktop is from the client's OpenSEO audit of 2026-11-19; the mobile score was read on 2027-01-01. */
+/** Medians of 5 Lighthouse 13.9.1 runs per device on the live homepage, 2027-01-01. */
 const CORE_WEB_VITALS: CaseStudyResult = {
   label: 'Core Web Vitals',
   jp: '速度',
-  heading: '97 on desktop, 90 on mobile.',
+  heading: '98 on desktop, 91 on mobile.',
   copy: [
-    'Lighthouse is Google’s page speed test, and it scores a page out of 100. These are the performance scores for the team’s homepage.',
-    'In the desktop test on November 19, 2026, the main content loaded in 1.3 seconds (Largest Contentful Paint) and nothing on the page shifted (Cumulative Layout Shift of 0). The mobile score is from January 1, 2027.',
+    'Lighthouse is Google’s page speed test, and it scores a page out of 100. On January 1, 2027, we ran it five times on a phone setting and five times on desktop for the team’s homepage.',
+    'These are the median results. Nothing on the page shifted while it loaded.',
   ],
   table: {
-    columns: ['Lighthouse test', 'Date', 'Score'],
-    rows: [['Desktop', 'Nov 19, 2026', '97'], ['Mobile', 'Jan 1, 2027', '90']],
+    columns: ['Lighthouse test', 'Mobile', 'Desktop'],
+    rows: [['Performance score', '91', '98'], ['Largest Contentful Paint (LCP)', '2.76 s', '1.12 s'], ['Cumulative Layout Shift (CLS)', '0', '0']],
   },
 }
 
