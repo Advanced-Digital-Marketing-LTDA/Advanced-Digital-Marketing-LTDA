@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import fc from 'fast-check'
-import postcss, { type AtRule, type Rule } from 'postcss'
+import postcss, { type AtRule, type Declaration, type Rule } from 'postcss'
 import { describe, expect, it } from 'vitest'
 
 const css = postcss.parse(readFileSync(new URL('../app.css', import.meta.url), 'utf8'))
@@ -22,23 +22,27 @@ function applies(rule: Rule, screen: Screen) {
   return media.params.split(' and ').every((feature) => featureMatches(feature, screen))
 }
 
+const SELECTOR = /^(?:html(:not\()?\.([\w-]+)\)? )?\.([\w-]+)$/
+
+/** Every display declaration that can reach a header part, in stylesheet order. */
+const displayRules = css.nodes
+  .flatMap((node) => (node.type === 'atrule' ? (node.nodes ?? []) : [node]))
+  .filter((node) => node.type === 'rule')
+  .flatMap((rule) => rule.selectors.map((selector) => ({ rule, match: SELECTOR.exec(selector) })))
+  .flatMap(({ rule, match }) =>
+    (match ? rule.nodes : [])
+      .filter((node) => node.type === 'decl' && node.prop === 'display')
+      .map((node) => ({ rule, value: (node as Declaration).value, negated: Boolean(match?.[1]), htmlClass: match?.[2], part: match?.[3] })),
+  )
+
 /** The display a header part ends up with, given the classes on <html>. */
 function display(part: string, screen: Screen, htmlClasses: string[]) {
-  let winner = { value: 'block', specificity: -1 }
-  css.walkRules((rule) => {
-    for (const selector of rule.selectors) {
-      const match = /^(?:html(:not\()?\.([\w-]+)\)? )?\.([\w-]+)$/.exec(selector)
-      if (!match || match[3] !== part) continue
-      const [, negated, htmlClass] = match
-      if (htmlClass && htmlClasses.includes(htmlClass) === Boolean(negated)) continue
-      rule.walkDecls('display', (declaration) => {
-        if (!applies(rule, screen)) return
-        const specificity = htmlClass ? 1 : 0
-        if (specificity >= winner.specificity) winner = { value: declaration.value, specificity }
-      })
-    }
-  })
-  return winner.value
+  const reaching = displayRules
+    .filter((entry) => entry.part === part)
+    .filter(({ htmlClass, negated }) => !htmlClass || htmlClasses.includes(htmlClass) !== negated)
+    .filter(({ rule }) => applies(rule, screen))
+  const strongest = reaching.filter(({ htmlClass }) => htmlClass)
+  return (strongest.length > 0 ? strongest : reaching).at(-1)?.value ?? 'block'
 }
 
 const PARTS = ['editorial-nav__links', 'editorial-menu-button', 'editorial-mobile-fallback']
