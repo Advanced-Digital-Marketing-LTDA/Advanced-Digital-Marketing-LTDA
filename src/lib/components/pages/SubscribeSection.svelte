@@ -1,6 +1,7 @@
 <script lang="ts">
   /**
-   * Mix-and-match monthly subscription configurator (spec §3).
+   * Mix-and-match package configurator (spec §3): monthly services, plus the
+   * ones charged once.
    *
    * Both locales run the same checkout flow — select services, pick the term,
    * enter ad spend, and redirect to Stripe Checkout, billed in the page's
@@ -16,8 +17,8 @@
     ADS_FEE,
     CATALOG_SERVICE_IDS,
     SERVICES,
+    firstPaymentPrice,
     formatPrice,
-    monthlyPrice,
     termDiscountPercent,
     type CatalogServiceId,
   } from '$lib/catalog'
@@ -59,7 +60,10 @@
       adSpendHint: `${ADS_FEE['en-US'].rate} of spend, ${ADS_FEE['en-US'].minimum} minimum`,
       perMonth: '/mo',
       total: 'Monthly total',
+      oneTime: 'One time',
+      firstPayment: 'First payment',
       cta: 'Subscribe with Stripe',
+      payOnce: 'Pay with Stripe',
       submitting: 'Redirecting to Stripe...',
       secureNote: 'You will continue in Stripe\u2019s secure environment to complete the payment.',
       selectOne: 'Select at least one service.',
@@ -71,7 +75,10 @@
       adSpendHint: `${ADS_FEE['pt-BR'].rate} do investimento, mínimo de ${ADS_FEE['pt-BR'].minimum}`,
       perMonth: '/mês',
       total: 'Total mensal',
+      oneTime: 'Pagamento único',
+      firstPayment: 'Primeiro pagamento',
       cta: 'Assinar com Stripe',
+      payOnce: 'Pagar com Stripe',
       submitting: 'Redirecionando para o Stripe...',
       secureNote: 'Você conclui o pagamento no ambiente seguro do Stripe.',
       selectOne: 'Selecione ao menos um serviço.',
@@ -114,20 +121,27 @@
     return locale === 'pt-BR' ? parseBRLInput(value) : parseUSDInput(value)
   }
 
-  /** Monthly price of one service, or undefined while its ad spend is unreadable. */
+  /** Price of one service, a month or once, or undefined while its ad spend is unreadable. */
   function priceOf({ id, pricing }: Offer): number | undefined {
     const spend = spendOf(id)
-    return spend === undefined ? undefined : monthlyPrice(pricing, locale, term, spend)
+    return spend === undefined ? undefined : firstPaymentPrice(pricing, locale, term, spend)
   }
 
   const display = (amount: number | undefined): string => (amount === undefined ? '…' : formatPrice(locale, amount))
 
-  // Client-side display total in the checkout currency. The server
+  const isOneTime = ({ pricing }: Offer): boolean => pricing.kind === 'one-time'
+
+  /** Sum of the prices, or undefined while one of them is unreadable. */
+  function totalOf(chosen: Offer[]): number | undefined {
+    return chosen.map(priceOf).reduce<number | undefined>((sum, price) => (sum === undefined || price === undefined ? undefined : sum + price), 0)
+  }
+
+  // Client-side display totals in the checkout currency. The server
   // independently reprices everything; this is display only.
-  let totalAmount = $derived.by(() => {
-    const prices = offers.filter((offer) => selected.has(offer.id)).map(priceOf)
-    return prices.reduce((sum, price) => (sum === undefined || price === undefined ? undefined : sum + price), 0)
-  })
+  let chosen = $derived(offers.filter((offer) => selected.has(offer.id)))
+  let oneTime = $derived(chosen.filter(isOneTime))
+  let monthly = $derived(chosen.filter((offer) => !isOneTime(offer)))
+  let onlyOneTime = $derived(oneTime.length > 0 && monthly.length === 0)
 
   /** Names of the selected services sold on the 1-year contract. */
   let contractNames = $derived(
@@ -251,6 +265,7 @@
         <span class="sub-price">
           <b>{#if offer.pricing.kind === 'term' && term === 'annual'}<s class="plan-was">{formatPrice(locale, offer.pricing.monthly[locale].monthly)}</s>{' '}{/if}{display(priceOf(offer))}</b>
           {#if offer.pricing.kind === 'term'}<small>{planTermName(locale, term)}</small>{/if}
+          {#if isOneTime(offer)}<small>{text.oneTime}</small>{/if}
         </span>
         {#if offer.pricing.kind === 'ads-spend' && selected.has(id)}
           <label class="sub-spend">
@@ -274,9 +289,25 @@
     {/each}
   </div>
 
-  <div class="sub-total" aria-live="polite" aria-atomic="true">
-    <span>{text.total}</span>
-    <b>{display(totalAmount)}<small>{text.perMonth}</small></b>
+  <div aria-live="polite" aria-atomic="true">
+    {#if !onlyOneTime}
+      <div class="sub-total">
+        <span>{text.total}</span>
+        <b>{display(totalOf(monthly))}<small>{text.perMonth}</small></b>
+      </div>
+    {/if}
+    {#if oneTime.length > 0}
+      <div class="sub-total">
+        <span>{text.oneTime}</span>
+        <b>{display(totalOf(oneTime))}</b>
+      </div>
+      {#if !onlyOneTime}
+        <div class="sub-total">
+          <span>{text.firstPayment}</span>
+          <b>{display(totalOf(chosen))}</b>
+        </div>
+      {/if}
+    {/if}
   </div>
 
   <form class="sub-checkout" onsubmit={(e) => { e.preventDefault(); submit() }}>
@@ -290,7 +321,7 @@
         disabled={submitting}
         aria-describedby={contractNames.length > 0 ? 'subscribe-contract' : undefined}
       >
-        {submitting ? text.submitting : text.cta}
+        {submitting ? text.submitting : onlyOneTime ? text.payOnce : text.cta}
       </button>
       {#if contractNames.length > 0}<p class="sub-note" id="subscribe-contract">{packageTermNotice(locale, term, contractNames)}</p>{/if}
       <p class="sub-note">{text.secureNote}</p>

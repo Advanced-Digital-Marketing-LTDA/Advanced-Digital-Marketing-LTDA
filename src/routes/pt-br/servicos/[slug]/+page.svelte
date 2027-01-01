@@ -9,7 +9,7 @@
 
 <LocalizedHead locale="pt-BR" service={data.service} />
 {#if data.technicalSeo}
-  <TechnicalSeoPage locale="pt-BR" content={data.technicalSeo} />
+  <TechnicalSeoPage locale="pt-BR" service="technical-seo" content={data.technicalSeo} />
 {:else}
   <ServicePage locale="pt-BR" service={data.service} />
 {/if}

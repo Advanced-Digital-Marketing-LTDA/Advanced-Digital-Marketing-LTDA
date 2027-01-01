@@ -5,6 +5,7 @@
  * /api/checkout/stripe (see src/lib/client/checkout.unit.test.ts).
  */
 import { describe, expect, it, vi } from 'vitest'
+import fc from 'fast-check'
 import { render } from 'svelte/server'
 import SubscribeSection from './SubscribeSection.svelte'
 import PlanPricing from './PlanPricing.svelte'
@@ -12,7 +13,8 @@ import { LOCALE_ROUTES, LOCALES } from '$lib/locale'
 import { SERVICE_ROUTES } from '$lib/services'
 import { checkoutReturnPath } from '$lib/server/checkout'
 import { packageQuote } from '$lib/server/pricing'
-import { SERVICES, type CatalogServiceId } from '$lib/catalog'
+import { SERVICES, formatPrice, type CatalogServiceId } from '$lib/catalog'
+import { NO_AD_SPEND, isOneTime, packages } from '$lib/test-utils/packages'
 
 vi.mock('$app/state', () => ({ page: { url: new URL('https://example.test/pricing/') } }))
 
@@ -25,8 +27,8 @@ function priceCells(body: string): string[] {
 
 describe('SubscribeSection (Stripe, page currency)', () => {
   it.each([
-    { locale: 'en-US' as const, prices: ['$300', '$600', '$300', '$100', '$100', '$100', '$300', '$300', '$500'] },
-    { locale: 'pt-BR' as const, prices: ['R$\u00A0750', 'R$\u00A01.500', 'R$\u00A0750', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A0750', 'R$\u00A0750', 'R$\u00A01.250'] },
+    { locale: 'en-US' as const, prices: ['$300', '$600', '$300', '$100', '$100', '$100', '$300', '$300', '$200', '$500'] },
+    { locale: 'pt-BR' as const, prices: ['R$\u00A0750', 'R$\u00A01.500', 'R$\u00A0750', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A0250', 'R$\u00A0750', 'R$\u00A0750', 'R$\u00A0500', 'R$\u00A01.250'] },
   ])('$locale opens on the 1-year prices, with the ads minimum and the total of the selection', ({ locale, prices }) => {
     const { body } = render(SubscribeSection, { props: { locale, preselect: ['seo-content', 'conversion-tracking', 'paid-search'] } })
     expect(priceCells(body)).toEqual(prices)
@@ -60,6 +62,25 @@ describe('SubscribeSection (Stripe, page currency)', () => {
     }
     expect(described(['geo'])).toBe(packageQuote(['geo'], {}, 'annual', 'en-US').contract?.notice)
     expect(described(['paid-search'])).toBeUndefined()
+  })
+})
+
+describe('SubscribeSection totals with one-time services', () => {
+  it('shows what checkout charges every month, once, and on the first payment', () => {
+    fc.assert(
+      fc.property(packages, fc.constantFrom(...LOCALES), (preselect, locale) => {
+        const { body } = render(SubscribeSection, { props: { locale, preselect } })
+        const shown = [...body.matchAll(/<div class="sub-total[^>]*>\s*<span>[^<]*<\/span>\s*<b>([^<]*)(<small>)?/g)].map(([, amount, perMonth]) => ({ amount: amount.trim(), monthly: !!perMonth }))
+        const totalOf = (ids: CatalogServiceId[]) => formatPrice(locale, packageQuote(ids, NO_AD_SPEND, 'annual', locale).total)
+        const once = preselect.filter(isOneTime)
+        const monthly = preselect.filter((id) => !isOneTime(id))
+        expect(shown).toEqual([
+          ...(monthly.length > 0 ? [{ amount: totalOf(monthly), monthly: true }] : []),
+          ...(once.length > 0 ? [{ amount: totalOf(once), monthly: false }] : []),
+          ...(monthly.length > 0 && once.length > 0 ? [{ amount: totalOf(preselect), monthly: false }] : []),
+        ])
+      }),
+    )
   })
 })
 

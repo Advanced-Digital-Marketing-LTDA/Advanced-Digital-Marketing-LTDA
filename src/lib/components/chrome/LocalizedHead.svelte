@@ -10,7 +10,7 @@
     type PageId,
   } from '$lib/locale'
   import { LEGAL_META, LEGAL_ROUTES, type LegalPageId } from '$lib/legal-routes'
-  import { SERVICE_META, SERVICE_ROUTES, type ServiceId } from '$lib/services'
+  import { SERVICE_META, SERVICE_ROUTES, type ServicePageId } from '$lib/services'
 
   let {
     locale,
@@ -18,7 +18,7 @@
     service,
     servicesIndex = false,
     legal,
-  }: { locale: Locale; page?: PageId; service?: ServiceId; servicesIndex?: boolean; legal?: LegalPageId } = $props()
+  }: { locale: Locale; page?: PageId; service?: ServicePageId; servicesIndex?: boolean; legal?: LegalPageId } = $props()
 
   let metadata = $derived(
     legal

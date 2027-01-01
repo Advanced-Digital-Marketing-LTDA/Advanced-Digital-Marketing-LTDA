@@ -60,6 +60,43 @@ describe('packageQuote — totals', () => {
   })
 })
 
+describe('packageQuote — one-time services', () => {
+  const isOneTime = (id: CatalogServiceId) => SERVICES[id].pricing.kind === 'one-time'
+  const sellable = CATALOG_SERVICE_IDS.filter((id) => SERVICES[id].pricing.kind !== 'quote')
+  const once = fc.constantFrom(...sellable.filter(isOneTime))
+  const monthly = fc.uniqueArray(fc.constantFrom(...sellable.filter((id) => !isOneTime(id))))
+  const terms = fc.constantFrom(...PLAN_TERMS)
+  const locales = fc.constantFrom(...LOCALES)
+  const spend = fc.integer({ min: 0, max: MAX_MONTHLY_AD_SPEND })
+  const quote = (ids: CatalogServiceId[], monthlyAdSpend: number, term: string, locale: (typeof LOCALES)[number]) =>
+    packageQuote(ids, Object.fromEntries(ids.map((id) => [id, { monthlyAdSpend }])), term, locale)
+
+  it('costs the same on every term, alone or in any package, and is charged once', () => {
+    fc.assert(
+      fc.property(once, monthly, spend, terms, terms, locales, (id, others, adSpend, term, otherTerm, locale) => {
+        const alone = quote([id], adSpend, term, locale)
+        const line = quote([...others, id], adSpend, otherTerm, locale).items.find((item) => item.id === id)
+        expect(line).toEqual(alone.items[0])
+        expect(line?.billing).toBe('one-time')
+        expect(alone.contract).toBeUndefined()
+      }),
+    )
+  })
+
+  it('adds only its own price to a package and leaves the monthly services as they were', () => {
+    fc.assert(
+      fc.property(once, monthly.filter((ids) => ids.length > 0), spend, terms, locales, (id, others, adSpend, term, locale) => {
+        const without = quote(others, adSpend, term, locale)
+        const together = quote([id, ...others], adSpend, term, locale)
+        expect(together.items.filter((item) => item.id !== id)).toEqual(without.items)
+        expect(without.items.every((item) => item.billing === 'monthly')).toBe(true)
+        expect(together.total - without.total).toBeCloseTo(quote([id], adSpend, term, locale).total, 2)
+        expect(together.contract).toEqual(without.contract)
+      }),
+    )
+  })
+})
+
 describe('packageQuote — reference and contract term', () => {
   it('builds a deterministic reference in catalog order, with the term on the services sold on one', () => {
     const scrambled = packageQuote(['meta-ads', 'seo-content', 'paid-search', 'backlinks', 'seo-content'], ADS_SPEND, 'monthly', 'pt-BR')

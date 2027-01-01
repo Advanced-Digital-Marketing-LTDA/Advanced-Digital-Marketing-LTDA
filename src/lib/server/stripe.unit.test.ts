@@ -25,8 +25,8 @@ describe('createCheckoutSession', () => {
     locale: 'en-US' as const,
     currency: 'usd' as const,
     lineItems: [
-      { name: 'SEO Content', unitAmount: 400, quantity: 1 },
-      { name: 'Conversion Tracking', unitAmount: 500, quantity: 1 },
+      { name: 'SEO Content', unitAmount: 400, billing: 'monthly' as const, quantity: 1 },
+      { name: 'Conversion Tracking', unitAmount: 500, billing: 'monthly' as const, quantity: 1 },
     ],
     externalReference: 'seo-content+conversion-tracking',
     successUrl: 'https://advanceddigitalmarketingltda.com/checkout/complete/',
@@ -71,7 +71,7 @@ describe('createCheckoutSession', () => {
       ...input,
       locale: 'pt-BR',
       currency: 'brl',
-      lineItems: [{ name: 'Site', unitAmount: 290, quantity: 1 }],
+      lineItems: [{ name: 'Site', unitAmount: 290, billing: 'monthly' as const, quantity: 1 }],
       submitMessage: 'Prazo mínimo de 1 ano.',
     })
     const body = new URLSearchParams(String((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body))

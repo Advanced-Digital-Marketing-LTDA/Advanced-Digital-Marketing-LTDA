@@ -9,10 +9,13 @@
  * renders with, so the test guards the real click destination — never the raw
  * data field.
  */
+import fc from 'fast-check'
 import { describe, expect, it, vi } from 'vitest'
 import { CATALOG_SERVICE_IDS, SERVICES, isSubscribable } from './catalog'
+import { contactTopic } from './contact-topic'
 import { LOCALES } from './locale'
-import { preselectedServices, resolveOptionCtaHref, resolveServiceSlug, serviceForPath, SERVICE_CONTENT, SERVICE_IDS, SERVICE_ROUTES } from './services'
+import { CORE_WEB_VITALS_CONTENT_BY_LOCALE, TECHNICAL_SEO_CONTENT_BY_LOCALE } from './server/technical-seo'
+import { preselectedServices, resolveOptionCtaHref, resolveServiceSlug, serviceForPath, serviceNavigation, SERVICE_CONTENT, SERVICE_IDS, SERVICE_PAGE_IDS, SERVICE_ROUTES, SUBSERVICE_IDS, SUBSERVICE_PARENT } from './services'
 
 const CONTACT_ROUTE = '/contact/'
 const ROUTES = { contact: CONTACT_ROUTE, pricing: '/pricing/' }
@@ -53,6 +56,43 @@ describe('service page addresses', () => {
   })
 })
 
+describe('subservice pages', () => {
+  const locales = fc.constantFrom(...LOCALES)
+  const slugOf = (route: string) => route.split('/').at(-2)!
+
+  it('answers only at the full address under the parent', () => {
+    const slash = fc.constantFrom('', '/')
+    const other = fc.constantFrom(...SERVICE_IDS)
+    fc.assert(fc.property(fc.constantFrom(...SUBSERVICE_IDS), locales, other, slash, (child, locale, id, end) => {
+      const parent = SERVICE_ROUTES[SUBSERVICE_PARENT[child]][locale]
+      const slug = slugOf(SERVICE_ROUTES[child][locale])
+      expect(serviceForPath(`${parent}${slug}${end}`)).toBe(child)
+      expect(resolveServiceSlug(locale, slug)).toBeUndefined()
+      const elsewhere = `${SERVICE_ROUTES[id][locale]}${slug}${end}`
+      expect(serviceForPath(elsewhere)).toBe(id === SUBSERVICE_PARENT[child] ? child : undefined)
+    }))
+  })
+
+  it.each(LOCALES)('lists every service page once in the %s menu, each subservice under its parent', (locale) => {
+    const menu = serviceNavigation(locale)
+    expect(menu.map((item) => item.to).sort()).toEqual(SERVICE_PAGE_IDS.map((id) => SERVICE_ROUTES[id][locale]).sort())
+    expect(new Set(menu.map((item) => item.to)).size).toBe(SERVICE_IDS.length + SUBSERVICE_IDS.length)
+    menu.forEach((item, index) => {
+      const parent = menu.slice(0, index + 1).findLast((candidate) => !candidate.sub)!
+      expect(item.to.startsWith(parent.to), `${item.to} under ${parent.to}`).toBe(true)
+      expect(item.sub, item.to).toBe(menu.some((other) => other !== item && item.to.startsWith(other.to)))
+    })
+  })
+
+  it.each(LOCALES)('names the request on every %s contact link in the page copy', (locale) => {
+    for (const content of [TECHNICAL_SEO_CONTENT_BY_LOCALE[locale], CORE_WEB_VITALS_CONTENT_BY_LOCALE[locale]]) {
+      const subjects = [...JSON.stringify(content).matchAll(/\?subject=([^"\\]+)/g)].map(([, subject]) => decodeURIComponent(subject))
+      expect(subjects.length).toBeGreaterThan(0)
+      for (const subject of subjects) expect(contactTopic(locale, subject), subject).toBeDefined()
+    }
+  })
+})
+
 describe('service option CTA anchors', () => {
   it('routes every one-time or free option to the contact form (never a pricing section)', () => {
     let checked = 0
@@ -72,7 +112,7 @@ describe('service option CTA anchors', () => {
       }
     }
     // Fails loudly if a `per` string is reworded and silently empties the guard.
-    expect(checked, 'no one-time option was classified — check the `per` copy match').toBe(14)
+    expect(checked, 'no one-time option was classified — check the `per` copy match').toBe(16)
   })
 
   it('never points any option at the recurring checkout anchor', () => {
@@ -92,7 +132,7 @@ describe('service option CTA anchors', () => {
         }
       }
     }
-    expect(checked, 'no one-time option was classified — check the `per` copy match').toBe(14)
+    expect(checked, 'no one-time option was classified — check the `per` copy match').toBe(16)
   })
 
   it.each([

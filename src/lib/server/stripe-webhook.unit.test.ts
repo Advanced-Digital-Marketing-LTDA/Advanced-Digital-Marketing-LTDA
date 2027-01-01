@@ -4,6 +4,7 @@
  * redelivery dedupe, and ignored event types.
  */
 import { createHmac } from 'node:crypto'
+import fc from 'fast-check'
 import type { ProtonMailMessageInput } from './proton-mail'
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { assertReplayContract } from '../test-utils/webhook-replay'
@@ -70,6 +71,28 @@ describe('processStripeWebhookEvent', () => {
     const outcome = await processStripeWebhookEvent({ payload, signatureHeader, getSessionImpl, sendEmail })
     expect(outcome.handled).toBe(true)
     expect(sendEmail).not.toHaveBeenCalled()
+  })
+
+  it('notifies the owner once per paid session, in any event order, and retries while Stripe cannot find it', async () => {
+    const type = fc.constantFrom('checkout.session.completed', 'checkout.session.async_payment_succeeded')
+    // What each event's lookup finds. A paid session stays paid.
+    const lookup = fc.constantFrom('missing', 'unpaid', 'paid')
+    await fc.assert(
+      fc.asyncProperty(fc.uuid(), fc.array(fc.record({ type, lookup }), { maxLength: 6 }), async (id, events) => {
+        resetWebhookDedupe()
+        const sendEmail = vi.fn(async (_input: ProtonMailMessageInput) => ({ messageId: 'm1' }))
+        let paid = false
+        for (const [i, event] of events.entries()) {
+          const missing = event.lookup === 'missing'
+          paid ||= event.lookup === 'paid'
+          const session = { id, status: 'complete', paymentStatus: paid ? 'paid' : 'unpaid', customerEmail: null, amountTotal: 1, currency: 'usd', clientReferenceId: id }
+          const { payload, signatureHeader } = signedEvent({ ...completedEvent(id, `${id}-${i}`), type: event.type })
+          const outcome = await processStripeWebhookEvent({ payload, signatureHeader, getSessionImpl: async () => (missing ? undefined : session), sendEmail })
+          expect(outcome).toEqual(missing ? { handled: false, code: 'processing_failed' } : { handled: true, action: event.type })
+          expect(sendEmail).toHaveBeenCalledTimes(paid ? 1 : 0)
+        }
+      }),
+    )
   })
 
   it('dedupes redeliveries', async () => {

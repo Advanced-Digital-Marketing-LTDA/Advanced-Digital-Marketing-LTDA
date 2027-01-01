@@ -32,6 +32,7 @@
       to: SERVICES_INDEX_ROUTES[locale],
       label: copy.servicesAll,
       jp: '業務',
+      sub: false,
     },
     ...serviceNavigation(locale),
   ])
@@ -145,7 +146,7 @@
         <button class="nav-svc-btn" type="button" aria-haspopup="true" aria-expanded={svcOpen} onclick={svcToggle}>{copy.services} <span class="caret" aria-hidden="true"></span></button>
         <div class="svc-menu">
           {#each serviceNav as s (s.to)}
-            <a href={s.to} aria-current={currentNav(s)}><span class="jp font-jp">{s.jp}</span>{s.label}</a>
+            <a href={s.to} class:nav-sub={s.sub} aria-current={currentNav(s)}><span class="jp font-jp">{s.jp}</span>{s.label}</a>
           {/each}
         </div>
       </div>
@@ -199,7 +200,7 @@
         <a href={link.to} onclick={() => (open = false)} aria-current={currentPage(link.to)}><span>{link.label}</span><small class="font-jp">{link.jp}</small></a>
       {/each}
       {#each serviceNav as s (s.to)}
-        <a href={s.to} onclick={() => (open = false)} aria-current={currentNav(s)}><span>{s.label}</span><small class="font-jp">{s.jp}</small></a>
+        <a href={s.to} class:nav-sub={s.sub} onclick={() => (open = false)} aria-current={currentNav(s)}><span>{s.label}</span><small class="font-jp">{s.jp}</small></a>
       {/each}
     </nav>
 

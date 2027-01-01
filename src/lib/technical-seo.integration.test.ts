@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
+import TechnicalSeoPage from './components/pages/TechnicalSeoPage.svelte'
+import { LOCALES } from './locale'
+import { SERVICE_ROUTES } from './services'
+import { TECHNICAL_SEO_CONTENT_BY_LOCALE } from './server/technical-seo'
 import ServicePage from './components/pages/ServicePage.svelte'
 import { SITE_MOTION } from './client/site-motion'
 import TechnicalSeoRouteFixture from './test-utils/TechnicalSeoRouteFixture.svelte'
@@ -109,6 +113,14 @@ describe('Portuguese technical SEO page', () => {
     expect(body).toContain('index-home service-page portuguese')
     expect(body).not.toContain('seo-page')
     expect(head).toContain(`rel="canonical" href="https://advanceddigitalmarketingltda.com/pt-br/servicos/${slug}/"`)
+  })
+})
+
+describe('SEO service pages', () => {
+  it.each(LOCALES)('link to the %s Core Web Vitals page', (locale) => {
+    const technical = render(TechnicalSeoPage, { props: { locale, service: 'technical-seo', content: TECHNICAL_SEO_CONTENT_BY_LOCALE[locale] } })
+    const geo = render(ServicePage, { props: { locale, service: 'geo' }, context: new Map([[SITE_MOTION, { state: { hero: 'waiting' } }]]) })
+    for (const { body } of [technical, geo]) expect(body).toContain(`href="${SERVICE_ROUTES['core-web-vitals'][locale]}"`)
   })
 })
 

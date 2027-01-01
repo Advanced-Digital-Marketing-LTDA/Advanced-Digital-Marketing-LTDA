@@ -6,7 +6,11 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST } from './+server'
+import fc from 'fast-check'
+import { PLAN_TERMS } from '$lib/plans'
+import { packageQuote } from '$lib/server/pricing'
 import { resetRateLimitBuckets } from '$lib/server/rate-limit'
+import { NO_AD_SPEND, isOneTime, packages } from '$lib/test-utils/packages'
 
 const sessionResponse = (overrides: Record<string, unknown> = {}) =>
   new Response(
@@ -142,6 +146,29 @@ describe('POST /api/checkout/stripe', () => {
     expect(body.get('client_reference_id')).toBe('package:seo-content:monthly+paid-search')
     expect(body.get('line_items[0][price_data][unit_amount]')).toBe('60000')
     expect(body.get('line_items[1][price_data][unit_amount]')).toBe('61728')
+  })
+
+  it('bills one-time services once and every other service monthly, in any package', async () => {
+    await fc.assert(
+      fc.asyncProperty(packages, fc.constantFrom(...PLAN_TERMS), async (serviceIds, term) => {
+        resetRateLimitBuckets()
+        vi.mocked(fetch).mockClear()
+        expect((await POST(requestEvent({ ...validSubscription, serviceIds, config: NO_AD_SPEND, term }))).status).toBe(200)
+        const body = sentBody()
+        const { items } = packageQuote(serviceIds, NO_AD_SPEND, term, 'en-US')
+        const paidOnce = serviceIds.every(isOneTime)
+        expect([...body.keys()].filter((key) => key.endsWith('[unit_amount]'))).toHaveLength(items.length)
+        items.forEach((item, i) => {
+          expect(body.get(`line_items[${i}][quantity]`)).toBe('1')
+          expect(body.get(`line_items[${i}][price_data][unit_amount]`)).toBe(String(Math.round(item.amount * 100)))
+          expect(body.get(`line_items[${i}][price_data][recurring][interval]`), item.id).toBe(isOneTime(item.id) ? null : 'month')
+        })
+        expect([...body.values()]).not.toContain('undefined')
+        // Stripe rejects a subscription without a monthly item, and subscription data on a single payment.
+        expect(body.get('mode')).toBe(paidOnce ? 'payment' : 'subscription')
+        if (paidOnce) expect([...body.keys()].filter((key) => key.startsWith('subscription_data'))).toEqual([])
+      }),
+    )
   })
 
   it('names the term on every contract service and saves it on the subscription', async () => {

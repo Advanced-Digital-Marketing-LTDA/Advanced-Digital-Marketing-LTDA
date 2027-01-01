@@ -11,13 +11,15 @@ import {
   MAX_MONTHLY_AD_SPEND,
   SERVICES,
   isServiceId,
+  firstPaymentPrice,
   isSubscribable,
-  monthlyPrice,
   type CatalogService,
   type CatalogServiceId,
+  type SoldPricing,
 } from '$lib/catalog'
 import type { Locale } from '$lib/locale'
 import { PLAN_TERMS, isPlanTerm, packageTermNotice, planTermName, type PlanTerm } from '$lib/plans'
+import type { LineItemBilling } from './stripe.ts'
 
 export type PricingErrorCode =
   | 'invalid_service'
@@ -60,11 +62,12 @@ function monthlyAdSpendOf(rawConfig: Record<string, unknown>, id: CatalogService
   return value
 }
 
-/** One line of a quote: the amount is monthly, in the locale's currency. */
-export type QuoteItem = { id: CatalogServiceId; name: string; amount: number }
+/** One line of a quote, in the locale's currency: charged every month, or once. */
+export type QuoteItem = { id: CatalogServiceId; name: string; amount: number; billing: LineItemBilling }
 
 export type Quote = {
   items: QuoteItem[]
+  /** What the first payment charges: every monthly item, plus the one-time items. */
   total: number
   externalReference: string
   /** The contract term and its notice, when a service sold on a term is in the package. */
@@ -98,8 +101,6 @@ function validatedSelection(serviceIds: unknown, catalog: Record<CatalogServiceI
   return CATALOG_SERVICE_IDS.filter((id) => selection.has(id))
 }
 
-type SoldPricing = Parameters<typeof monthlyPrice>[0]
-
 /** A service's pricing, for services that can be sold in a package. */
 function soldPricing({ id, pricing }: CatalogService): SoldPricing {
   if (pricing.kind === 'quote') throw new PricingError('quote_only_service', `Service is quote-only: ${id}`)
@@ -111,7 +112,12 @@ function quoteItem(service: CatalogService, term: PlanTerm, locale: Locale, rawC
   const pricing = soldPricing(service)
   const name = pricing.kind === 'term' ? `${service.name[locale]} (${planTermName(locale, term)})` : service.name[locale]
   const adSpend = pricing.kind === 'ads-spend' ? monthlyAdSpendOf(rawConfig, service.id) : 0
-  return { id: service.id, name, amount: monthlyPrice(pricing, locale, term, adSpend) }
+  return {
+    id: service.id,
+    name,
+    amount: firstPaymentPrice(pricing, locale, term, adSpend),
+    billing: pricing.kind === 'one-time' ? 'one-time' : 'monthly',
+  }
 }
 
 /** The contract term and its notice, or undefined when no service is sold on a term. */
@@ -125,7 +131,7 @@ function contractOf(services: CatalogService[], term: PlanTerm, locale: Locale):
 const toCents = (total: number): number => Math.round(total * 100) / 100
 
 /**
- * Authoritative monthly quote of a package, in the locale's currency: items in
+ * Authoritative quote of a package, in the locale's currency: items in
  * catalog order, deduplicated, with a deterministic checkout reference.
  *
  * Throws `PricingError` with a machine-readable code on any invalid input.
@@ -164,7 +170,7 @@ export function matchesExpected(expected: ExpectedTotal, amountTotal: number): b
 }
 
 /**
- * The monthly total a package reference carries in the locale's currency, or
+ * What the first payment of a package reference charges in the locale's currency, or
  * null for any reference `packageQuote` never emits (unknown ids, quote-only
  * services, duplicates, ids out of catalog order, a missing or mixed term).
  *
@@ -183,7 +189,7 @@ export function packageTotalForReference(
   const term = PLAN_TERMS.find((candidate) => packageReference(ids, candidate) === reference)
   if (!term || ids.length === 0) return null
   return {
-    amount: toCents(ids.reduce((sum, id) => sum + monthlyPrice(soldPricing(catalog[id]), locale, term, 0), 0)),
+    amount: toCents(ids.reduce((sum, id) => sum + firstPaymentPrice(soldPricing(catalog[id]), locale, term, 0), 0)),
     isFloor: ids.some((id) => catalog[id].pricing.kind === 'ads-spend'),
   }
 }

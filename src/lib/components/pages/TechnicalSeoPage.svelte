@@ -1,15 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { setupReveals } from '$lib/client/reveal'
-  import { TECHNICAL_SEO_UI_COPY } from '$lib/constants'
+  import { TECHNICAL_SEO_UI_COPY, type TechnicalSeoPageId } from '$lib/constants'
   import type { Locale } from '$lib/locale'
+  import { isPackagePage } from '$lib/services'
   import type { TechnicalSeoContent } from '$lib/technical-seo'
   import SectionHeading from './SectionHeading.svelte'
   import ServiceOptions from './ServiceOptions.svelte'
   import PackageCta from './PackageCta.svelte'
+  import CoreWebVitalsCallout from './CoreWebVitalsCallout.svelte'
 
-  let { content, locale }: { content: TechnicalSeoContent; locale: Locale } = $props()
-  let text = $derived(TECHNICAL_SEO_UI_COPY[locale])
+  let { content, locale, service }: { content: TechnicalSeoContent; locale: Locale; service: TechnicalSeoPageId } = $props()
+  let text = $derived(TECHNICAL_SEO_UI_COPY[service][locale])
 
   onMount(setupReveals)
 </script>
@@ -76,8 +78,14 @@
     </div>
   </section>
 
-  <ServiceOptions {locale} service="technical-seo" />
-  <PackageCta {locale} service="technical-seo" />
+  {#if service === 'technical-seo'}
+    <CoreWebVitalsCallout {locale} />
+  {/if}
+
+  <ServiceOptions {locale} {service} />
+  {#if isPackagePage(service)}
+    <PackageCta {locale} {service} />
+  {/if}
 
   <section class="seo-section seo-access" id="scope-and-fees" aria-labelledby="access-title">
     <div class="seo-wrap">

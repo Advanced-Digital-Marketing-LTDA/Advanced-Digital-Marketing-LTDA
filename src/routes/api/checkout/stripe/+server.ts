@@ -13,7 +13,7 @@ import {
   planTermNotice,
 } from '$lib/plans'
 
-// Monthly Stripe Checkout for both locales, billed in the locale's currency
+// Stripe Checkout for both locales: monthly items, one-time items or both, billed in the locale's currency
 // (USD or BRL). All amounts are derived server-side — a browser-supplied amount
 // is never accepted.
 export const prerender = false
@@ -56,7 +56,7 @@ function subscriptionCheckout(flow: Extract<ValidPayload, { flow: 'subscription'
   const quote = packageQuote(flow.serviceIds, flow.config, flow.term, flow.locale)
   return {
     externalReference: quote.externalReference,
-    lineItems: quote.items.map((item) => ({ name: item.name, unitAmount: item.amount, quantity: 1 })),
+    lineItems: quote.items.map((item) => ({ name: item.name, unitAmount: item.amount, billing: item.billing, quantity: 1 })),
     submitMessage: quote.contract?.notice,
     term: quote.contract?.term,
   }
@@ -69,7 +69,7 @@ function planCheckout(flow: Extract<ValidPayload, { flow: 'plan' }>): CheckoutDe
   if (!plan) throw new PricingError('invalid_plan', 'Invalid plan selection')
   return {
     externalReference: planExternalReference(plan),
-    lineItems: planLineItems(locale, plan).map((item) => ({ ...item, quantity: 1 })),
+    lineItems: planLineItems(locale, plan).map((item) => ({ ...item, billing: 'monthly', quantity: 1 })),
     submitMessage: planTermNotice(locale, plan.term),
   }
 }

@@ -12,7 +12,7 @@ en-US or pt-BR configurator / plan button
     ↓  POST /api/checkout/stripe  { flow: 'subscription' | 'plan', locale: 'en-US' | 'pt-BR', ... }
 Server validates selections and derives the amounts (never trusts the browser)
     ↓  POST https://api.stripe.com/v1/checkout/sessions
-Stripe creates a hosted Checkout Session (monthly subscription)
+Stripe creates a hosted Checkout Session (monthly subscription, or a single payment for one-time services alone)
     ↓  returns id + url (https://checkout.stripe.com/...)
 Browser is redirected to Stripe's hosted checkout
     ↓
@@ -36,6 +36,14 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
   term is in the line-item name, next to Stripe's pay button, in the
   `client_reference_id`, e.g. `package:seo-content:annual+paid-search`, and in
   the subscription's metadata (`term`).
+- **One-time services:** Core Web Vitals optimization (id `core-web-vitals`)
+  costs $200 / R$ 500 and is charged once. Its catalog pricing (`kind: 'one-time'`)
+  has one price per locale and no term, so the 1-year discount never applies to it.
+  Its line item has no `recurring`, which Stripe charges once. Alone, the session is
+  `mode=payment` and creates no subscription. With monthly services, the session is
+  `mode=subscription` and Stripe puts the one-time item on the first invoice only.
+  `amount_total` is that first payment: the monthly total plus the one-time price.
+  The reference carries no term for it, e.g. `package:seo-content:annual+core-web-vitals`.
 - **Plan term:** prices are for a 1-year minimum term, billed monthly;
   month to month costs 2×. The term is in the line-item name, in the
   `client_reference_id` (`plan:<website|app|nextjs-app>:<tier>:<annual|monthly>`, plus `:features` with the add-on) and next to
@@ -74,7 +82,8 @@ Customer pays; Stripe redirects to /checkout/complete/ (en-US) or
 - **Webhook:** `POST /api/webhooks/stripe` verifies the `stripe-signature`
   header with `STRIPE_WEBHOOK_SECRET` (signed payload `<ts>.<body>`,
   HMAC-SHA256, 5-minute recency) and emails the owner on
-  `checkout.session.completed` with `payment_status: paid`. Redeliveries are
+  `checkout.session.completed` or `checkout.session.async_payment_succeeded`
+  (a payment method that settles later) with `payment_status: paid`. Redeliveries are
   deduped in memory by event id.
 
 ## Environment variables (Coolify → Environment Variables)
@@ -92,8 +101,8 @@ creates the hosted session and the browser redirects to its URL.
 1. Create the Stripe account and get the **Secret key** (Dashboard →
    Developers → API keys). Set `STRIPE_SECRET_KEY` on Coolify.
 2. Create a webhook endpoint in the Stripe Dashboard → Developers → Webhooks:
-   URL `https://<site>/api/webhooks/stripe`, event
-   `checkout.session.completed`. Copy the signing secret into
+   URL `https://<site>/api/webhooks/stripe`, events
+   `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy the signing secret into
    `STRIPE_WEBHOOK_SECRET`.
 3. The prices live in the catalog/plans tables — update the
    tables (and their display copy) to change prices; the server never reads a
@@ -109,7 +118,7 @@ creates the hosted session and the browser redirects to its URL.
 
 ## Testing
 
-`npm run test` covers: package quotes (term/fixed/ads/floor/invalid), session
+`npm run test` covers: package quotes (term/fixed/ads/one-time/floor/invalid), session
 creation (form body, currency, term message, URL validation, error mapping),
 the endpoint (validation, both locales' names and return URLs, 503 missing
 creds, upstream status mapping, rate limit), both return pages

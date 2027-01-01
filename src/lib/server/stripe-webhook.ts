@@ -1,10 +1,12 @@
 /**
  * Stripe webhook handling for `POST /api/webhooks/stripe`.
  *
- * The one actionable event today is `checkout.session.completed` with
- * `payment_status: paid`: email the owner (the order handoff for both
+ * The actionable events are `checkout.session.completed` and, for a payment
+ * method that settles later, `checkout.session.async_payment_succeeded`, both
+ * with `payment_status: paid`: email the owner (the order handoff for both
  * locales' checkouts). Signature-verified with the
- * `STRIPE_WEBHOOK_SECRET`; redeliveries are deduped in memory.
+ * `STRIPE_WEBHOOK_SECRET`; redeliveries are deduped in memory, by event and by
+ * paid session.
  */
 import { EMAIL } from '$lib/constants'
 import { ProtonMailError, sendProtonMailMessage } from './proton-mail.ts'
@@ -19,6 +21,9 @@ import { isProcessed, markProcessed, unmarkProcessed } from './webhook-dedupe.ts
 
 // Re-exported so existing consumers/tests keep importing it from this module.
 export { resetWebhookDedupe } from './webhook-dedupe.ts'
+
+/** Events that can report a paid session: paid at checkout, or settled later. */
+const PAID_EVENTS: ReadonlySet<string> = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded'])
 
 export type StripeWebhookOutcome =
   | { handled: true; action: string }
@@ -93,9 +98,8 @@ export async function processStripeWebhookEvent(input: {
     return { handled: true, action: 'deduplicated' }
   }
 
-  // Only checkout.session.completed drives an action today; other event types
-  // are valid but have no handler — acknowledge them so Stripe stops retrying.
-  if (type !== 'checkout.session.completed') {
+  // Other event types are valid but have no handler — acknowledge them so Stripe stops retrying.
+  if (!PAID_EVENTS.has(type)) {
     markProcessed(eventId)
     console.info(`[stripe-webhook] ignoring event type ${type || '(unknown)'} (no action configured)`)
     return { handled: true, action: 'ignored' }
@@ -109,7 +113,7 @@ export async function processStripeWebhookEvent(input: {
 
   try {
     await notifyPaidSession(sessionId, getSession, sendEmail)
-    return { handled: true, action: 'checkout.session.completed' }
+    return { handled: true, action: type }
   } catch (error) {
     // Loud on the server log AND retryable: unmark so Stripe's redelivery can
     // process the event again instead of permanently losing the notification.
@@ -143,20 +147,38 @@ function parseStripeEvent(payload: string): { eventId: string | undefined; type:
   return { eventId, type, sessionId: typeof sessionId === 'string' ? sessionId : undefined }
 }
 
-/** Emails the owner when the completed session is paid. Throws on failure. */
+/**
+ * Emails the owner once per paid session. Both paid events look up the live
+ * session, so either one can find it paid first. Throws on failure, including a
+ * session Stripe cannot find, so the event is redelivered.
+ */
 async function notifyPaidSession(
   sessionId: string,
   getSession: typeof getCheckoutSession,
   sendEmail: typeof sendProtonMailMessage,
 ): Promise<void> {
   const session = await getSession(sessionId)
-  if (session?.paymentStatus === 'paid') {
+  if (!session) throw new StripeError('not_found', `Stripe session ${sessionId} was not found`)
+  if (session.paymentStatus !== 'paid') {
+    console.info(`[stripe-webhook] session ${sessionId} is ${session.paymentStatus ?? 'missing its payment status'}; owner not notified`)
+    return
+  }
+  if (isProcessed(sessionId)) {
+    console.info(`[stripe-webhook] owner already notified of session ${sessionId}`)
+    return
+  }
+
+  markProcessed(sessionId)
+  try {
     await sendEmail({
       toEmail: ownerEmail(),
       toName: 'Advanced Digital Marketing',
       subject: `Stripe payment completed: ${session.clientReferenceId ?? session.id}`,
       textPart: sessionNotificationText(session),
     })
-    console.log(`[stripe-webhook] session ${sessionId} paid; owner notified`)
+  } catch (error) {
+    unmarkProcessed(sessionId)
+    throw error
   }
+  console.log(`[stripe-webhook] session ${sessionId} paid; owner notified`)
 }

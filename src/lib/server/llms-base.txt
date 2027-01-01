@@ -7,7 +7,7 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 ## Company
 
 - [Home](https://advanceddigitalmarketingltda.com/): SEO, GEO, paid search and web development for US businesses, run from São Paulo.
-- [Pricing](https://advanceddigitalmarketingltda.com/pricing/): Monthly prices for technical SEO, backlinks, GEO, conversion tracking, ads management, social media management and CRM management.
+- [Pricing](https://advanceddigitalmarketingltda.com/pricing/): Monthly prices for technical SEO, backlinks, GEO, conversion tracking, ads management, social media management and CRM management, and the one-time price of Core Web Vitals optimization.
 - [About](https://advanceddigitalmarketingltda.com/about/): Andrew Weilbacher, founder and marketing engineer of Advanced Digital Marketing LTDA.
 - [Contact](https://advanceddigitalmarketingltda.com/contact/): Get in touch about SEO, GEO, paid media or web development.
 - [Terms of Service](https://advanceddigitalmarketingltda.com/terms/): Terms for the site, the contact form and the SMS program.
@@ -17,6 +17,7 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 
 - [All services](https://advanceddigitalmarketingltda.com/services/): SEO, GEO, paid media, social media management, CRM management, web development and AI automation, as a monthly subscription to the mix you need or per project.
 - [Technical SEO](https://advanceddigitalmarketingltda.com/services/technical-seo/): Scoped fixes for crawl, rendering, indexing, template and content-planning issues, from diagnosis to implementation and validation. The monthly subscription includes technical fixes and four articles a month.
+- [Core Web Vitals optimization](https://advanceddigitalmarketingltda.com/services/technical-seo/core-web-vitals/): Near-perfect Core Web Vitals, fixed in the code by Andrew Weilbacher, with tests before and after. $200, one time.
 - [GEO](https://advanceddigitalmarketingltda.com/services/geo/): Visibility in AI answers through entity mapping, answer-first content and citation tracking for ChatGPT, Perplexity and Google AI Overviews.
 - [Web development](https://advanceddigitalmarketingltda.com/services/web-development/): Svelte and Astro sites with performance budgets, semantic HTML and structured data from the first commit.
 - [Paid search](https://advanceddigitalmarketingltda.com/services/paid-search/): Google Ads campaigns managed on the same keyword map as the organic strategy.
@@ -42,13 +43,14 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 ## Português (pt-BR)
 
 - [Início](https://advanceddigitalmarketingltda.com/pt-br/): Agência de marketing digital para empresas brasileiras que precisam ser encontradas no Google, no Maps e nas respostas de IA.
-- [Preços](https://advanceddigitalmarketingltda.com/pt-br/precos/): Preços mensais de SEO técnico, backlinks, GEO, rastreamento de conversões, gestão de anúncios, gestão de redes sociais e gestão de CRM.
+- [Preços](https://advanceddigitalmarketingltda.com/pt-br/precos/): Preços mensais de SEO técnico, backlinks, GEO, rastreamento de conversões, gestão de anúncios, gestão de redes sociais e gestão de CRM, e o preço único da otimização de Core Web Vitals.
 - [Sobre](https://advanceddigitalmarketingltda.com/pt-br/sobre/): Andrew Weilbacher, fundador e responsável pela Advanced Digital Marketing LTDA, atua com SEO técnico, GEO, desenvolvimento web e mídia paga.
 - [Contato](https://advanceddigitalmarketingltda.com/pt-br/contato/): Converse sobre como fazer sua empresa aparecer no Google, no Maps e nas respostas de IA.
 - [Termos de Serviço](https://advanceddigitalmarketingltda.com/pt-br/termos/): Termos do site, do formulário de contato e do programa de SMS.
 - [Política de Privacidade](https://advanceddigitalmarketingltda.com/pt-br/privacidade/): O que coletamos, como usamos e suas escolhas.
 - [Serviços](https://advanceddigitalmarketingltda.com/pt-br/servicos/): SEO, GEO, mídia paga, gestão de redes sociais, gestão de CRM, sites e automação com IA, por assinatura mensal ou por projeto.
 - [SEO técnico e local](https://advanceddigitalmarketingltda.com/pt-br/servicos/technical-seo/): Rastreamento, renderização, indexação e URLs canônicas, com escopo definido, responsáveis e validação de cada mudança. A assinatura mensal inclui correções técnicas e quatro artigos por mês.
+- [Otimização de Core Web Vitals](https://advanceddigitalmarketingltda.com/pt-br/servicos/technical-seo/core-web-vitals/): Core Web Vitals quase perfeitos, corrigidos no código por Andrew Weilbacher, com testes antes e depois. R$ 500, pagamento único.
 - [GEO e visibilidade em IA](https://advanceddigitalmarketingltda.com/pt-br/servicos/geo/): Mapeamento de entidades, conteúdo com a resposta logo no início e monitoramento de citações no ChatGPT, no Perplexity e nos AI Overviews do Google.
 - [Sites e landing pages](https://advanceddigitalmarketingltda.com/pt-br/servicos/web-development/): Sites em Svelte e Astro com orçamento de performance, HTML semântico e dados estruturados desde o primeiro commit.
 - [Google Ads](https://advanceddigitalmarketingltda.com/pt-br/servicos/paid-search/): Campanhas gerenciadas com o mesmo mapa de palavras-chave da estratégia orgânica.
