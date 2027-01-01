@@ -1,6 +1,6 @@
 # Core Web Vitals optimization services
 
-Andrew Weilbacher delivers near-perfect Core Web Vitals optimization. He finds what slows your pages down, fixes it in the code, and tests them again. $200, one time.
+Andrew Weilbacher is a Core Web Vitals consultant who delivers near-perfect optimization. He finds what slows your pages down, fixes it in the code, and tests them again. $200, one time.
 
 <a href="/contact/?subject=Core%20Web%20Vitals%20optimization%20request">Optimize my site</a>
 
@@ -15,15 +15,15 @@ Andrew Weilbacher delivers near-perfect Core Web Vitals optimization. He finds w
 
 ## What the optimization covers
 
-### Loading
+### Loading (LCP)
 
 Largest Contentful Paint (LCP) times how long your main image or block of text takes to appear. Google calls 2.5 seconds or less good. Andrew works on the server response, the image files, and the scripts, styles, and fonts that hold the page back.
 
-### Response
+### Response (INP)
 
 Interaction to Next Paint (INP) times how long your page takes to react to a tap, a click, or a key. Google calls 200 milliseconds or less good. Andrew finds the scripts that keep the browser busy, then trims them or loads them later.
 
-### Visual stability
+### Visual stability (CLS)
 
 Cumulative Layout Shift (CLS) scores how much your page moves around. Google calls 0.1 or less good. Andrew reserves space for images, embeds, and banners, and stops late fonts from pushing your text.
 
@@ -54,7 +54,7 @@ You approve the changes before they go live.
 
 ### How much does Core Web Vitals optimization cost?
 
-$200, one time. That covers the tests, the fixes, and the results from before and after.
+Core Web Vitals optimization costs $200, one time, for one site. That covers the tests, the fixes, and the results from before and after.
 
 ### Can Andrew get my site to near-perfect?
 
@@ -66,7 +66,7 @@ The audit checks your crawling, indexing, structured data, and speed, and gives 
 
 ### Do Core Web Vitals matter for Google?
 
-Google says they line up with what its core ranking systems seek to reward. To see how to choose between fixes, read [which Core Web Vitals fixes come first](/blog/core-web-vitals-priorities/).
+Yes. Google says <a href="https://developers.google.com/search/docs/appearance/page-experience" target="_blank" rel="noopener">its ranking systems use Core Web Vitals</a>. To see how to choose between fixes, read [which Core Web Vitals fixes come first](/blog/core-web-vitals-priorities/).
 
 ### Can Andrew work with my developer?
 

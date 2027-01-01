@@ -205,8 +205,8 @@ const SERVICE_META_SOURCE: CopySource<Record<ServicePageId, ServiceMeta>> = {
       `Otimização de Core Web Vitals | ${formatOptionPrice('pt-BR', CORE_WEB_VITALS_PRICE)} | ADM`,
     ),
     description: L(
-      `Core Web Vitals optimization by Andrew Weilbacher: near-perfect loading, response and visual stability, fixed in your code. ${formatOptionPrice('en-US', CORE_WEB_VITALS_PRICE)}, one time.`,
-      `Andrew Weilbacher deixa seus Core Web Vitals quase perfeitos: carregamento, resposta e estabilidade visual corrigidos no código. ${formatOptionPrice('pt-BR', CORE_WEB_VITALS_PRICE)}, pagamento único.`,
+      `Hire Core Web Vitals consultant Andrew Weilbacher: near-perfect loading, response and visual stability, fixed in your code. ${formatOptionPrice('en-US', CORE_WEB_VITALS_PRICE)}, one time.`,
+      `Consultor de Core Web Vitals, Andrew Weilbacher deixa carregamento, resposta e estabilidade visual quase perfeitos, direto no código. ${formatOptionPrice('pt-BR', CORE_WEB_VITALS_PRICE)}, pagamento único.`,
     ),
   },
   geo: {
@@ -856,8 +856,8 @@ const CORE_WEB_VITALS_ENTRY: CopySource<SubserviceContent> = {
   optionsLabel: L('Price', 'Valor'),
   optionsHeading: L('One price for the optimization.', 'Um preço pela otimização.'),
   optionsLead: L(
-    'You pay once. Andrew tests your pages, fixes them and tests them again.',
-    'Você paga uma vez. Andrew testa suas páginas, corrige e testa de novo.',
+    'You pay once, for one site. Andrew tests your pages, fixes them and tests them again.',
+    'Você paga uma vez, por um site. Andrew testa suas páginas, corrige e testa de novo.',
   ),
   options: [
     {
@@ -875,6 +875,7 @@ const CORE_WEB_VITALS_ENTRY: CopySource<SubserviceContent> = {
         L('Response fixes (INP)', 'Correções de resposta (INP)'),
         L('Layout shift fixes (CLS)', 'Correções de estabilidade visual (CLS)'),
         L('Results from before and after', 'Resultados de antes e depois'),
+        L('A written list of what changed', 'Uma lista por escrito do que mudou'),
       ],
       cta: L('Optimize my site', 'Otimizar meu site'),
       subject: C('Core Web Vitals optimization request'),

@@ -1,12 +1,12 @@
-# Otimização de Core Web Vitals
+# Site lento? Otimização de Core Web Vitals
 
-Andrew Weilbacher faz a otimização que deixa seus Core Web Vitals quase perfeitos. Ele descobre o que deixa suas páginas lentas, corrige no código e testa de novo. R$ 500, em pagamento único.
+Consultor de Core Web Vitals, Andrew Weilbacher deixa as métricas do seu site quase perfeitas. Ele descobre o que deixa suas páginas lentas, corrige no código e testa de novo. R$ 500, em pagamento único.
 
 <a href="/pt-br/contato/?subject=Core%20Web%20Vitals%20optimization%20request">Otimizar meu site</a>
 
 ## Sinais de que seu site precisa disso
 
-- O Search Console marca suas páginas como "Ruim" ou "Precisa melhorar".
+- O Search Console marca suas páginas como "Ruim" ou "Melhorias necessárias".
 - A imagem principal ou o título demora a aparecer no celular.
 - O visitante toca em um botão ou abre o menu, e a página trava por um instante.
 - O texto pula enquanto a pessoa está lendo.
@@ -15,15 +15,15 @@ Andrew Weilbacher faz a otimização que deixa seus Core Web Vitals quase perfei
 
 ## O que a otimização cobre
 
-### Carregamento
+### Carregamento (LCP)
 
 O Largest Contentful Paint (LCP) mede quanto tempo a imagem ou o texto principal leva para aparecer. Para o Google, até 2,5 segundos é bom. Andrew mexe na resposta do servidor, nos arquivos de imagem e nos scripts, estilos e fontes que seguram a página.
 
-### Resposta
+### Resposta (INP)
 
 O Interaction to Next Paint (INP) mede quanto tempo a página leva para reagir a um toque, clique ou tecla. Para o Google, até 200 milissegundos é bom. Andrew encontra os scripts que ocupam o navegador e os reduz ou deixa para carregar depois.
 
-### Estabilidade visual
+### Estabilidade visual (CLS)
 
 O Cumulative Layout Shift (CLS) mede o quanto a página se mexe. Para o Google, até 0,1 é bom. Andrew reserva o espaço de imagens, vídeos incorporados e banners e impede que a fonte, ao carregar tarde, empurre o texto.
 
@@ -54,7 +54,7 @@ Você aprova as mudanças antes de elas irem para o ar.
 
 ### Quanto custa otimizar os Core Web Vitals?
 
-R$ 500, em pagamento único. O valor cobre os testes, as correções e os resultados de antes e depois.
+A otimização de Core Web Vitals custa R$ 500, em pagamento único, para um site. O valor cobre os testes, as correções e os resultados de antes e depois.
 
 ### Meu site pode chegar perto da perfeição?
 
@@ -66,7 +66,7 @@ A auditoria avalia rastreamento, indexação, dados estruturados e velocidade e 
 
 ### Core Web Vitals fazem diferença para o Google?
 
-O Google diz que eles estão alinhados com o que seus principais sistemas de classificação buscam recompensar. Para saber como escolher entre as correções, leia [o que corrigir primeiro nos Core Web Vitals](/pt-br/blog/prioridades-core-web-vitals/).
+Sim. O Google diz que <a href="https://developers.google.com/search/docs/appearance/page-experience?hl=pt-br" target="_blank" rel="noopener">seus sistemas de classificação usam os Core Web Vitals</a>. Para saber como escolher entre as correções, leia [o que corrigir primeiro nos Core Web Vitals](/pt-br/blog/prioridades-core-web-vitals/).
 
 ### Andrew trabalha com meu desenvolvedor?
 
