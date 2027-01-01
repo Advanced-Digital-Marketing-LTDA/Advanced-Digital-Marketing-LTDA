@@ -13,7 +13,8 @@ import { LOCALE_ROUTES, LOCALES } from '$lib/locale'
 import { SERVICE_ROUTES } from '$lib/services'
 import { checkoutReturnPath } from '$lib/server/checkout'
 import { packageQuote } from '$lib/server/pricing'
-import { CATALOG_SERVICE_IDS, SERVICES, formatPrice, isSubscribable, type CatalogServiceId } from '$lib/catalog'
+import { SERVICES, formatPrice, type CatalogServiceId } from '$lib/catalog'
+import { NO_AD_SPEND, isOneTime, packages } from '$lib/test-utils/packages'
 
 vi.mock('$app/state', () => ({ page: { url: new URL('https://example.test/pricing/') } }))
 
@@ -65,22 +66,12 @@ describe('SubscribeSection (Stripe, page currency)', () => {
 })
 
 describe('SubscribeSection totals with one-time services', () => {
-  const isOneTime = (id: CatalogServiceId) => SERVICES[id].pricing.kind === 'one-time'
-  const sellable = CATALOG_SERVICE_IDS.filter((id) => isSubscribable(SERVICES[id]))
-  const someOf = (ids: CatalogServiceId[]) => fc.oneof(fc.constant([]), fc.uniqueArray(fc.constantFrom(...ids), { minLength: 1 }))
-  // Half the packages lack one-time services and half lack monthly ones, so each kind is also sold alone.
-  const packages = fc
-    .tuple(someOf(sellable.filter(isOneTime)), someOf(sellable.filter((id) => !isOneTime(id))))
-    .map((parts) => parts.flat())
-    .filter((ids) => ids.length > 0)
-
   it('shows what checkout charges every month, once, and on the first payment', () => {
     fc.assert(
       fc.property(packages, fc.constantFrom(...LOCALES), (preselect, locale) => {
         const { body } = render(SubscribeSection, { props: { locale, preselect } })
         const shown = [...body.matchAll(/<div class="sub-total[^>]*>\s*<span>[^<]*<\/span>\s*<b>([^<]*)(<small>)?/g)].map(([, amount, perMonth]) => ({ amount: amount.trim(), monthly: !!perMonth }))
-        const spends = Object.fromEntries(sellable.map((id) => [id, { monthlyAdSpend: 0 }]))
-        const totalOf = (ids: CatalogServiceId[]) => formatPrice(locale, packageQuote(ids, spends, 'annual', locale).total)
+        const totalOf = (ids: CatalogServiceId[]) => formatPrice(locale, packageQuote(ids, NO_AD_SPEND, 'annual', locale).total)
         const once = preselect.filter(isOneTime)
         const monthly = preselect.filter((id) => !isOneTime(id))
         expect(shown).toEqual([
