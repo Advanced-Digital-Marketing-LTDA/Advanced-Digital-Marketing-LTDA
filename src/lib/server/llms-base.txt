@@ -7,7 +7,7 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 ## Company
 
 - [Home](https://advanceddigitalmarketingltda.com/): SEO, GEO, paid search and web development for US businesses, run from São Paulo.
-- [Pricing](https://advanceddigitalmarketingltda.com/pricing/): Monthly prices for technical SEO, backlinks, GEO, conversion tracking, ads management, social media management and CRM management.
+- [Pricing](https://advanceddigitalmarketingltda.com/pricing/): Monthly prices for technical SEO, backlinks, GEO, conversion tracking, ads management, social media management and CRM management, and the one-time price of Core Web Vitals optimization.
 - [About](https://advanceddigitalmarketingltda.com/about/): Andrew Weilbacher, founder and marketing engineer of Advanced Digital Marketing LTDA.
 - [Contact](https://advanceddigitalmarketingltda.com/contact/): Get in touch about SEO, GEO, paid media or web development.
 - [Terms of Service](https://advanceddigitalmarketingltda.com/terms/): Terms for the site, the contact form and the SMS program.
@@ -43,7 +43,7 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 ## Português (pt-BR)
 
 - [Início](https://advanceddigitalmarketingltda.com/pt-br/): Agência de marketing digital para empresas brasileiras que precisam ser encontradas no Google, no Maps e nas respostas de IA.
-- [Preços](https://advanceddigitalmarketingltda.com/pt-br/precos/): Preços mensais de SEO técnico, backlinks, GEO, rastreamento de conversões, gestão de anúncios, gestão de redes sociais e gestão de CRM.
+- [Preços](https://advanceddigitalmarketingltda.com/pt-br/precos/): Preços mensais de SEO técnico, backlinks, GEO, rastreamento de conversões, gestão de anúncios, gestão de redes sociais e gestão de CRM, e o preço único da otimização de Core Web Vitals.
 - [Sobre](https://advanceddigitalmarketingltda.com/pt-br/sobre/): Andrew Weilbacher, fundador e responsável pela Advanced Digital Marketing LTDA, atua com SEO técnico, GEO, desenvolvimento web e mídia paga.
 - [Contato](https://advanceddigitalmarketingltda.com/pt-br/contato/): Converse sobre como fazer sua empresa aparecer no Google, no Maps e nas respostas de IA.
 - [Termos de Serviço](https://advanceddigitalmarketingltda.com/pt-br/termos/): Termos do site, do formulário de contato e do programa de SMS.

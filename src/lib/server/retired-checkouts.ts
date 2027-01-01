@@ -61,9 +61,10 @@ function retiredPlanBRL(reference: string): ExpectedTotal | null {
   return { amount: plan.term === 'monthly' ? annual * RETIRED_MONTH_TO_MONTH_MULTIPLIER : annual, isFloor: false }
 }
 
-/** The catalog while Backlinks cost the same as the other SEO services. */
+/** The catalog while Backlinks cost the same as the other SEO services, before Core Web Vitals went on sale. */
 const RETIRED_BACKLINKS_CATALOG: Record<CatalogServiceId, CatalogService> = {
   ...SERVICES,
+  'core-web-vitals': { ...SERVICES['core-web-vitals'], active: false },
   backlinks: {
     ...SERVICES.backlinks,
     pricing: { kind: 'term', monthly: { 'en-US': { annual: 300, monthly: 600 }, 'pt-BR': { annual: 750, monthly: 1500 } } },

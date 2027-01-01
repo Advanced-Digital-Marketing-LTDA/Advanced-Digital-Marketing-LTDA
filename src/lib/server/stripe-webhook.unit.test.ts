@@ -4,6 +4,7 @@
  * redelivery dedupe, and ignored event types.
  */
 import { createHmac } from 'node:crypto'
+import fc from 'fast-check'
 import type { ProtonMailMessageInput } from './proton-mail'
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { assertReplayContract } from '../test-utils/webhook-replay'
@@ -70,6 +71,23 @@ describe('processStripeWebhookEvent', () => {
     const outcome = await processStripeWebhookEvent({ payload, signatureHeader, getSessionImpl, sendEmail })
     expect(outcome.handled).toBe(true)
     expect(sendEmail).not.toHaveBeenCalled()
+  })
+
+  it('notifies the owner once, whether the payment settles at checkout or later', async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.boolean(), fc.uuid(), async (settlesLater, id) => {
+        resetWebhookDedupe()
+        const sendEmail = vi.fn(async (_input: ProtonMailMessageInput) => ({ messageId: 'm1' }))
+        const statuses = settlesLater ? ['unpaid', 'paid'] : ['paid']
+        for (const [i, paymentStatus] of statuses.entries()) {
+          const type = i === 0 ? 'checkout.session.completed' : 'checkout.session.async_payment_succeeded'
+          const { payload, signatureHeader } = signedEvent({ ...completedEvent(id, `${id}-${i}`), type })
+          const getSessionImpl = async () => ({ id, status: 'complete', paymentStatus, customerEmail: null, amountTotal: 1, currency: 'usd', clientReferenceId: id })
+          expect(await processStripeWebhookEvent({ payload, signatureHeader, getSessionImpl, sendEmail })).toEqual({ handled: true, action: type })
+        }
+        expect(sendEmail).toHaveBeenCalledTimes(1)
+      }),
+    )
   })
 
   it('dedupes redeliveries', async () => {

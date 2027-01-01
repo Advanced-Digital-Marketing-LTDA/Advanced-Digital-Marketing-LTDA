@@ -68,6 +68,7 @@
     const { pricing } = SERVICES[id]
     if (pricing.kind === 'quote') return text.quoteOnly
     if (pricing.kind === 'ads-spend') return text.adsLine
+    if (pricing.kind === 'one-time') return formatPrice(locale, pricing.price[locale])
     return perMonth(formatPrice(locale, monthlyPrice(pricing, locale, 'annual', 0)))
   }
 

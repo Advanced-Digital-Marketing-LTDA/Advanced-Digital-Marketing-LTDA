@@ -8,6 +8,7 @@
   import SectionHeading from './SectionHeading.svelte'
   import ServiceOptions from './ServiceOptions.svelte'
   import PackageCta from './PackageCta.svelte'
+  import CoreWebVitalsCallout from './CoreWebVitalsCallout.svelte'
 
   let { content, locale, service }: { content: TechnicalSeoContent; locale: Locale; service: TechnicalSeoPageId } = $props()
   let text = $derived(TECHNICAL_SEO_UI_COPY[service][locale])
@@ -76,6 +77,10 @@
       <div class="seo-copy">{@html content.deliverables.html}</div>
     </div>
   </section>
+
+  {#if service === 'technical-seo'}
+    <CoreWebVitalsCallout {locale} />
+  {/if}
 
   <ServiceOptions {locale} {service} />
   {#if isPackagePage(service)}

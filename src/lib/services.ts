@@ -1,6 +1,6 @@
 import type { Locale } from '$lib/locale'
 import { normalizePath } from './path.ts'
-import { BACKLINKS_PRICING, SEO_TERM_PRICING, formatOptionPrice, formatPrice, getService, isSubscribable, type CatalogServiceId } from './catalog'
+import { BACKLINKS_PRICING, CORE_WEB_VITALS_PRICING, SEO_TERM_PRICING, formatOptionPrice, formatPrice, getService, isSubscribable, type CatalogServiceId } from './catalog'
 import { C, L, resolveCopy, type CopySource } from './localized-copy'
 import { INQUIRY_CTA } from './common-copy'
 
@@ -189,7 +189,7 @@ export function preselectedServices(raw: string | null): CatalogServiceId[] {
 type ServiceMeta = { title: string; description: string }
 
 /** The one-time Core Web Vitals optimization, in reais. */
-const CORE_WEB_VITALS_PRICE = 500
+const CORE_WEB_VITALS_PRICE = CORE_WEB_VITALS_PRICING.price['pt-BR']
 
 const SERVICE_META_SOURCE: CopySource<Record<ServicePageId, ServiceMeta>> = {
   'technical-seo': {

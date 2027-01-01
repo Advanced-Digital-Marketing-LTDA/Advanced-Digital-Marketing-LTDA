@@ -23,6 +23,7 @@ export const CATALOG_SERVICE_IDS = [
   'meta-ads',
   'social-media-management',
   'crm-management',
+  'core-web-vitals',
   'ai-automation',
 ] as const
 export type CatalogServiceId = (typeof CATALOG_SERVICE_IDS)[number]
@@ -76,7 +77,12 @@ export type ServicePricing =
   /** One monthly price. */
   | { kind: 'fixed'; monthly: Record<Locale, number> }
   | { kind: 'ads-spend' }
+  /** One price charged once: no term, so no 1-year discount. */
+  | { kind: 'one-time'; price: Record<Locale, number> }
   | { kind: 'quote' }
+
+/** Pricing of the services checkout can sell. */
+export type SoldPricing = Exclude<ServicePricing, { kind: 'quote' }>
 
 export type CatalogService = {
   id: CatalogServiceId
@@ -97,6 +103,12 @@ export const SEO_TERM_PRICING = {
 export const BACKLINKS_PRICING = {
   kind: 'term',
   monthly: { 'en-US': { annual: 600, monthly: 1200 }, 'pt-BR': { annual: 1500, monthly: 3000 } },
+} as const satisfies ServicePricing
+
+/** Price of the Core Web Vitals optimization, charged once. */
+export const CORE_WEB_VITALS_PRICING = {
+  kind: 'one-time',
+  price: { 'en-US': 200, 'pt-BR': 500 },
 } as const satisfies ServicePricing
 
 /** What the 1-year term saves against month to month on every service sold on a term, in whole percent. */
@@ -200,6 +212,18 @@ export const SERVICES: Record<CatalogServiceId, CatalogService> = {
       'pt-BR': 'Implantação grátis do Frappe CRM e gestão mensal com alterações e configurações ilimitadas. Hospedagem incluída.',
     },
   ),
+  'core-web-vitals': {
+    id: 'core-web-vitals',
+    name: { 'en-US': 'Core Web Vitals Optimization', 'pt-BR': 'Otimização de Core Web Vitals' },
+    description: {
+      'en-US':
+        'Near-perfect Core Web Vitals. Andrew tests your pages, fixes loading, response and layout shifts in the code, and tests them again. You pay once.',
+      'pt-BR':
+        'Core Web Vitals quase perfeitos. Andrew testa suas páginas, corrige carregamento, resposta e estabilidade visual no código e testa de novo. Você paga uma vez.',
+    },
+    pricing: CORE_WEB_VITALS_PRICING,
+    active: true,
+  },
   'ai-automation': {
     id: 'ai-automation',
     name: { 'en-US': 'AI Automation', 'pt-BR': 'Automação com IA' },
@@ -237,7 +261,7 @@ export function adSpendFee(locale: Locale, monthlyAdSpend: number): number {
 
 /** What a service costs a month in the locale's currency: displayed and charged. */
 export function monthlyPrice(
-  pricing: Exclude<ServicePricing, { kind: 'quote' }>,
+  pricing: Exclude<SoldPricing, { kind: 'one-time' }>,
   locale: Locale,
   term: PlanTerm,
   monthlyAdSpend: number,
@@ -250,6 +274,11 @@ export function monthlyPrice(
     case 'ads-spend':
       return adSpendFee(locale, monthlyAdSpend)
   }
+}
+
+/** What the first payment charges for a service: its one-time price, or its first month. */
+export function firstPaymentPrice(pricing: SoldPricing, locale: Locale, term: PlanTerm, monthlyAdSpend: number): number {
+  return pricing.kind === 'one-time' ? pricing.price[locale] : monthlyPrice(pricing, locale, term, monthlyAdSpend)
 }
 
 /**

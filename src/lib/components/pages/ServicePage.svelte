@@ -6,6 +6,7 @@
   import { isPackagePage, SERVICE_CONTENT, type ServiceId } from '$lib/services'
   import ServiceOptions from './ServiceOptions.svelte'
   import PackageCta from './PackageCta.svelte'
+  import CoreWebVitalsCallout from './CoreWebVitalsCallout.svelte'
   import PlanPricing from './PlanPricing.svelte'
   import GeoServiceDetail from './GeoServiceDetail.svelte'
   import { LOCALE_ROUTES, type Locale } from '$lib/locale'
@@ -51,6 +52,10 @@
 
   {#if locale === 'pt-BR' && service === 'geo'}
     <GeoServiceDetail contactRoute={contactRoute} />
+  {/if}
+
+  {#if service === 'geo'}
+    <CoreWebVitalsCallout {locale} />
   {/if}
 
   {#if isPackagePage(service)}

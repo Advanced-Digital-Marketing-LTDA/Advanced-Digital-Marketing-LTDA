@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
 import {
   ADS_SPEND_RULE,
+  BACKLINKS_PRICING,
   MAX_MONTHLY_AD_SPEND,
   CATALOG_SERVICE_IDS,
   SERVICES,
@@ -118,8 +119,8 @@ describe('adSpendFee', () => {
 
 describe('monthlyPrice', () => {
   it('follows the term only for services sold on one, and the spend only for ads', () => {
-    expect(monthlyPrice(SERVICES.backlinks.pricing as never, 'en-US', 'annual', 0)).toBe(600)
-    expect(monthlyPrice(SERVICES.backlinks.pricing as never, 'pt-BR', 'monthly', 0)).toBe(3000)
+    expect(monthlyPrice(BACKLINKS_PRICING, 'en-US', 'annual', 0)).toBe(600)
+    expect(monthlyPrice(BACKLINKS_PRICING, 'pt-BR', 'monthly', 0)).toBe(3000)
     expect(monthlyPrice(SERVICES['conversion-tracking'].pricing as never, 'pt-BR', 'monthly', 9000)).toBe(500)
     expect(monthlyPrice({ kind: 'fixed', monthly: { 'en-US': 70, 'pt-BR': 175 } }, 'pt-BR', 'monthly', 9000)).toBe(175)
     expect(monthlyPrice(SERVICES['meta-ads'].pricing as never, 'en-US', 'monthly', 6000)).toBe(300)
@@ -162,7 +163,7 @@ describe('option-card pricing stays in sync with the catalog', () => {
     LOCALES.flatMap((locale) => (['seo-content', 'backlinks', 'geo'] as const).map((id) => ({ locale, id }))),
   )('advertises the $id prices that $locale checkout charges', ({ locale, id }) => {
     const option = SERVICE_CONTENT[locale][id === 'geo' ? 'geo' : 'technical-seo'].options.find((item) => item.preselect === id)!
-    const pricing = SERVICES[id].pricing as Exclude<(typeof SERVICES)[typeof id]['pricing'], { kind: 'quote' }>
+    const pricing = SERVICES[id].pricing as Exclude<(typeof SERVICES)[typeof id]['pricing'], { kind: 'quote' | 'one-time' }>
     expect(formatOptionPrice(locale, option.priceBRL!)).toBe(formatPrice(locale, monthlyPrice(pricing, locale, 'annual', 0)))
     expect(formatOptionPrice(locale, option.monthToMonthBRL!)).toBe(formatPrice(locale, monthlyPrice(pricing, locale, 'monthly', 0)))
   })

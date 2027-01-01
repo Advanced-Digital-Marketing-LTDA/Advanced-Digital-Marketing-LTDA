@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'svelte/server'
 import { SITE_MOTION } from '$lib/client/site-motion'
-import { formatPrice } from '$lib/catalog'
+import { CATALOG_SERVICE_IDS, SERVICES, formatPrice, isSubscribable } from '$lib/catalog'
 import { LOCALE_ROUTES, LOCALES, type Locale } from '$lib/locale'
 import { withEarlyCancel } from '$lib/plans'
 import { checkoutReturnPath } from '$lib/server/checkout'
@@ -22,7 +22,7 @@ function pricingBody(locale: Locale, query: string): string {
 /** The positions of the ticked boxes in the list. */
 function tickedAt(locale: Locale, query: string): number[] {
   const boxes = [...pricingBody(locale, query).matchAll(/<input[^>]*type="checkbox"[^>]*>/g)].map(([box]) => /\schecked(?:[\s>=]|$)/.test(box))
-  expect(boxes).toHaveLength(8)
+  expect(boxes).toHaveLength(CATALOG_SERVICE_IDS.filter((id) => isSubscribable(SERVICES[id])).length)
   return boxes.flatMap((checked, i) => (checked ? [i] : []))
 }
 
@@ -42,6 +42,13 @@ describe.each(LOCALES)('Pricing on %s', (locale) => {
       expect(href.pathname).toBe(LOCALE_ROUTES.pricing[locale])
       expect(tickedAt(locale, href.search), service).toEqual([expected[service]])
     }
+  })
+
+  it('sells Core Web Vitals alone from the Technical SEO package section', () => {
+    const hrefs = [...render(PackageCta, { props: { locale, service: 'technical-seo' } }).body.matchAll(/href="([^"]+)"/g)]
+    const ticked = hrefs.map(([, href]) => tickedAt(locale, new URL(href, 'https://example.test').search))
+    const onSale = CATALOG_SERVICE_IDS.filter((id) => isSubscribable(SERVICES[id]))
+    expect(ticked).toContainEqual([onSale.indexOf('core-web-vitals')])
   })
 
   it.each(['social-media-management', 'crm-management'] as const)('quotes what checkout charges for %s on each term', (service) => {

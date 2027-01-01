@@ -6,6 +6,10 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST } from './+server'
+import fc from 'fast-check'
+import { CATALOG_SERVICE_IDS, SERVICES, isSubscribable, type CatalogServiceId } from '$lib/catalog'
+import { PLAN_TERMS } from '$lib/plans'
+import { packageQuote } from '$lib/server/pricing'
 import { resetRateLimitBuckets } from '$lib/server/rate-limit'
 
 const sessionResponse = (overrides: Record<string, unknown> = {}) =>
@@ -142,6 +146,37 @@ describe('POST /api/checkout/stripe', () => {
     expect(body.get('client_reference_id')).toBe('package:seo-content:monthly+paid-search')
     expect(body.get('line_items[0][price_data][unit_amount]')).toBe('60000')
     expect(body.get('line_items[1][price_data][unit_amount]')).toBe('61728')
+  })
+
+  it('bills one-time services once and every other service monthly, in any package', async () => {
+    const isOneTime = (id: CatalogServiceId) => SERVICES[id].pricing.kind === 'one-time'
+    const sellable = CATALOG_SERVICE_IDS.filter((id) => isSubscribable(SERVICES[id]))
+    const someOf = (ids: CatalogServiceId[]) => fc.oneof(fc.constant([]), fc.uniqueArray(fc.constantFrom(...ids), { minLength: 1 }))
+    // Half the packages lack one-time services and half lack monthly ones, so each kind is also sold alone.
+    const packages = fc
+      .tuple(someOf(sellable.filter(isOneTime)), someOf(sellable.filter((id) => !isOneTime(id))))
+      .map((parts) => parts.flat())
+      .filter((ids) => ids.length > 0)
+    await fc.assert(
+      fc.asyncProperty(packages, fc.constantFrom(...PLAN_TERMS), async (serviceIds, term) => {
+        resetRateLimitBuckets()
+        vi.mocked(fetch).mockClear()
+        const config = Object.fromEntries(serviceIds.map((id) => [id, { monthlyAdSpend: 0 }]))
+        expect((await POST(requestEvent({ ...validSubscription, serviceIds, config, term }))).status).toBe(200)
+        const body = sentBody()
+        const { items } = packageQuote(serviceIds, config, term, 'en-US')
+        const once = items.map(({ id }) => isOneTime(id))
+        items.forEach((item, i) => {
+          expect(body.get(`line_items[${i}][quantity]`)).toBe('1')
+          expect(body.get(`line_items[${i}][price_data][unit_amount]`)).toBe(String(Math.round(item.amount * 100)))
+          expect(body.get(`line_items[${i}][price_data][recurring][interval]`), item.id).toBe(once[i] ? null : 'month')
+        })
+        expect([...body.values()]).not.toContain('undefined')
+        // Stripe rejects a subscription without a monthly item, and subscription data on a single payment.
+        expect(body.get('mode')).toBe(once.every(Boolean) ? 'payment' : 'subscription')
+        if (once.every(Boolean)) expect([...body.keys()].filter((key) => key.startsWith('subscription_data'))).toEqual([])
+      }),
+    )
   })
 
   it('names the term on every contract service and saves it on the subscription', async () => {

@@ -1,8 +1,9 @@
 /**
  * Stripe webhook handling for `POST /api/webhooks/stripe`.
  *
- * The one actionable event today is `checkout.session.completed` with
- * `payment_status: paid`: email the owner (the order handoff for both
+ * The actionable events are `checkout.session.completed` and, for a payment
+ * method that settles later, `checkout.session.async_payment_succeeded`, both
+ * with `payment_status: paid`: email the owner (the order handoff for both
  * locales' checkouts). Signature-verified with the
  * `STRIPE_WEBHOOK_SECRET`; redeliveries are deduped in memory.
  */
@@ -19,6 +20,9 @@ import { isProcessed, markProcessed, unmarkProcessed } from './webhook-dedupe.ts
 
 // Re-exported so existing consumers/tests keep importing it from this module.
 export { resetWebhookDedupe } from './webhook-dedupe.ts'
+
+/** Events that can report a paid session: paid at checkout, or settled later. */
+const PAID_EVENTS: ReadonlySet<string> = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded'])
 
 export type StripeWebhookOutcome =
   | { handled: true; action: string }
@@ -93,9 +97,8 @@ export async function processStripeWebhookEvent(input: {
     return { handled: true, action: 'deduplicated' }
   }
 
-  // Only checkout.session.completed drives an action today; other event types
-  // are valid but have no handler — acknowledge them so Stripe stops retrying.
-  if (type !== 'checkout.session.completed') {
+  // Other event types are valid but have no handler — acknowledge them so Stripe stops retrying.
+  if (!PAID_EVENTS.has(type)) {
     markProcessed(eventId)
     console.info(`[stripe-webhook] ignoring event type ${type || '(unknown)'} (no action configured)`)
     return { handled: true, action: 'ignored' }
@@ -109,7 +112,7 @@ export async function processStripeWebhookEvent(input: {
 
   try {
     await notifyPaidSession(sessionId, getSession, sendEmail)
-    return { handled: true, action: 'checkout.session.completed' }
+    return { handled: true, action: type }
   } catch (error) {
     // Loud on the server log AND retryable: unmark so Stripe's redelivery can
     // process the event again instead of permanently losing the notification.

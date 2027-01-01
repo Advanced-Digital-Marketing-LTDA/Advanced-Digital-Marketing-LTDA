@@ -65,9 +65,13 @@ export function isAllowedCheckoutUrl(value: unknown): value is string {
   return host === 'checkout.stripe.com' || host.endsWith('.checkout.stripe.com')
 }
 
+/** How often a line item is charged. */
+export type LineItemBilling = 'monthly' | 'one-time'
+
 export type StripeLineItem = {
   name: string
-  /** Monthly unit amount in the session currency (server-derived). */
+  billing: LineItemBilling
+  /** Unit amount in the session currency (server-derived). */
   unitAmount: number
   quantity: number
 }
@@ -111,15 +115,16 @@ function lineItemParams(items: StripeLineItem[], currency: CheckoutCurrency): UR
     params.set(`${prefix}[price_data][currency]`, currency)
     params.set(`${prefix}[price_data][unit_amount]`, String(Math.round(item.unitAmount * 100)))
     params.set(`${prefix}[price_data][product_data][name]`, item.name)
-    params.set(`${prefix}[price_data][recurring][interval]`, 'month')
+    // Stripe charges a price without `recurring` once, on the first payment.
+    if (item.billing === 'monthly') params.set(`${prefix}[price_data][recurring][interval]`, 'month')
   })
   return params
 }
 
-/** The form body of a monthly subscription Checkout Session. */
+/** The form body of a Checkout Session: a subscription when any item is monthly, else a single payment. */
 function sessionParams(input: CreateCheckoutSessionInput): URLSearchParams {
   const params = lineItemParams(input.lineItems, input.currency)
-  params.set('mode', 'subscription')
+  params.set('mode', input.lineItems.some((item) => item.billing === 'monthly') ? 'subscription' : 'payment')
   params.set('locale', STRIPE_LOCALES[input.locale])
   params.set('success_url', input.successUrl)
   params.set('cancel_url', input.cancelUrl)
@@ -162,7 +167,7 @@ async function readStripeError(response: Response, code: StripeErrorCode): Promi
 }
 
 /**
- * Creates a hosted Checkout Session that bills the line items monthly.
+ * Creates a hosted Checkout Session that bills each line item monthly or once.
  */
 export async function createCheckoutSession(input: CreateCheckoutSessionInput): Promise<StripeSessionCreated> {
   const params = sessionParams(input)
