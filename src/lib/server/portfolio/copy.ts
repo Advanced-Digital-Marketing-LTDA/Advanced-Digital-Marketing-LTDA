@@ -27,10 +27,13 @@ function addLine(part: CopyPart, line: string): void {
   else part.copy.push(line)
 }
 
-export function parsePart(source: string, level = 1): CopyPart {
-  const [own, ...nested] = source.split(new RegExp(`^#{${level + 1}} `, 'm'))
+/** A page has parts, and a part can have its own. Any deeper heading is a line that cannot be read. */
+const PART_HEADINGS = [/^## /m, /^### /m]
+
+export function parsePart(source: string, [partHeading, ...deeper] = PART_HEADINGS): CopyPart {
+  const [own, ...nested] = partHeading ? source.split(partHeading) : [source]
   const [heading, ...lines] = own.split('\n').map((line) => line.trim()).filter(Boolean)
-  const part: CopyPart = { heading, copy: [], points: [], links: [], pictures: [], parts: nested.map((text) => parsePart(text, level + 1)) }
+  const part: CopyPart = { heading, copy: [], points: [], links: [], pictures: [], parts: nested.map((text) => parsePart(text, deeper)) }
   for (const line of lines) addLine(part, line)
   return part
 }

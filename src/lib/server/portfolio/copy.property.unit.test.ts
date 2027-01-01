@@ -36,7 +36,7 @@ describe('portfolio copy', () => {
   it('refuses a line that is only partly a point, link or picture', () => {
     const broken = fc.tuple(fc.constantFrom('- ', '- **', '[', '![', '#### ', '**'), text).map((pieces) => pieces.join(''))
     fc.assert(fc.property(content, broken, (page, line) => {
-      expect(() => parsePart(`${write(page)}\n\n${line}`)).toThrow(line)
+      for (const above of ['', '## Part\n\n', '## Part\n\n### Card\n\n']) expect(() => parsePart(`${write(page)}\n\n${above}${line}`)).toThrow(line)
     }))
   })
 })
