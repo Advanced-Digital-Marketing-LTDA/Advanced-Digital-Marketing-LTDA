@@ -3,7 +3,8 @@ import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { takeEarlyMenuTap } from './early-menu-tap'
 
-const script = /<script>([\s\S]*?)<\/script>/.exec(readFileSync(new URL('../../app.html', import.meta.url), 'utf8'))?.[1]
+const template = readFileSync(new URL('../../app.html', import.meta.url), 'utf8')
+const [, script] = template.replace('</script>', '<script>').split('<script>')
 if (!script) throw new Error('src/app.html has no inline script to note early menu taps')
 const noteTaps = new Function('document', script)
 
