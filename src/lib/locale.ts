@@ -345,8 +345,18 @@ export function homeSectionsForLocale(locale: Locale) {
       ]
 }
 
-export function browserPrefersPortuguese(languages: readonly string[]) {
-  return languages.some((language) => language.toLowerCase().startsWith('pt'))
+export type PortugueseSuggestionCountry = 'BR' | 'PT'
+
+/** The country, when its visitors are offered the Portuguese page. */
+export function portugueseSuggestionCountry(country: string | undefined): PortugueseSuggestionCountry | null {
+  return country === 'BR' || country === 'PT' ? country : null
+}
+
+/** The suggestion country from the root layout data; throws when it is missing or unexpected so the box never disappears without an error. */
+export function portugueseSuggestion(data: Record<string, unknown>): PortugueseSuggestionCountry | null {
+  const country = data.portugueseSuggestion
+  if (country === null || country === 'BR' || country === 'PT') return country
+  throw new Error('Root layout data has no valid portugueseSuggestion')
 }
 
 type LocaleRequest = {
@@ -354,26 +364,16 @@ type LocaleRequest = {
   pathname: string
   search: string
   language?: string
-  country?: string
 }
 
 export type LocaleDecision =
   | { type: 'redirect'; location: string }
-  | { type: 'next'; geoBr?: boolean }
+  | { type: 'next' }
 
-export function decideLocaleRequest({ method, pathname, search, language, country }: LocaleRequest): LocaleDecision {
+export function decideLocaleRequest({ method, pathname, search, language }: LocaleRequest): LocaleDecision {
   if (method !== 'GET' && method !== 'HEAD') return { type: 'next' }
-  if (localeForPath(pathname) === 'pt-BR') return { type: 'next' }
-
-  const page = pageForPath(pathname)
-  if ((page && page !== 'home') || servicesIndexForPath(pathname) || serviceForPath(pathname)) {
-    return { type: 'next', geoBr: language !== 'en-US' && country?.toUpperCase() === 'BR' }
-  }
-
-  if (normalizePath(pathname) !== '/') return { type: 'next' }
-  if (language === 'pt-BR') {
+  if (normalizePath(pathname) === '/' && language === 'pt-BR') {
     return { type: 'redirect', location: `${LOCALE_ROUTES.home['pt-BR']}${search}` }
   }
-
-  return { type: 'next', geoBr: language !== 'en-US' && country?.toUpperCase() === 'BR' }
+  return { type: 'next' }
 }

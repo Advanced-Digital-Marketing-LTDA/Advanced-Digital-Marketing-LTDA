@@ -1,80 +1,14 @@
 /**
- * Server-side port of the former Netlify edge function (netlify/edge-functions/locale.ts).
- *
- * The locale decision (root → /pt-br/ redirect for pt-BR language cookie, plus
- * the geo_br suggestion flag) now runs inside SvelteKit's `handle` hook on the
- * Coolify-hosted Node server (adapter-node). Geo country is read from the
- * standard forwarding headers the CDN/reverse proxy can inject (Bunny CDN,
- * Cloudflare, generic proxies) instead of the Netlify edge geo context; when no
- * header is present the suggestion flag simply never fires (best-effort).
+ * Visitor country, from the `CF-IPCountry` header Cloudflare adds to every
+ * request it proxies. Cloudflare sends `XX` when it does not know the country.
+ * Someone who reaches the server directly can send any value, so use it only
+ * for the Portuguese suggestion, never for access control.
  */
-import { decideLocaleRequest } from './locale.ts'
-
-/** Same path set the Netlify edge function used (config.path). */
-export const LOCALE_EDGE_PATHS = [
-  '/',
-  '/pricing',
-  '/pricing/',
-  '/about',
-  '/about/',
-  '/contact',
-  '/contact/',
-  '/services',
-  '/services/',
-  '/services/*',
-  '/pt-br/precos',
-  '/pt-br/precos/',
-  '/pt-br/servicos',
-  '/pt-br/servicos/',
-  '/pt-br/servicos/*',
-] as const
-
-/** True when the path is one of the page paths the locale logic applies to. */
-export function isLocaleEdgePath(pathname: string): boolean {
-  for (const entry of LOCALE_EDGE_PATHS) {
-    if (entry.endsWith('/*')) {
-      const prefix = entry.slice(0, -1)
-      if (pathname.startsWith(prefix)) return true
-    } else if (pathname === entry) {
-      return true
-    }
+export function countryFromCloudflare(headers: Headers): string | undefined {
+  const country = headers.get('cf-ipcountry')?.trim().toUpperCase()
+  if (!country) {
+    console.error('[visitor-country] Request without a CF-IPCountry header. Check that Cloudflare proxies this host with IP Geolocation on.')
+    return undefined
   }
-  return false
-}
-
-/** Header names, in priority order, that may carry the visitor country code. */
-const GEO_HEADERS = ['bunny-country', 'x-country-code', 'cf-ipcountry', 'x-geo-country']
-
-/** Normalized (uppercase) country code from the CDN/proxy headers, if any. */
-export function geoCountryFromHeaders(headers: Headers): string | undefined {
-  for (const name of GEO_HEADERS) {
-    const value = headers.get(name)?.trim()
-    if (value) return value.toUpperCase()
-  }
-  return undefined
-}
-
-export type LocaleEdgeResult =
-  | { type: 'redirect'; location: string }
-  | { type: 'next'; geoBr?: boolean }
-
-/**
- * Applies the locale decision for one request. Mirrors the edge function:
- * only the configured page paths are considered, non-GET/HEAD pass through,
- * and pt-BR paths never redirect or flag.
- */
-export function applyLocaleEdge(
-  request: Request,
-  language: string | undefined,
-  country: string | undefined,
-): LocaleEdgeResult {
-  const url = new URL(request.url)
-  if (!isLocaleEdgePath(url.pathname)) return { type: 'next' }
-  return decideLocaleRequest({
-    method: request.method,
-    pathname: url.pathname,
-    search: url.search,
-    language,
-    country,
-  })
+  return country
 }

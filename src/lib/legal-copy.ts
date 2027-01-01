@@ -23,7 +23,7 @@ export type LegalCopy = {
 }
 
 /** Last revision of each document (ISO date shown on the page). */
-export const LEGAL_UPDATED: Record<LegalPageId, string> = { terms: '2026-12-26', privacy: '2026-12-26' }
+export const LEGAL_UPDATED: Record<LegalPageId, string> = { terms: '2026-12-26', privacy: '2026-12-30' }
 
 /** Support inbox named in the HELP instructions, per locale. */
 export const SMS_SUPPORT_EMAIL: Record<Locale, string> = {
@@ -180,8 +180,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
             'Pelo checkout: os serviços que você escolhe e seu e-mail. Você informa os dados do cartão e de cobrança na página de checkout da própria Stripe; nunca vemos nem guardamos o número do seu cartão.',
           ),
           L(
-            'From your visit: your IP address, used briefly to limit repeated form submissions, and two cookies that remember your language and whether to suggest the Portuguese site.',
-            'Da sua visita: seu endereço IP, usado por pouco tempo para limitar envios repetidos do formulário, e dois cookies que guardam seu idioma e se devemos sugerir o site em português.',
+            'From your visit: your IP address, used briefly to limit repeated form submissions; your country, which Cloudflare works out from your IP address and we use to suggest the Portuguese site; and a cookie that remembers your language.',
+            'Da sua visita: seu endereço IP, usado por pouco tempo para limitar envios repetidos do formulário; seu país, que a Cloudflare identifica pelo endereço IP e que usamos para sugerir o site em português; e um cookie que guarda seu idioma.',
           ),
         ],
       },
@@ -198,8 +198,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('Legal basis (LGPD)', 'Base legal (LGPD)'),
         paragraphs: [
           L(
-            'Under Brazil’s General Data Protection Law (LGPD, Law 13.709/2018), Advanced Digital Marketing LTDA is the controller of your personal data. We rely on your consent for SMS and marketing messages; on the steps needed to answer your inquiry and perform the contract for services you buy; on our legal obligations for payment and tax records; and on our legitimate interest for protecting the form from abuse and remembering your language.',
-            'Nos termos da Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018), a Advanced Digital Marketing LTDA é a controladora dos seus dados pessoais. Usamos como base o seu consentimento para mensagens SMS e de marketing; os procedimentos necessários para responder à sua solicitação e executar o contrato dos serviços que você contratar; o cumprimento de obrigações legais para registros de pagamento e fiscais; e o nosso legítimo interesse para proteger o formulário contra abusos e lembrar seu idioma.',
+            'Under Brazil’s General Data Protection Law (LGPD, Law 13.709/2018), Advanced Digital Marketing LTDA is the controller of your personal data. We rely on your consent for SMS and marketing messages; on the steps needed to answer your inquiry and perform the contract for services you buy; on our legal obligations for payment and tax records; and on our legitimate interest for protecting the form from abuse, remembering your language and suggesting the site’s language.',
+            'Nos termos da Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018), a Advanced Digital Marketing LTDA é a controladora dos seus dados pessoais. Usamos como base o seu consentimento para mensagens SMS e de marketing; os procedimentos necessários para responder à sua solicitação e executar o contrato dos serviços que você contratar; o cumprimento de obrigações legais para registros de pagamento e fiscais; e o nosso legítimo interesse para proteger o formulário contra abusos, lembrar seu idioma e sugerir o idioma do site.',
           ),
         ],
       },
@@ -221,8 +221,8 @@ const LEGAL_COPY_SOURCE: CopySource<Record<LegalPageId, LegalCopy>> = {
         heading: L('Who processes it for us', 'Quem processa os dados para nós'),
         paragraphs: [
           L(
-            'Proton Mail sends our emails, Twilio sends our text messages, Stripe handles payments and Contabo hosts our server. They process your details only to provide those services to us. We keep contact form details in our own CRM, which runs on Frappe software on that server in France. We do not sell your personal information.',
-            'O Proton Mail envia nossos e-mails, a Twilio envia nossas mensagens de texto, a Stripe processa pagamentos e a Contabo hospeda nosso servidor. Eles tratam seus dados apenas para nos prestar esses serviços. Guardamos os dados do formulário de contato em nosso próprio CRM, que usa o software Frappe nesse servidor na França. Não vendemos suas informações pessoais.',
+            'Proton Mail sends our emails, Twilio sends our text messages, Stripe handles payments, Cloudflare carries our site’s traffic and tells us each visitor’s country, and Contabo hosts our server. They process your details only to provide those services to us. We keep contact form details in our own CRM, which runs on Frappe software on that server in France. We do not sell your personal information.',
+            'O Proton Mail envia nossos e-mails, a Twilio envia nossas mensagens de texto, a Stripe processa pagamentos, a Cloudflare transporta o tráfego do site e nos informa o país de cada visitante, e a Contabo hospeda nosso servidor. Eles tratam seus dados apenas para nos prestar esses serviços. Guardamos os dados do formulário de contato em nosso próprio CRM, que usa o software Frappe nesse servidor na França. Não vendemos suas informações pessoais.',
           ),
           L(
             'These providers process data outside Brazil, including in France and the United States.',

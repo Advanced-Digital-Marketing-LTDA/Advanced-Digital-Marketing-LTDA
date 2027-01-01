@@ -2,13 +2,17 @@
   import { browser } from '$app/environment'
   import { page } from '$app/state'
   import { getSessionItem, setSessionItem } from '$lib/client/session-storage'
-  import { saveLanguagePreference } from '$lib/client/language-preference'
-  import { browserPrefersPortuguese, languageSwitchQuery, localeForPath, localizedPath, pageForPath, servicesIndexForPath } from '$lib/locale'
+  import { choseEnglish, saveLanguagePreference } from '$lib/client/language-preference'
+  import { languageSwitchQuery, localeForPath, localizedPath, pageForPath, portugueseSuggestion, servicesIndexForPath, type PortugueseSuggestionCountry } from '$lib/locale'
   import { legalPageForPath } from '$lib/legal-routes'
   import { serviceForPath } from '$lib/services'
   import { serverNow } from '$lib/publishing-day'
 
   const dismissedKey = 'adm-language-suggestion-dismissed'
+  const messages: Record<PortugueseSuggestionCountry, string> = {
+    BR: 'Você está no Brasil. Veja esta página em português.',
+    PT: 'Veja esta página em português.',
+  }
 
   let visible = $state(false)
   let message = $state('')
@@ -23,14 +27,10 @@
     if (localeForPath(page.url.pathname) === 'pt-BR' || !known || !destination) return
     if (getSessionItem(dismissedKey)) return
 
-    const language = document.cookie.match(/(?:^|; )language=([^;]+)/)?.[1]
-    const inBrazil = /(?:^|; )geo_br=1(?:;|$)/.test(document.cookie)
-    const languages = navigator.languages.length ? navigator.languages : [navigator.language]
+    const country = portugueseSuggestion(page.data)
+    if (!country || choseEnglish()) return
 
-    if (inBrazil) message = 'Você está no Brasil. Veja esta página em português.'
-    else if (language === 'pt-BR' || browserPrefersPortuguese(languages)) message = 'Veja esta página em português.'
-    else return
-
+    message = messages[country]
     visible = true
   })
 

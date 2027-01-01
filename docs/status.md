@@ -158,7 +158,7 @@ See `docs/coolify-deployment.md` for full detail.
       `CONTACT_FORM_TOKEN_SECRET` (`openssl rand -hex 32`),
       `CONTACT_FORM_OWNER_EMAIL`, `PUBLIC_SITE_URL`,
       `FRAPPE_CRM_URL`, `FRAPPE_CRM_API_KEY`, `FRAPPE_CRM_API_SECRET`,
-      `ADDRESS_HEADER=X-Forwarded-For`, `XFF_DEPTH=1`, `PORT=3000`,
+      `ADDRESS_HEADER=X-Forwarded-For`, `XFF_DEPTH=2`, `PORT=3000`,
       `ORIGIN=https://advanceddigitalmarketingltda.com`.
 - [ ] Healthcheck → `GET /api/health` (or rely on the container `HEALTHCHECK`).
 - [ ] Confirm the **GitHub → Coolify auto-deploy webhook** is connected.
