@@ -58,6 +58,34 @@
   font-display: swap;
 }
 
+/* Stand-ins shown only until the file above them arrives. Each gives a font already on the device the real font's
+   measurements, so text stays in place when the real one takes over. */
+@font-face {
+  font-family: 'ADM JP Serif stand-in';
+  src: local('Arial'), local('Roboto'), local('Liberation Sans');
+  ascent-override: 115.1%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'ADM Display stand-in';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 113.7%;
+  ascent-override: 77.2%;
+  descent-override: 18.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'ADM Display Android stand-in';
+  src: local('Roboto');
+  size-adjust: 122.3%;
+  ascent-override: 71.8%;
+  descent-override: 17.2%;
+  line-gap-override: 0%;
+}
+
 :root {
   --ink: #121212;
   --paper: #f2efe9;
@@ -1284,6 +1312,7 @@ img { display: block; max-width: 100%; }
    options grid below. */
 .service-page .hero { padding-top: clamp(148px, 22vh, 220px); }
 .service-page .hero-inner { justify-content: space-between; }
+.service-page .hero .kanji { font-family: 'ADM JP Serif', 'ADM JP Serif stand-in', serif; }
 .service-page .hero-line1 { margin: clamp(36px, 7vh, 72px) 0 8px; }
 .service-page .sec-lead { max-width: 52ch; margin: 0 0 48px; color: var(--index-ink60); font-size: clamp(1rem, 1.6vw, 1.15rem); }
 
@@ -1404,6 +1433,7 @@ img { display: block; max-width: 100%; }
 .build-panel + .build-panel,
 .build-panel + .subscribe-panel { padding-top: 0; }
 .service-page .build-panel { padding-bottom: 64px; }
+.service-page .build-panel h2.shear { font-family: 'ADM Display', 'ADM Display stand-in', 'ADM Display Android stand-in', sans-serif; }
 .build-flips { display: flex; flex-wrap: wrap; gap: 16px 32px; margin-top: 18px; }
 .plan-off { margin-left: 8px; white-space: nowrap; color: var(--index-verm-deep); }
 .flip button[aria-pressed='true'] .plan-off { color: var(--index-verm-on-ink); }
