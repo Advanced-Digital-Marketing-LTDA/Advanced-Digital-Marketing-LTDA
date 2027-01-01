@@ -11,15 +11,12 @@
   import Footer from '$lib/components/chrome/Footer.svelte'
   import CanonicalHead from '$lib/components/chrome/CanonicalHead.svelte'
   import { captureAttribution } from '$lib/attribution'
+  import { leaveFirstPage } from '$lib/client/first-page'
   import type { Snippet } from 'svelte'
 
   let { children }: { children: Snippet } = $props()
 
-  // Only the first page opens with a late layout (`.late-layout` in app.css).
-  // Going back to a page restores its scroll position, which needs real heights.
-  beforeNavigate(({ willUnload }) => {
-    if (!willUnload) document.documentElement.classList.add('navigated')
-  })
+  beforeNavigate(({ willUnload }) => leaveFirstPage(document.documentElement.classList, willUnload))
 
   // First-touch marketing attribution (UTM / gclid / fbclid / landing page).
   // `motion-ready` is only added once Svelte has hydrated and this onMount

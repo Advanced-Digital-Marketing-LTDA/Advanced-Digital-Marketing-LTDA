@@ -14,8 +14,8 @@
       })
     </script>
     <script>
-      // A reload or a return from another site restores the scroll position, which needs the whole page laid out.
-      if (performance.getEntriesByType('navigation')[0].type !== 'navigate') document.documentElement.classList.add('navigated')
+      // Late layout is only for a freshly opened page: a reload or a return restores the scroll position, which needs real heights.
+      if (performance.getEntriesByType('navigation')[0].type === 'navigate') document.documentElement.classList.add('first-page')
     </script>
     %sveltekit.head%
   </head>
