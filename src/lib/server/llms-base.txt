@@ -31,6 +31,20 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 - [Case studies](https://advanceddigitalmarketingltda.com/case-studies/): Client results in AI answers, Google Maps and Google search, with the dates and counts behind each figure.
 - [The Lippincott Team](https://advanceddigitalmarketingltda.com/case-studies/the-lippincott-team/): Real estate SEO and AEO case study for realtors in Cypress, Texas.
 
+## Portfolio
+
+- [Portfolio](https://advanceddigitalmarketingltda.com/portfolio/): Websites and apps designed and built by Advanced Digital Marketing LTDA. See the brief, the design choices, what we turned down and how each one is built.
+- [The Lippincott Team](https://advanceddigitalmarketingltda.com/portfolio/the-lippincott-team/): How we designed and built the website of The Lippincott Team, realtors in Cypress, Texas: sourced numbers, one red accent, and pages the team edits.
+- [Island Life Custom Pools](https://advanceddigitalmarketingltda.com/portfolio/island-life-custom-pools/): How we built islandlifecustompools.com for a Tomball, Texas pool builder: large project photos, with a payment estimator beside the quote form.
+- [Island Time Pool Care](https://advanceddigitalmarketingltda.com/portfolio/island-time-pool-care/): How we designed and built islandtimepoolcare.com, a weekly pool service site for Greater Houston that sends every quote request to the company's CRM.
+- [Taffeta Bureau](https://advanceddigitalmarketingltda.com/portfolio/taffeta-bureau/): How we designed and built taffetapants.com, a one-column shopping page for taffeta pants that sends each shopper straight to the store.
+- [Advanced Digital Marketing LTDA](https://advanceddigitalmarketingltda.com/portfolio/advanced-digital-marketing/): The design and build of advanceddigitalmarketingltda.com: a Japanese cyberpunk site in English and Portuguese, with checkout in dollars and reais.
+- [Moderaty](https://advanceddigitalmarketingltda.com/portfolio/moderaty/): How we built Moderaty, a comment moderation app for YouTube creators. Your rules run first, AI scores the rest, and you review the close calls.
+- [YouTube Comment Finder](https://advanceddigitalmarketingltda.com/portfolio/youtube-comment-finder/): How we designed and built youtubecommentfinder.app, a free tool that searches the comments on any public YouTube video, with no sign-in or extension.
+- [SEO Research](https://advanceddigitalmarketingltda.com/portfolio/seo-research/): How we built SEO Research, a keyword tool that runs on your own computer. It studies the pages that already rank and writes a report.
+- [CRM with texting](https://advanceddigitalmarketingltda.com/portfolio/crm-with-texting/): How we added texting and call logs to Frappe CRM. Each business gets its own system and database, and contacts can move over from GoHighLevel.
+- [test-lock](https://advanceddigitalmarketingltda.com/portfolio/test-lock/): test-lock is a Claude Code plugin and GitHub check that stops AI coding tools from weakening a project's tests. See what it refuses and how it's built.
+
 ## Articles
 
 - [Blog](https://advanceddigitalmarketingltda.com/blog/): Guides, reviews and benchmarks.
@@ -58,6 +72,17 @@ Clients subscribe to services monthly or hire them per project. AI automation is
 - [Gestão de Redes Sociais](https://advanceddigitalmarketingltda.com/pt-br/servicos/gestao-de-redes-sociais/): Criação e gestão ilimitadas de posts, com imagens estáticas incluídas. Vídeos têm preço à parte, sob consulta.
 - [Gestão de CRM](https://advanceddigitalmarketingltda.com/pt-br/servicos/gestao-de-crm/): Implantação grátis do Frappe CRM e gestão mensal com alterações e configurações ilimitadas. Hospedagem incluída.
 - [Automação com IA](https://advanceddigitalmarketingltda.com/pt-br/servicos/ai-automation/): Agentes, integrações e ferramentas internas que tiram o trabalho repetitivo da operação, com orçamento sob consulta.
+- [Portfólio](https://advanceddigitalmarketingltda.com/pt-br/portfolio/): Sites e aplicativos criados pela Advanced Digital Marketing LTDA. Veja o pedido, as escolhas de design, o que descartamos e como cada um foi feito.
+- [The Lippincott Team](https://advanceddigitalmarketingltda.com/pt-br/portfolio/the-lippincott-team/): Como criamos o site da The Lippincott Team, corretores em Cypress, Texas: números com fonte, um vermelho de destaque e páginas que a equipe edita.
+- [Island Life Custom Pools](https://advanceddigitalmarketingltda.com/pt-br/portfolio/island-life-custom-pools/): Como criamos o islandlifecustompools.com para uma construtora de piscinas do Texas: fotos grandes e simulador de parcelas ao lado do formulário.
+- [Island Time Pool Care](https://advanceddigitalmarketingltda.com/pt-br/portfolio/island-time-pool-care/): Como criamos o islandtimepoolcare.com, site de limpeza semanal de piscinas na Grande Houston que envia cada pedido de orçamento ao CRM da empresa.
+- [Taffeta Bureau](https://advanceddigitalmarketingltda.com/pt-br/portfolio/taffeta-bureau/): Como criamos o taffetapants.com, uma página de compras de calças de tafetá em uma só coluna, que leva cada visitante direto à loja.
+- [Advanced Digital Marketing LTDA](https://advanceddigitalmarketingltda.com/pt-br/portfolio/advanced-digital-marketing/): O design e a criação do advanceddigitalmarketingltda.com: um site cyberpunk japonês em inglês e português, com pagamento em dólares e reais.
+- [Moderaty](https://advanceddigitalmarketingltda.com/pt-br/portfolio/moderaty/): Como criamos o Moderaty, app de moderação de comentários para criadores do YouTube. Suas regras vêm primeiro, a IA avalia o resto e você decide.
+- [YouTube Comment Finder](https://advanceddigitalmarketingltda.com/pt-br/portfolio/youtube-comment-finder/): Como criamos o youtubecommentfinder.app, ferramenta grátis que busca nos comentários de qualquer vídeo público do YouTube, sem login nem extensão.
+- [SEO Research](https://advanceddigitalmarketingltda.com/pt-br/portfolio/seo-research/): Como criamos o SEO Research, ferramenta de palavras-chave que roda no seu computador. Ela estuda as páginas bem posicionadas e escreve um relatório.
+- [CRM com mensagens de texto](https://advanceddigitalmarketingltda.com/pt-br/portfolio/crm-com-mensagens/): Como adicionamos mensagens e registro de ligações ao Frappe CRM. Cada empresa tem sistema e banco de dados próprios e pode trazer contatos do GoHighLevel.
+- [test-lock](https://advanceddigitalmarketingltda.com/pt-br/portfolio/test-lock/): O test-lock é um plugin do Claude Code e uma verificação no GitHub que impede ferramentas de IA de enfraquecer os testes de um projeto.
 - [Blog](https://advanceddigitalmarketingltda.com/pt-br/blog/)
 - [Guia completo do ChatGPT Ads](https://advanceddigitalmarketingltda.com/pt-br/blog/chatgpt-ads-complete-guide-august-2026/)
 - [Avaliação do Paperclip](https://advanceddigitalmarketingltda.com/pt-br/blog/paperclip-review-coolify-codex/)

@@ -165,6 +165,7 @@ export function localeForPath(pathname: string): Locale {
 
 import { SERVICE_ROUTES, serviceForPath } from './services.ts'
 import { LEGAL_ROUTES, legalPageForPath } from './legal-routes.ts'
+import { portfolioRoutesForPath } from './portfolio-routes.ts'
 import { normalizePath } from './path.ts'
 import { publishingDay } from './publishing-day.ts'
 
@@ -277,6 +278,8 @@ export function localizedPath(pathname: string, locale: Locale, now = new Date()
   if (servicesLocale) return SERVICES_INDEX_ROUTES[locale]
   const legalPage = legalPageForPath(pathname)
   if (legalPage) return LEGAL_ROUTES[legalPage][locale]
+  const portfolioRoutes = portfolioRoutesForPath(pathname)
+  if (portfolioRoutes) return portfolioRoutes[locale]
   const blogPath = blogPathForPath(pathname)
   if (blogPath) {
     const slug = blogPath.replace(/^\/pt-br/, '').slice('/blog/'.length).replace(/\/$/, '')
@@ -366,7 +369,7 @@ export function decideLocaleRequest({ method, pathname, search, language, countr
   if (localeForPath(pathname) === 'pt-BR') return { type: 'next' }
 
   const page = pageForPath(pathname)
-  if ((page && page !== 'home') || servicesIndexForPath(pathname) || serviceForPath(pathname)) {
+  if ((page && page !== 'home') || servicesIndexForPath(pathname) || serviceForPath(pathname) || portfolioRoutesForPath(pathname)) {
     return { type: 'next', geoBr: language !== 'en-US' && country?.toUpperCase() === 'BR' }
   }
 

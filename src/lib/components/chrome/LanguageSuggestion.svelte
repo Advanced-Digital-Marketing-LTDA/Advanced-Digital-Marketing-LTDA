@@ -5,6 +5,7 @@
   import { saveLanguagePreference } from '$lib/client/language-preference'
   import { browserPrefersPortuguese, languageSwitchQuery, localeForPath, localizedPath, pageForPath, servicesIndexForPath } from '$lib/locale'
   import { legalPageForPath } from '$lib/legal-routes'
+  import { portfolioRoutesForPath } from '$lib/portfolio-routes'
   import { serviceForPath } from '$lib/services'
   import { serverNow } from '$lib/publishing-day'
 
@@ -19,7 +20,7 @@
 
     visible = false
     const known =
-      pageForPath(page.url.pathname) ?? servicesIndexForPath(page.url.pathname) ?? serviceForPath(page.url.pathname) ?? legalPageForPath(page.url.pathname)
+      pageForPath(page.url.pathname) ?? servicesIndexForPath(page.url.pathname) ?? serviceForPath(page.url.pathname) ?? legalPageForPath(page.url.pathname) ?? portfolioRoutesForPath(page.url.pathname)
     if (localeForPath(page.url.pathname) === 'pt-BR' || !known || !destination) return
     if (getSessionItem(dismissedKey)) return
 

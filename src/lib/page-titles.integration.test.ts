@@ -1,9 +1,11 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { createServer } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { PAGE_META, LOCALE_ROUTES, SERVICES_INDEX_META, SERVICES_INDEX_ROUTES, SITE_ORIGIN, CHROME_COPY, PORTUGUESE_ONLY_BLOG_SLUGS, TRANSLATED_BLOG_SLUGS, localizedPath, portugueseBlogSlug } from './locale'
+import { PAGE_META, LOCALE_ROUTES, LOCALES, SERVICES_INDEX_META, SERVICES_INDEX_ROUTES, SITE_ORIGIN, CHROME_COPY, PORTUGUESE_ONLY_BLOG_SLUGS, TRANSLATED_BLOG_SLUGS, localizedPath, portugueseBlogSlug } from './locale'
+import { PORTFOLIO_INDEX_ROUTES, PORTFOLIO_PROJECT_IDS, portfolioProjectRoutes } from './portfolio-routes'
 import { SERVICE_META, SERVICE_ROUTES } from './services'
 import { BLOG_ARTICLES, PT_BLOG_ARTICLES } from './server/blog'
+import { portfolioIndex, portfolioProject } from './server/portfolio'
 import { articleUrl, publishedArticles } from './server/publishing'
 
 // The dev server publishes by today's date, so the checks follow the same schedule.
@@ -33,6 +35,8 @@ const routes = [
       title: SERVICE_META[locale as keyof typeof SERVICE_META][service as keyof typeof SERVICE_META['en-US']].title,
     })),
   ),
+  ...LOCALES.map((locale) => ({ path: PORTFOLIO_INDEX_ROUTES[locale], title: portfolioIndex(locale).title })),
+  ...PORTFOLIO_PROJECT_IDS.flatMap((id) => Object.values(portfolioProjectRoutes(id)).map((path) => ({ path, title: portfolioProject(path).title }))),
   { path: '/blog/', title: 'Blog | Advanced Digital Marketing LTDA' },
   ...LIVE_ARTICLES.map((article) => ({
     path: `/blog/${article.slug}/`,

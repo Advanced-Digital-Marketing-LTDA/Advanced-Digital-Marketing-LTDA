@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LEGAL_ROUTES } from './legal-routes'
 import { LOCALE_ROUTES, SERVICES_INDEX_ROUTES, SITE_ORIGIN } from './locale'
+import { PORTFOLIO_INDEX_ROUTES, PORTFOLIO_PROJECT_IDS, portfolioProjectRoutes } from './portfolio-routes'
 import { SERVICE_ROUTES } from './services'
 import { BLOG_ARTICLES, PT_BLOG_ARTICLES } from './server/blog'
 import { sitemapXml } from './server/publishing'
@@ -26,6 +27,8 @@ describe('sitemap.xml', () => {
       ...Object.values(SERVICES_INDEX_ROUTES),
       ...Object.values(LEGAL_ROUTES).flatMap((localized) => Object.values(localized)),
       ...Object.values(SERVICE_ROUTES).flatMap((localized) => Object.values(localized)),
+      ...Object.values(PORTFOLIO_INDEX_ROUTES),
+      ...PORTFOLIO_PROJECT_IDS.flatMap((id) => Object.values(portfolioProjectRoutes(id))),
     ]
     for (const path of expected) expect(sitemapPaths, path).toContain(path)
   })
