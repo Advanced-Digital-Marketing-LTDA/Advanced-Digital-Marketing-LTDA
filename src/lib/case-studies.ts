@@ -85,14 +85,14 @@ const GOOGLE_SEARCH: CaseStudyResult = {
 const CORE_WEB_VITALS: CaseStudyResult = {
   label: 'Core Web Vitals',
   jp: '速度',
-  heading: '98 on desktop, 91 on mobile.',
+  heading: '99 on desktop, 96 on mobile.',
   copy: [
     'Lighthouse is Google’s page speed test, and it scores a page out of 100. On January 1, 2027, we ran it five times on a phone setting and five times on desktop for the team’s homepage.',
     'These are the median results. Nothing on the page shifted while it loaded.',
   ],
   table: {
     columns: ['Lighthouse test', 'Mobile', 'Desktop'],
-    rows: [['Performance score', '91', '98'], ['Largest Contentful Paint (LCP)', '2.76 s', '1.12 s'], ['Cumulative Layout Shift (CLS)', '0', '0']],
+    rows: [['Performance score', '96', '99'], ['Largest Contentful Paint (LCP)', '2.3 s', '0.9 s'], ['Cumulative Layout Shift (CLS)', '0', '0']],
   },
 }
 
