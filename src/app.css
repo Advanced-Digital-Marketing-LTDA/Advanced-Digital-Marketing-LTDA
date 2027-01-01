@@ -1539,3 +1539,11 @@ img { display: block; max-width: 100%; }
 @media (max-width: 375px) {
   .index-home h2.shear { font-size: 10.6vw; }
 }
+
+/* Long pages on phones: lay out what is below the screen only when it comes
+   near. Sizes are estimates that hold until then. */
+@media (max-width: 900px) {
+  html:not(.navigated) .late-layout > section:not(.hero, .article-author) { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+  html:not(.navigated) .late-layout > p { content-visibility: auto; contain-intrinsic-size: auto 150px; }
+  html:not(.navigated) .late-layout > .benchmark-table { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+}

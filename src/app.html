@@ -13,6 +13,10 @@
         if (!('menuReady' in dataset) && event.target.closest('.editorial-menu-button')) dataset.menuTapped = ''
       })
     </script>
+    <script>
+      // A reload or a return from another site restores the scroll position, which needs the whole page laid out.
+      if (performance.getEntriesByType('navigation')[0].type !== 'navigate') document.documentElement.classList.add('navigated')
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover" style="background:#121212">

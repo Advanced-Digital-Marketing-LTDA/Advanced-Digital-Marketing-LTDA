@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { beforeNavigate } from '$app/navigation'
   import { page } from '$app/state'
   import '../app.css'
   import Curtain from '$lib/components/chrome/Curtain.svelte'
@@ -13,6 +14,12 @@
   import type { Snippet } from 'svelte'
 
   let { children }: { children: Snippet } = $props()
+
+  // Only the first page opens with a late layout (`.late-layout` in app.css).
+  // Going back to a page restores its scroll position, which needs real heights.
+  beforeNavigate(({ willUnload }) => {
+    if (!willUnload) document.documentElement.classList.add('navigated')
+  })
 
   // First-touch marketing attribution (UTM / gclid / fbclid / landing page).
   // `motion-ready` is only added once Svelte has hydrated and this onMount
