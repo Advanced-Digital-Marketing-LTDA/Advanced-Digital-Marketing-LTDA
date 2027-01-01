@@ -24,23 +24,17 @@ function play(steps: Step[]) {
   })
 }
 
-const taps = fc.array(fc.constantFrom<Step>('menu tap', 'other tap'), { maxLength: 8 })
 const steps = fc.array(fc.constantFrom<Step>('menu tap', 'other tap', 'ready'), { maxLength: 12 })
 
 describe('early menu taps', () => {
-  it('opens the menu on ready exactly when it was tapped before', () => {
+  it('opens the menu once, when the page is ready, exactly if the button was tapped before that', () => {
     fc.assert(
-      fc.property(taps, (early) => {
-        expect(play([...early, 'ready'])).toEqual([early.includes('menu tap')])
-      }),
-    )
-  })
-
-  it('never opens the menu again for taps the working button already handled', () => {
-    fc.assert(
-      fc.property(taps, steps, (early, later) => {
-        const [, ...afterwards] = play([...early, 'ready', ...later, 'ready'])
-        expect(afterwards).not.toContain(true)
+      fc.property(steps, steps, (before, after) => {
+        const played: Step[] = [...before, 'ready', ...after, 'ready']
+        const early = played.slice(0, played.indexOf('ready'))
+        const [first, ...later] = play(played)
+        expect(first).toBe(early.includes('menu tap'))
+        expect(later.every((opens) => opens === false)).toBe(true)
       }),
     )
   })
