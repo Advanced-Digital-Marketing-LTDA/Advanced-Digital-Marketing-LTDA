@@ -1,6 +1,6 @@
-import w640 from '$lib/assets/andrew-new-640.avif'
-import w800 from '$lib/assets/andrew-new-800.avif'
-import w1024 from '$lib/assets/andrew-new-1024.avif'
+import w640 from '$lib/assets/andrew-new-640.webp'
+import w800 from '$lib/assets/andrew-new-800.webp'
+import w1024 from '$lib/assets/andrew-new-1024.webp'
 
 /** The founder portrait (andrew-new.jpg), resized so each screen downloads only the pixels it shows. */
 export const portrait = {
