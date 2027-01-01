@@ -364,18 +364,15 @@ export type LocaleDecision =
   | { type: 'redirect'; location: string }
   | { type: 'next'; geoBr?: boolean }
 
-/** The home page is left out: its request can redirect to the Portuguese home. */
-function isInnerPageWithTranslation(pathname: string): boolean {
-  const page = pageForPath(pathname)
-  if (page) return page !== 'home'
-  return [servicesIndexForPath, serviceForPath, portfolioRoutesForPath].some((match) => Boolean(match(pathname)))
-}
-
 export function decideLocaleRequest({ method, pathname, search, language, country }: LocaleRequest): LocaleDecision {
   if (method !== 'GET' && method !== 'HEAD') return { type: 'next' }
   if (localeForPath(pathname) === 'pt-BR') return { type: 'next' }
 
-  if (isInnerPageWithTranslation(pathname)) {
+  const page = pageForPath(pathname)
+  const translatedInnerPage = page
+    ? page !== 'home'
+    : [servicesIndexForPath, serviceForPath, portfolioRoutesForPath].some((match) => Boolean(match(pathname)))
+  if (translatedInnerPage) {
     return { type: 'next', geoBr: language !== 'en-US' && country?.toUpperCase() === 'BR' }
   }
 

@@ -48,7 +48,8 @@ export function portfolioCopy(page: PortfolioProjectId | 'index', locale: Locale
   if (!head) throw new Error(`Portfolio page ${page} (${locale}) needs a title, a description and a two-line heading`)
   const [matched, title, description, first, second] = head
   const { parts, ...opening } = parsePart(`${first} ${second}\n${source.slice(matched.length)}`)
-  const closing = parts[parts.length - 1]
+  const closing = parts.at(-1)
+  if (!closing) throw new Error(`Portfolio page ${page} (${locale}) needs a closing part`)
   return {
     title,
     description,
