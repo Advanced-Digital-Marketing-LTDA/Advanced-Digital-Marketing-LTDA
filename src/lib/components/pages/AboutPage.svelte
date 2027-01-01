@@ -1,5 +1,5 @@
 <script lang="ts">
-  import portrait from '$lib/assets/andrew-new.jpg'
+  import { portrait } from '$lib/portrait'
   import Kanji from '$lib/components/chrome/Kanji.svelte'
   import MotionHeading from '$lib/components/chrome/MotionHeading.svelte'
   import { JP, PAGE_COPY } from '$lib/constants'
@@ -22,7 +22,7 @@
       <h1 class="motion-subhero-heading"><span>Andrew</span><span>Philip</span><span>Weilbacher</span></h1>
       <p class="motion-rise">{content.hero}</p>
     </div>
-      <figure class="subhero-portrait"><img src={portrait} alt={content.portraitAlt} width="1024" height="1440" fetchpriority="high" /></figure>
+      <figure class="subhero-portrait"><img src={portrait.src} srcset={portrait.srcset} sizes="(max-width: 700px) min(78vw, 23rem), 30vw" alt={content.portraitAlt} width="1024" height="1440" fetchpriority="high" /></figure>
   </div>
 </section>
 

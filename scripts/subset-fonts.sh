@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates the subsetted Latin webfonts in static/fonts/.
+# Regenerates the subsetted Latin webfonts in src/lib/assets/fonts/.
 #
 # All three subsets must include the Latin-1 accented ranges below — without
 # them, Portuguese headings (ã, ç, é, í, ó, …) fall back to the system font
@@ -16,7 +16,7 @@ set -euo pipefail
 
 BLACK="${1:?usage: subset-fonts.sh /path/to/ArchivoBlack-Regular.ttf '/path/to/Archivo[wdth,wght].ttf'}"
 VARIABLE="${2:?usage: subset-fonts.sh /path/to/ArchivoBlack-Regular.ttf '/path/to/Archivo[wdth,wght].ttf'}"
-FONTS_DIR="$(dirname "$0")/../static/fonts"
+FONTS_DIR="$(dirname "$0")/../src/lib/assets/fonts"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 

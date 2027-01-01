@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates the subsetted Japanese webfonts in static/fonts/ from the
+# Regenerates the subsetted Japanese webfonts in src/lib/assets/fonts/ from the
 # variable Noto JP sources, covering every JP character used by live code
 # in src/ (services, nav, steps, options, seals, footer tagline, …).
 #
@@ -26,7 +26,7 @@ set -euo pipefail
 SANS_SRC="${1:?usage: subset-jp-fonts.sh /path/to/NotoSansJP[wght].ttf /path/to/NotoSerifJP[wght].ttf}"
 SERIF_SRC="${2:?usage: subset-jp-fonts.sh /path/to/NotoSansJP[wght].ttf /path/to/NotoSerifJP[wght].ttf}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OUT_DIR="$ROOT/static/fonts"
+OUT_DIR="$ROOT/src/lib/assets/fonts"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 

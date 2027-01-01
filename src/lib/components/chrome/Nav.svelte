@@ -100,7 +100,6 @@
   })
 
   onMount(() => {
-    document.documentElement.classList.add('nav-enhanced')
     let lastY = window.scrollY
     let frame = 0
     atTop = lastY <= 24
@@ -128,7 +127,6 @@
       if (desktop.removeEventListener) desktop.removeEventListener('change', onDesktop)
       if (frame) cancelAnimationFrame(frame)
       document.body.classList.remove('menu-lock')
-      document.documentElement.classList.remove('nav-enhanced')
     }
   })
 </script>
