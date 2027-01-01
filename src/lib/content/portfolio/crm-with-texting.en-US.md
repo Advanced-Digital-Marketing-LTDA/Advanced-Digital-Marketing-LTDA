@@ -9,6 +9,10 @@ Service companies talk to customers by phone and lose track of who said what. Th
 - **Built with** Frappe CRM, Python, Twilio, Docker
 - **Moves from** GoHighLevel
 
+![Frappe CRM: an incoming call on a lead](crm-call)
+
+![Frappe CRM: the lead list](crm-leads)
+
 ## The brief
 
 A customer asks for a quote online, calls on Tuesday and texts a photo on Friday. The company needs all three on one page.
