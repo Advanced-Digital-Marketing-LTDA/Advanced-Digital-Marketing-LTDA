@@ -88,7 +88,7 @@ const CORE_WEB_VITALS: CaseStudyResult = {
   heading: '99 on desktop, 96 on mobile.',
   copy: [
     'Lighthouse is Google’s page speed test, and it scores a page out of 100. On January 1, 2027, we ran it five times on a phone setting and five times on desktop for the team’s homepage.',
-    'These are the median results. Nothing on the page shifted while it loaded.',
+    'These are the median results.',
   ],
   table: {
     columns: ['Lighthouse test', 'Mobile', 'Desktop'],
