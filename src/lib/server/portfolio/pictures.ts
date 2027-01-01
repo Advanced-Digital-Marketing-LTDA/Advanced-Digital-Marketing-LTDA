@@ -29,9 +29,9 @@ const PICTURES = {
   'test-lock-refusal': TERMINAL,
 }
 
-export type PictureId = keyof typeof PICTURES
+type PictureId = keyof typeof PICTURES
 
-export type Picture = { src: string; srcset: string; width: number; height: number; alt: string }
+type Picture = { src: string; srcset: string; width: number; height: number; alt: string }
 
 function pictureFile(id: PictureId, width: number): string {
   const file = FILES[`../../assets/portfolio/${id}-${width}.webp`]
@@ -39,7 +39,10 @@ function pictureFile(id: PictureId, width: number): string {
   return file
 }
 
-export function picture(id: PictureId, alt: string): Picture {
+const isPictureId = (id: string): id is PictureId => Object.hasOwn(PICTURES, id)
+
+export function picture({ id, alt }: { id: string; alt: string }): Picture {
+  if (!isPictureId(id)) throw new Error(`Unknown portfolio picture ${id}`)
   const { width, height, widths } = PICTURES[id]
   const files = widths.map((size) => ({ file: pictureFile(id, size), size }))
   return { src: files[files.length - 1].file, srcset: files.map(({ file, size }) => `${file} ${size}w`).join(', '), width, height, alt }

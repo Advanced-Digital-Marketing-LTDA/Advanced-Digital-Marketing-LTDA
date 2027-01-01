@@ -5,16 +5,16 @@
   import { JP } from '$lib/constants'
   import { CHROME_COPY, LOCALE_ROUTES, type Locale } from '$lib/locale'
 
-  let { locale, closing, next }: { locale: Locale; closing: { heading: string; text?: string }; next: { href: string; label: string } } = $props()
+  let { locale, closing }: { locale: Locale; closing: { heading: string; copy: string[]; next: { href: string; label: string } } } = $props()
 </script>
 
 <section class="editorial-section contact-section contact-section--compact">
   <Kanji char={JP.seal} onRed class="section-kanji section-kanji--right" />
   <div class="section-inner">
     <MotionHeading class="section-heading" text={closing.heading} />
-    {#if closing.text}<p class="contact-section__sub">{closing.text}</p>{/if}
+    {#each closing.copy as paragraph (paragraph)}<p class="contact-section__sub">{paragraph}</p>{/each}
     <a class="hanko-cta" href={LOCALE_ROUTES.contact[locale]}><span class="hanko-cta__seal font-jp-serif">{JP.seal}</span><span>{CHROME_COPY[locale].bookCall} <span aria-hidden="true">→</span></span></a>
-    <p class="next"><a href={next.href}>{next.label} <span aria-hidden="true">→</span></a></p>
+    <p class="next"><a href={closing.next.href}>{closing.next.label} <span aria-hidden="true">→</span></a></p>
   </div>
 </section>
 

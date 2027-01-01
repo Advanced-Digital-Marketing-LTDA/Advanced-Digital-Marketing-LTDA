@@ -22,8 +22,7 @@
       <h1 class="motion-subhero-heading">{#each content.heading as line (line)}<span>{line}{' '}</span>{/each}</h1>
       <p class="motion-rise">{content.summary}</p>
       <div class="button-row motion-rise">
-        <a class="button button--solid" href="#websites">{content.seeWebsites}</a>
-        <a class="button button--ghost" href="#apps">{content.seeApps}</a>
+        {#each content.buttons as button, index (button.href)}<a class={`button button--${index === 0 ? 'solid' : 'ghost'}`} href={button.href}>{button.label}</a>{/each}
       </div>
     </div>
   </div>
@@ -36,7 +35,7 @@
       {#each group.items as project (project.href)}
         <article class="motion-rise">
           <h3>{project.name}</h3>
-          <p>{project.text}</p>
+          {#each project.copy as paragraph (paragraph)}<p>{paragraph}</p>{/each}
           <a href={project.href}>{project.link}</a>
           {#if project.cover}<img {...project.cover} sizes="(max-width: 700px) 86vw, 40vw" loading="lazy" decoding="async" />{/if}
         </article>
@@ -56,7 +55,7 @@
   <div class="section-inner">
     <MotionHeading class="section-heading" text={content.inDevelopment.heading} />
     <div class="capability-list">
-      {#each content.inDevelopment.items as app (app.name)}<section class="motion-rise"><h3>{app.name}</h3><p>{app.text}</p></section>{/each}
+      {#each content.inDevelopment.parts as app (app.heading)}<section class="motion-rise"><h3>{app.heading}</h3>{#each app.copy as paragraph (paragraph)}<p>{paragraph}</p>{/each}</section>{/each}
     </div>
   </div>
 </section>
@@ -65,12 +64,12 @@
   <div class="section-inner about-story__grid">
     <div><MotionHeading class="section-heading" text={content.questions.heading} /></div>
     <div class="questions motion-rise">
-      {#each content.questions.items as question (question.name)}<h3>{question.name}</h3><p>{question.text}</p>{/each}
+      {#each content.questions.parts as question (question.heading)}<h3>{question.heading}</h3>{#each question.copy as paragraph (paragraph)}<p>{paragraph}</p>{/each}{/each}
     </div>
   </div>
 </section>
 
-<PortfolioClosing {locale} closing={content.closing} next={content.next} />
+<PortfolioClosing {locale} closing={content.closing} />
 
 <style>
   .button-row { margin-top: 2.5rem; }

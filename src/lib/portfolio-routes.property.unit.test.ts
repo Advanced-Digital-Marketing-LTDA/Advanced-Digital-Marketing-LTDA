@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { decideLocaleRequest, LOCALES, localeForPath, localizedPath } from './locale'
+import { decideLocaleRequest, LOCALES, localeForPath, localizedPath, SITE_ORIGIN } from './locale'
 import { PORTFOLIO_INDEX_ROUTES, PORTFOLIO_PROJECT_IDS, portfolioNavItem, portfolioProjectForPath, portfolioProjectRoutes, portfolioRoutesForPath } from './portfolio-routes'
 import { portfolioIndex, portfolioProject } from './server/portfolio'
 
@@ -42,7 +42,8 @@ describe('portfolio pages', () => {
     fc.assert(fc.property(address, address, (one, other) => {
       const [page, otherPage] = [one, other].map(({ id, on }) => portfolioProject(portfolioProjectRoutes(id)[on]))
       expect(page.routes).toEqual(portfolioProjectRoutes(one.id))
-      expect(localeForPath(page.next.href)).toBe(one.on)
+      const next = new URL(page.closing.next.href, SITE_ORIGIN).pathname
+      expect(localizedPath(next, one.on)).toBe(next)
       expect(page.description === otherPage.description).toBe(one.id === other.id && one.on === other.on)
     }), { numRuns: 1000 })
     expect(new Set(LOCALES.map((on) => portfolioIndex(on).description)).size).toBe(LOCALES.length)

@@ -27,14 +27,14 @@
       <p class="section-label motion-rise"><span class="font-jp">{nav.jp}</span> <a href={nav.to}>{nav.label}</a></p>
       <h1 class="motion-subhero-heading">{#each content.heading as line (line)}<span>{line}{' '}</span>{/each}</h1>
       <p class="motion-rise">{content.summary}</p>
-      {#if content.visit}<a class="button button--solid motion-rise" href={content.visit.href} target="_blank" rel="noopener">{content.visit.label}</a>{/if}
+      {#each content.visit as visit (visit.href)}<a class="button button--solid motion-rise" href={visit.href} target="_blank" rel="noopener">{visit.label}</a>{/each}
     </div>
   </div>
 </section>
 
 <section class="facts-strip">
   <h2 class="section-label">{resolveCopy<string>(atAGlance, locale)}</h2>
-  {#each content.glance as [label, value] (label)}<div class="motion-rise"><span>{label}</span><b>{value}</b></div>{/each}
+  {#each content.glance as fact (fact.lead)}<div class="motion-rise"><span>{fact.lead}</span><b>{fact.text}</b></div>{/each}
 </section>
 
 {#if content.pictures.length > 0}
@@ -54,13 +54,13 @@
       <div class="story motion-rise">
         {#each section.copy as paragraph (paragraph)}<p>{paragraph}</p>{/each}
         {#if section.points.length > 0}<ul>{#each section.points as point (point.lead)}<li><b>{point.lead}</b> {point.text}</li>{/each}</ul>{/if}
-        {#if section.link}<a href={section.link.href}>{section.link.label}</a>{/if}
+        {#each section.links as link (link.href)}<a href={link.href}>{link.label}</a>{/each}
       </div>
     </div>
   </section>
 {/each}
 
-<PortfolioClosing {locale} closing={content.closing} next={content.next} />
+<PortfolioClosing {locale} closing={content.closing} />
 
 <style>
   .motion-subhero-heading { font-size: clamp(2.2rem, 4.9vw, 5rem); }
