@@ -12,25 +12,29 @@
   import { LEGAL_META, LEGAL_ROUTES, type LegalPageId } from '$lib/legal-routes'
   import { SERVICE_META, SERVICE_ROUTES, type ServicePageId } from '$lib/services'
 
+  /** Portfolio pages bring their own head, because their copy is loaded per page. */
+  type PortfolioHead = { title: string; description: string; routes: Record<Locale, string> }
+
   let {
     locale,
     page,
     service,
     servicesIndex = false,
     legal,
-  }: { locale: Locale; page?: PageId; service?: ServicePageId; servicesIndex?: boolean; legal?: LegalPageId } = $props()
+    portfolio,
+  }: { locale: Locale; page?: PageId; service?: ServicePageId; servicesIndex?: boolean; legal?: LegalPageId; portfolio?: PortfolioHead } = $props()
 
   let metadata = $derived(
-    legal
+    portfolio ?? (legal
       ? LEGAL_META[locale][legal]
       : servicesIndex
       ? SERVICES_INDEX_META[locale]
       : service
         ? SERVICE_META[locale][service]
-        : PAGE_META[locale][page!],
+        : PAGE_META[locale][page!]),
   )
   let routes = $derived(
-    legal ? LEGAL_ROUTES[legal] : servicesIndex ? SERVICES_INDEX_ROUTES : service ? SERVICE_ROUTES[service] : LOCALE_ROUTES[page!],
+    portfolio ? portfolio.routes : legal ? LEGAL_ROUTES[legal] : servicesIndex ? SERVICES_INDEX_ROUTES : service ? SERVICE_ROUTES[service] : LOCALE_ROUTES[page!],
   )
 
   // In-app navigation reuses the outer <html> element, so the SSR lang

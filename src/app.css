@@ -266,13 +266,30 @@ img { display: block; max-width: 100%; }
   .editorial-nav__inner, .editorial-nav__links { gap: 0.65rem; }
   .editorial-nav__links a, .editorial-nav__links button { letter-spacing: 0.03em; }
 }
-/* The English menu has seven entries (Case studies is English-only), so it tightens at wider screens. */
+/* The Portuguese menu has seven links, so it tightens at wider screens. */
 @media (max-width: 1260px) {
   .editorial-nav--seven .editorial-nav__inner, .editorial-nav--seven .editorial-nav__links { gap: 1.25rem; }
 }
 @media (min-width: 901px) and (max-width: 1140px) {
   .editorial-nav--seven .editorial-nav__inner, .editorial-nav--seven .editorial-nav__links { gap: 0.65rem; }
-  .editorial-nav--seven .editorial-nav__links a, .editorial-nav--seven .editorial-nav__links button { letter-spacing: 0.03em; }
+  .editorial-nav--seven .editorial-nav__links > a, .editorial-nav--seven .editorial-nav__links button { letter-spacing: 0.03em; }
+}
+/* The English menu has eight (Case studies is English-only), so it tightens earlier and gives up side space last. */
+.editorial-nav--eight .editorial-nav__links > a { white-space: nowrap; }
+@media (max-width: 1480px) {
+  .editorial-nav--eight .editorial-nav__inner, .editorial-nav--eight .editorial-nav__links { gap: 1.25rem; }
+}
+@media (min-width: 901px) and (max-width: 1320px) {
+  .editorial-nav--eight .editorial-nav__inner, .editorial-nav--eight .editorial-nav__links { gap: 0.8rem; }
+  .editorial-nav--eight .editorial-nav__links > a, .editorial-nav--eight .editorial-nav__links button { letter-spacing: 0.03em; }
+}
+@media (min-width: 901px) and (max-width: 1140px) {
+  .editorial-nav--seven .editorial-nav__inner, .editorial-nav--eight .editorial-nav__inner { padding-inline: 20px; }
+}
+@media (min-width: 901px) and (max-width: 1040px) {
+  .editorial-nav--eight .editorial-nav__inner, .editorial-nav--eight .editorial-nav__links { gap: 0.4rem; }
+  .editorial-nav--eight .editorial-nav__links > a, .editorial-nav--eight .editorial-nav__links button { font-size: 0.72rem; letter-spacing: 0; }
+  .editorial-nav--eight .editorial-nav__actions { gap: 0.5rem; }
 }
 
 .language-switcher {
