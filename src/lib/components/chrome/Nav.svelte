@@ -6,6 +6,7 @@
   import { takeEarlyMenuTap } from '$lib/client/early-menu-tap'
   import { EMAIL, JP, PORTUGUESE_EMAIL } from '$lib/constants'
   import { CHROME_COPY, localeForPath, LOCALE_ROUTES, navigationForLocale, normalizePath, SERVICES_INDEX_ROUTES } from '$lib/locale'
+  import { portfolioNavItem } from '$lib/portfolio-routes'
   import { serviceForPath, serviceNavigation } from '$lib/services'
   import LanguageSwitcher from './LanguageSwitcher.svelte'
 
@@ -25,7 +26,7 @@
   // site chrome look like two different products and hid About from the home.
   let caseStudies = $derived(CASE_STUDIES_NAV[locale])
   let links = $derived(
-    navigationForLocale(locale).flatMap((link) => (link.to === LOCALE_ROUTES.about[locale] ? [...caseStudies, link] : [link])),
+    navigationForLocale(locale).flatMap((link) => (link.to === LOCALE_ROUTES.about[locale] ? [...caseStudies, portfolioNavItem(locale), link] : [link])),
   )
   let serviceNav = $derived([
     {
@@ -135,7 +136,7 @@
 
 <a class="skip-link" href="#main-content">{copy.skipToContent}</a>
 
-<header class="editorial-nav" class:editorial-nav--hidden={hidden && !open} class:editorial-nav--clear={clear} class:editorial-nav--seven={caseStudies.length > 0}>
+<header class="editorial-nav" class:editorial-nav--hidden={hidden && !open} class:editorial-nav--clear={clear} class:editorial-nav--seven={caseStudies.length === 0} class:editorial-nav--eight={caseStudies.length > 0}>
   <div class="editorial-nav__inner">
     <a class="editorial-brand" href={LOCALE_ROUTES.home[locale]} aria-label={`Advanced Digital Marketing LTDA ${copy.navigation.home}`}>
       <span class="editorial-brand__seal font-jp" aria-hidden="true">{JP.seal}</span><span>ADM</span>
