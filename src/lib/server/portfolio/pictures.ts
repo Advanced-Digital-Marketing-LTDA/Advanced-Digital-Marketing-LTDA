@@ -24,6 +24,9 @@ const PICTURES = {
   'moderaty-phone': PHONE,
   'finder-home': DESKTOP,
   'finder-phone': PHONE,
+  // Frappe CRM's own screenshots, cropped, from github.com/frappe/crm (.github/screenshots, AGPL-3.0).
+  'crm-call': { width: 1442, height: 812, widths: [480, 800, 1200, 1800] },
+  'crm-leads': { width: 742, height: 600, widths: [480, 800, 1200] },
   'seo-run': TERMINAL,
   'seo-report': DESKTOP,
   'test-lock-refusal': TERMINAL,

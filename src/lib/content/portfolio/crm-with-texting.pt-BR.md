@@ -9,6 +9,10 @@ Empresas de serviços falam com clientes por telefone e perdem o controle de que
 - **Feito com** Frappe CRM, Python, Twilio, Docker
 - **Traz dados do** GoHighLevel
 
+![Frappe CRM: uma ligação recebida em um lead](crm-call)
+
+![Frappe CRM: a lista de leads](crm-leads)
+
 ## O pedido
 
 Um cliente pede orçamento pelo site, liga na terça e manda uma foto por mensagem na sexta. A empresa precisa ver as três coisas na mesma página.
