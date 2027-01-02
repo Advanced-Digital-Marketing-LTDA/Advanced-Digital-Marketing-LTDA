@@ -6,7 +6,7 @@
 
 <svelte:head>
   <title>SEO and AEO case studies | Advanced Digital Marketing LTDA</title>
-  <meta name="description" content="Client results in AI answers, Google Maps and Google search, with the dates and counts behind each figure." />
+  <meta name="description" content="Client results in AI answers, Google Maps and Google search, with the dates behind each figure." />
 </svelte:head>
 
 <section class="editorial-subhero">
@@ -15,7 +15,7 @@
     <div class="subhero-copy">
       <p class="section-label motion-rise"><span class="font-jp">{CASE_STUDIES_NAV_ITEM.jp}</span> Client results</p>
       <h1 class="motion-subhero-heading"><span>SEO and AEO{' '}</span><span>case studies</span></h1>
-      <p class="motion-rise">Client results in AI answers, Google Maps and Google search, with the dates and counts behind each figure.</p>
+      <p class="motion-rise">Client results in AI answers, Google Maps and Google search, with the dates behind each figure.</p>
     </div>
   </div>
 </section>
