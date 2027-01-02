@@ -70,9 +70,9 @@
 <style>
   .result, .work { grid-column: 7 / 13; }
   .result p, .work p { max-width: 58ch; margin: 0 0 1.5rem; }
-  .result table { width: 100%; margin-top: 2.5rem; border-collapse: collapse; font-size: 0.95rem; line-height: 1.4; }
+  .result table { width: 100%; margin-top: 2.5rem; border-collapse: collapse; font-size: 1rem; line-height: 1.4; }
   .result th, .result td { padding: 0.9rem 1rem 0.9rem 0; border-bottom: 1px solid color-mix(in srgb, currentcolor 25%, transparent); font-weight: 400; text-align: left; vertical-align: top; }
-  .result thead th { border-bottom-color: var(--verm); font-size: 0.8rem; }
+  .result thead th { border-bottom-color: var(--verm); font-size: 1rem; }
   .result td { font-variation-settings: 'wght' 650; }
   .result tr > :last-child { padding-right: 0; }
   .service-link { display: inline-block; margin-top: 2rem; }
@@ -81,5 +81,10 @@
   @media (max-width: 700px) {
     .result, .work { margin-top: 2.5rem; }
     .result thead th { white-space: nowrap; }
+  }
+
+  @media (max-width: 360px) {
+    .result th, .result td { padding-right: 0.5rem; }
+    .result thead th { white-space: normal; }
   }
 </style>

@@ -84,7 +84,7 @@
   .geo-faq-list summary::-webkit-details-marker { display: none; }
   .geo-faq-list summary span { flex: 0 0 auto; color: var(--verm-deep); font-family: 'ADM Display', sans-serif; font-size: 23px; line-height: 1; transition: transform 180ms; }
   .geo-faq-list details[open] summary span { transform: rotate(45deg); }
-  .geo-faq-list p { margin: 0; padding: 0 0 21px; color: #343330; font-size: 15px; line-height: 1.7; }
+  .geo-faq-list p { margin: 0; padding: 0 0 21px; color: #343330; font-size: 16px; line-height: 1.7; }
   @media (max-width: 760px) {
     .geo-grid { grid-template-columns: 1fr; gap: 20px; }
     .geo-section { padding-block: 52px; }
