@@ -36,19 +36,19 @@ export type CaseStudy = {
   results: readonly CaseStudyResult[]
 }
 
-/** The Lippincott Team. Figures come from the client's OpenSEO project, read on 2026-12-28. The October 7 comparison uses the two Cypress questions worded identically in both AI checks. */
+/** The Lippincott Team. Figures come from the client's OpenSEO project, read on 2026-12-28. The ChatGPT comparison uses every question in each AI check: 1 of 15 answers named the team on October 7 and 7 of 9 on December 28. */
 const AI_ANSWERS: CaseStudyResult = {
   label: 'AEO',
   jp: '生成',
   heading: 'Named when buyers ask AI for a realtor.',
   copy: [
     'We ask ChatGPT, Google AI Overviews and Google AI Mode the same questions, such as “Who is the best realtor in Cypress TX?” None of the questions mentions the team.',
-    'We asked ChatGPT two of these questions on both October 7 and December 28, 2026, including “Who are the best realtors for buying a home in Cypress, Texas?” It named The Lippincott Team in 0% of its answers on October 7 and 100% on December 28.',
+    'On October 7, 2026, ChatGPT named The Lippincott Team in 7% of its answers to our questions. On December 28, it named the team in 78% of its answers to our questions.',
     'Across all three AI tools on December 28, 63% of the answers named the team and 21% cited the website.',
   ],
   table: {
     columns: ['Answers naming the team', 'Oct 7', 'Dec 28'],
-    rows: [['ChatGPT, two Cypress questions', '0%', '100%'], ['Google AI Mode, all questions', 'Not tracked', '63%'], ['Google AI Overviews, all questions', 'Not tracked', '50%']],
+    rows: [['ChatGPT, all questions', '7%', '78%'], ['Google AI Mode, all questions', 'Not tracked', '63%'], ['Google AI Overviews, all questions', 'Not tracked', '50%']],
   },
   service: { id: 'geo', label: 'See our GEO service' },
 }
