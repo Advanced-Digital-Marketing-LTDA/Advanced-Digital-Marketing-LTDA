@@ -61,9 +61,9 @@
   <span class="bk bk-tl"></span><span class="bk bk-tr"></span><span class="bk bk-bl"></span><span class="bk bk-br"></span>
   <div class="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
     <span class="h-1.5 w-1.5 bg-[#e83828]"></span>
-    <span class="font-mono2 text-[11px] uppercase tracking-[0.22em] text-white/50">{title}</span>
+    <span class="font-mono2 text-base uppercase tracking-[0.22em] text-white/50">{title}</span>
   </div>
-  <div class="px-4 py-4 font-mono2 text-[13px] leading-[1.9] text-white/80">
+  <div class="px-4 py-4 font-mono2 text-base leading-[1.9] text-white/80">
     {#each typed as l, i (i)}
       <div>
         {#if l?.prompt}<span class="text-[#e83828]">{l.prompt} </span>{/if}{l?.text}
