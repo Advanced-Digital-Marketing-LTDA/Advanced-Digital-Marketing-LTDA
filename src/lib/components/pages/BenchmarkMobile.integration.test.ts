@@ -51,10 +51,10 @@ describe('mobile benchmark presentation', () => {
       expect(cells.map((row) => row[scoreIndex])).toEqual(scores(desktopSvg))
       expect(scores(mobileSvg)).toEqual(scores(desktopSvg))
       expect(scores(mobileSvg)).toHaveLength(chart.count)
-      const desktopNames = [...desktopSvg.matchAll(/<text x="32" y="(\d+)" font-size="15">([^<]*)<\/text>/g)]
-        .filter((match) => Number(match[1]) >= 140).map((match) => match[2])
-      const mobileParts = [...mobileSvg.matchAll(/<text x="10" y="(\d+)" font-size="(?:9|11)"[^>]*>([^<]*)<\/text>/g)]
-        .filter((match) => Number(match[1]) >= 95).map((match) => match[2])
+      const desktopNames = [...desktopSvg.matchAll(/<text x="32" y="(\d+)" font-size="16">([^<]*)<\/text>/g)]
+        .filter((match) => Number(match[1]) >= 120).map((match) => match[2])
+      const mobileParts = [...mobileSvg.matchAll(/<text x="10" y="(\d+)" font-size="16"[^>]*>([^<]*)<\/text>/g)]
+        .filter((match) => Number(match[1]) >= 120).map((match) => match[2])
       const mobileNames = Array.from({ length: mobileParts.length / 2 }, (_, index) => {
         const owner = mobileParts[index * 2]
         return owner ? `${owner.slice(0, -2)}/${mobileParts[index * 2 + 1]}` : mobileParts[index * 2 + 1]
