@@ -1503,9 +1503,8 @@ img { display: block; max-width: 100%; }
 .blog-gateway__inner {
   width: min(100% - 2 * var(--pad-l), 1180px);
   margin-inline: auto;
+  padding: clamp(8rem, 12vw, 11rem) 0 8rem;
 }
-
-.blog-gateway__inner { padding: clamp(8rem, 12vw, 11rem) 0 8rem; }
 .blog-gateway__header .section-label { color: var(--verm-deep); }
 .blog-gateway__title {
   max-width: 16ch;
@@ -1561,8 +1560,7 @@ img { display: block; max-width: 100%; }
 .blog-citation a { text-decoration: none; }
 
 @media (max-width: 700px) {
-  .blog-gateway__inner { width: min(100% - 2 * var(--pad-l), 100%); }
-  .blog-gateway__inner { padding-top: 8rem; padding-bottom: 5rem; }
+  .blog-gateway__inner { width: min(100% - 2 * var(--pad-l), 100%); padding-top: 8rem; padding-bottom: 5rem; }
   .blog-gateway__title { font-size: 10.6vw; }
   .blog-index-list { grid-template-columns: minmax(0, 1fr); }
   .blog-card--lead { padding: 1.5rem; }
