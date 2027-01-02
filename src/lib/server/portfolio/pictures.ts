@@ -1,6 +1,6 @@
-/** Screenshots of the projects, each saved as WebP at the widths the pages show. */
-const FILES = import.meta.glob<string>('../../assets/portfolio/*.webp', { eager: true, query: '?url', import: 'default' })
+import { PICTURE_FILES } from './files'
 
+/** Screenshots of the projects, each saved as WebP at the widths the pages show. */
 const DESKTOP = { width: 1440, height: 900, widths: [480, 800, 1200, 1800] }
 const TERMINAL = { width: 1440, height: 640, widths: [480, 800, 1200, 1800] }
 const PHONE = { width: 390, height: 844, widths: [320, 560] }
@@ -34,7 +34,7 @@ type PictureId = keyof typeof PICTURES
 type Picture = { src: string; srcset: string; width: number; height: number; alt: string }
 
 function pictureFile(id: PictureId, width: number): string {
-  const file = FILES[`../../assets/portfolio/${id}-${width}.webp`]
+  const file = PICTURE_FILES[`../../assets/portfolio/${id}-${width}.webp`]
   if (!file) throw new Error(`Portfolio picture ${id} has no ${width}px file`)
   return file
 }
